@@ -105,6 +105,7 @@ fun SettingsPage(
                 }
                 item {
                     SelectableSettingGroupItem(
+                        variant = 0,
                         title = stringResource(R.string.accounts),
                         desc = stringResource(R.string.accounts_desc),
                         icon = Icons.Outlined.AccountCircle,
@@ -113,6 +114,7 @@ fun SettingsPage(
                 }
                 item {
                     SelectableSettingGroupItem(
+                        variant = 1,
                         title = stringResource(R.string.color_and_style),
                         desc = stringResource(R.string.color_and_style_desc),
                         icon = Icons.Outlined.Palette,
@@ -121,6 +123,7 @@ fun SettingsPage(
                 }
                 item {
                     SelectableSettingGroupItem(
+                        variant = 2,
                         title = stringResource(R.string.interaction),
                         desc = stringResource(R.string.interaction_desc),
                         icon = Icons.Outlined.TouchApp,
@@ -129,6 +132,7 @@ fun SettingsPage(
                 }
                 item {
                     SelectableSettingGroupItem(
+                        variant = 3,
                         title = stringResource(R.string.languages),
                         desc = Locale.getDefault().toDisplayName(),
                         icon = Icons.Outlined.Language,
@@ -137,6 +141,7 @@ fun SettingsPage(
                 }
                 item {
                     SelectableSettingGroupItem(
+                        variant = 4,
                         title = stringResource(R.string.troubleshooting),
                         desc = stringResource(R.string.troubleshooting_desc),
                         icon = Icons.Outlined.BugReport,
@@ -145,6 +150,7 @@ fun SettingsPage(
                 }
                 item {
                     SelectableSettingGroupItem(
+                        variant = 5,
                         title = stringResource(R.string.tips_and_support),
                         desc = stringResource(R.string.tips_and_support_desc),
                         icon = Icons.Outlined.TipsAndUpdates,

@@ -54,6 +54,7 @@ fun SelectableSettingGroupItem(
     title: String,
     desc: String? = null,
     icon: ImageVector? = null,
+    variant: Int = title.hashCode(),
     onClick: () -> Unit,
 ) {
     val view = LocalView.current
@@ -61,12 +62,12 @@ fun SelectableSettingGroupItem(
     val shape = rememberPressShape(interactionSource)
     val colorScheme = MaterialTheme.colorScheme
     // Decorative variety only: each entry keeps its own shape and accent.
-    val variant = title.hashCode().mod(3)
+    val variant = variant.mod(3)
     val badgeColor =
         listOf(
             colorScheme.primaryContainer,
-            colorScheme.secondaryContainer,
-            colorScheme.tertiaryContainer,
+            colorScheme.primary,
+            colorScheme.secondary,
         )[variant]
     val badgeShape =
         listOf(
