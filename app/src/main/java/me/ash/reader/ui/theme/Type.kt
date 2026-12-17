@@ -18,6 +18,9 @@ import me.ash.reader.R
 
 // TODO: Rename file to Typography.kt and add @Stable
 
+/** Google Sans Flex "ROND" axis: 100 gives fully rounded terminals. */
+private val RoundedAxis = FontVariation.Setting("ROND", 100f)
+
 private val LabelSmallEmphasizedFont = FontFamily.SansSerif
 private val LabelSmallEmphasizedLineHeight = 16.0.sp
 private val LabelSmallEmphasizedSize = 11.sp
@@ -44,28 +47,36 @@ private val GoogleSansRegular =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W400,
-        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(400)),
     )
 
 private val GoogleSansMedium =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W500,
-        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(500)),
     )
 
 private val GoogleSansSemiBold =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W600,
-        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(600)),
     )
 
 private val GoogleSansBold =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W700,
-        variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(700)),
     )
 
 private val GoogleSansItalic =
@@ -74,7 +85,9 @@ private val GoogleSansItalic =
         weight = FontWeight.W400,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(400), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(400), FontVariation.italic(.5f)),
     )
 private val GoogleSansMediumItalic =
     Font(
@@ -82,7 +95,9 @@ private val GoogleSansMediumItalic =
         weight = FontWeight.W500,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(500), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(500), FontVariation.italic(.5f)),
     )
 private val GoogleSansSemiBoldItalic =
     Font(
@@ -90,7 +105,9 @@ private val GoogleSansSemiBoldItalic =
         weight = FontWeight.W600,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(600), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(600), FontVariation.italic(.5f)),
     )
 private val GoogleSansBoldItalic =
     Font(
@@ -98,7 +115,9 @@ private val GoogleSansBoldItalic =
         weight = FontWeight.W700,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(700), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(700), FontVariation.italic(.5f)),
     )
 val GoogleSansFontFamily =
     FontFamily(
@@ -234,5 +253,41 @@ internal fun Typography.expressive(family: FontFamily?): Typography {
     )
 }
 
-/** Condensed high-contrast italic for oversized titles (Instrument Serif, SIL OFL 1.1). */
-val HeroFontFamily = FontFamily(Font(R.font.instrument_serif_italic))
+/**
+ * Heavy, condensed italic used for oversized titles. It is the same variable font as the rest of the
+ * app, pushed to its narrow width and heavy weight axes.
+ */
+val HeroFontFamily =
+    FontFamily(
+        Font(
+            R.font.google_sans_flex,
+            weight = FontWeight.W500,
+            style = FontStyle.Italic,
+            variationSettings =
+                FontVariation.Settings(
+                    FontVariation.weight(480),
+                    FontVariation.width(25f),
+                    // Optical size follows the rendered size in Figma; pin it near the title size.
+                    FontVariation.Setting("opsz", 48f),
+                    FontVariation.Setting("ROND", 70f),
+                    FontVariation.slant(-10f),
+                ),
+        )
+    )
+
+/** Light italic for small captions under hero titles (e.g. "14 unread items"). */
+val HeroCaptionFontFamily =
+    FontFamily(
+        Font(
+            R.font.google_sans_flex,
+            weight = FontWeight.W300,
+            style = FontStyle.Italic,
+            variationSettings =
+                FontVariation.Settings(
+            RoundedAxis,
+            
+                    FontVariation.weight(300),
+                    FontVariation.slant(-10f),
+                ),
+        )
+    )

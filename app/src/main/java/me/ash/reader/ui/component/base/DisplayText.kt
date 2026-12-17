@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import me.ash.reader.ui.interaction.alphaIndicationClickable
 
 @Composable
@@ -28,7 +29,12 @@ fun DisplayText(
         Text(
             modifier = Modifier,
             text = text,
-            style = MaterialTheme.typography.displayMedium,
+            style =
+                MaterialTheme.typography.displayMedium.copy(
+                    fontFamily = me.ash.reader.ui.theme.HeroFontFamily,
+                    fontSize = 46.sp,
+                    lineHeight = 52.sp,
+                ),
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

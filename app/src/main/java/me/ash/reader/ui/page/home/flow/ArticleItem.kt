@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
@@ -143,9 +144,9 @@ fun ArticleItem(
     Column(
         modifier =
             modifier
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-                .clip(rememberPressShape(interactionSource, rest = CardRadius))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .clip(rememberPressShape(interactionSource, rest = 20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = ripple(),
@@ -175,19 +176,25 @@ fun ArticleItem(
         ) {
             // Feed name
             if (articleListFeedName.value) {
-                Text(
-                    modifier =
-                        Modifier.weight(1f)
-                            .padding(
-                                start = if (articleListFeedIcon.value) 30.dp else 0.dp,
-                                end = 10.dp,
+                Row(
+                    modifier = Modifier.weight(1f).padding(end = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (articleListFeedIcon.value) {
+                        FeedIcon(feedName = feedName, iconUrl = feedIconUrl, size = 18.dp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = feedName,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style =
+                            MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Medium
                             ),
-                    text = feedName,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
 
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier) {
                     // Starred
@@ -207,7 +214,10 @@ fun ArticleItem(
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.width(if (articleListFeedIcon.value) 30.dp else 0.dp))
+                    if (articleListFeedIcon.value) {
+                        FeedIcon(feedName = feedName, iconUrl = feedIconUrl, size = 18.dp)
+                        Spacer(Modifier.width(8.dp))
+                    }
 
                     if (articleListDate.value) {
                         // Time
@@ -231,11 +241,6 @@ fun ArticleItem(
 
         // Bottom
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            // Feed icon
-            if (articleListFeedIcon.value) {
-                FeedIcon(feedName = feedName, iconUrl = feedIconUrl)
-                Spacer(modifier = Modifier.width(10.dp))
-            }
 
             // Article
             Column(modifier = Modifier.weight(1f)) {
@@ -248,7 +253,7 @@ fun ArticleItem(
                         style =
                             MaterialTheme.typography.titleMedium
                                 .applyTextDirection(title.requiresBidi())
-                                .merge(lineHeight = 22.sp),
+                                .merge(fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
                         maxLines =
                             if (articleListDesc != FlowArticleListDescPreference.NONE) 2 else 4,
                         overflow = TextOverflow.Ellipsis,
@@ -290,7 +295,7 @@ fun ArticleItem(
             // Image
             if (imgData != null && articleListImage.value) {
                 RYAsyncImage(
-                    modifier = Modifier.padding(start = 10.dp).size(96.dp).clip(InnerShape),
+                    modifier = Modifier.padding(start = 10.dp).size(76.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
                     data = imgData,
                     scale = Scale.FILL,
                     precision = Precision.INEXACT,

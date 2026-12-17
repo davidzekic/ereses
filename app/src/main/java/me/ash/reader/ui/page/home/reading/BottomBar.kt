@@ -86,7 +86,7 @@ fun BottomBar(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                     shadowElevation = 6.dp,
                 ) {
                     Row(
@@ -104,9 +104,9 @@ fun BottomBar(
                             },
                             contentDescription = stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
                             tint = if (isUnread) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.surface
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -122,9 +122,9 @@ fun BottomBar(
                             },
                             contentDescription = stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
                             tint = if (isStarred) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.surface
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -135,7 +135,7 @@ fun BottomBar(
                             modifier = Modifier.size(48.dp),
                             imageVector = Icons.Rounded.ExpandMore,
                             contentDescription = "Next Article",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             onNextArticle()
@@ -151,9 +151,9 @@ fun BottomBar(
                             },
                             contentDescription = stringResource(R.string.parse_full_content),
                             tint = if (isFullContent) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.surface
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)

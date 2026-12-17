@@ -5,12 +5,30 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import android.os.Build
+import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -47,46 +65,69 @@ fun FilterBar(
     filterOnClick: (Filter) -> Unit = {},
 ) {
     val view = LocalView.current
+    val bounds = remember { mutableMapOf<Int, ClosedFloatingPointRange<Float>>() }
+    val currentFilter by rememberUpdatedState(filter)
+    val currentOnClick by rememberUpdatedState(filterOnClick)
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                .padding(horizontal = filterBarPadding, vertical = 8.dp),
+                // The stored side padding (60dp by default) is too wide for a labelled bar.
+                .padding(horizontal = minOf(filterBarPadding, 16.dp), vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
             shape = CircleShape,
-            color =
-                if (filterBarTonalElevation > 0.dp) {
-                    MaterialTheme.colorScheme.surfaceColorAtElevation(filterBarTonalElevation)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                },
+            color = MaterialTheme.colorScheme.primaryContainer,
             shadowElevation = 6.dp,
         ) {
             Row(
-                modifier = Modifier.padding(8.dp).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier =
+                    Modifier.padding(6.dp)
+                        .selectableGroup()
+                        .pointerInput(Unit) {
+                            // Scrub across the bar to switch pages.
+                            detectHorizontalDragGestures { change, _ ->
+                                val x = change.position.x
+                                val target =
+                                    bounds.entries.firstOrNull { x in it.value }?.key?.let { idx ->
+                                        Filter.values.firstOrNull { it.index == idx }
+                                    }
+                                if (target != null && target != currentFilter) {
+                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    currentOnClick(target)
+                                }
+                            }
+                        },
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Filter.values.forEach { item ->
                     val selected = filter == item
+                    val itemName = item.toName()
+                    // The selected page always shows its name; the label animates in and out.
                     val showLabel =
-                        when (filterBarStyle) {
-                            FlowFilterBarStylePreference.IconLabel.value -> true
-                            FlowFilterBarStylePreference.IconLabelOnlySelected.value -> selected
-                            else -> false
-                        }
+                        selected || filterBarStyle == FlowFilterBarStylePreference.IconLabel.value
                     ToggleButton(
                         checked = selected,
                         onCheckedChange = {
                             view.playSoundEffect(SoundEffectConstants.CLICK)
                             filterOnClick(item)
                         },
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                         modifier =
-                            Modifier.height(56.dp).semantics { role = Role.RadioButton },
+                            Modifier.defaultMinSize(minWidth = 56.dp, minHeight = 52.dp)
+                                .height(52.dp)
+                                .onGloballyPositioned {
+                                    val left = it.positionInParent().x
+                                    bounds[item.index] = left..(left + it.size.width)
+                                }
+                                .semantics {
+                                role = Role.RadioButton
+                                contentDescription = itemName
+                            },
                         shapes =
                             ToggleButtonDefaults.shapes(
                                 shape = CircleShape,
@@ -96,20 +137,26 @@ fun FilterBar(
                         colors =
                             ToggleButtonDefaults.toggleButtonColors(
                                 containerColor = Color.Transparent,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                                contentColor = MaterialTheme.colorScheme.surface,
+                                checkedContainerColor = MaterialTheme.colorScheme.surface,
+                                checkedContentColor = MaterialTheme.colorScheme.primary,
                             ),
                     ) {
                         Icon(
                             imageVector =
                                 if (selected && filterBarFilled) item.iconFilled
                                 else item.iconOutline,
-                            contentDescription = if (showLabel) null else item.toName(),
+                            contentDescription = null,
                         )
-                        if (showLabel) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = item.toName(), maxLines = 1)
+                        AnimatedVisibility(
+                            visible = showLabel,
+                            enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
+                            exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(text = item.toName(), maxLines = 1, softWrap = false)
+                            }
                         }
                     }
                 }

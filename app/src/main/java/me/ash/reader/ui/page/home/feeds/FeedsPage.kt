@@ -11,6 +11,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.platform.LocalView
+import me.ash.reader.ui.page.home.feeds.drawer.group.GroupOptionViewModel
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +42,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -90,6 +100,42 @@ import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeDialog
 import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeViewModel
 import me.ash.reader.ui.page.settings.accounts.AccountViewModel
 
+@Composable
+private fun CornerButton(
+    imageVector: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    showBadge: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    androidx.compose.material3.Surface(
+        onClick = {
+            view.playSoundEffect(android.view.SoundEffectConstants.CLICK)
+            onClick()
+        },
+        modifier = Modifier.size(56.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.surface,
+        shadowElevation = 4.dp,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            androidx.compose.material3.BadgedBox(
+                badge = {
+                    if (showBadge) {
+                        androidx.compose.material3.Badge(
+                            modifier = Modifier.size(8.dp),
+                            containerColor = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            ) {
+                Icon(imageVector = imageVector, contentDescription = contentDescription)
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FeedsPage(
@@ -116,6 +162,7 @@ fun FeedsPage(
     val filterBarPadding = LocalFeedsFilterBarPadding.current
     val filterBarTonalElevation = LocalFeedsFilterBarTonalElevation.current
 
+    val groupOptionViewModel: GroupOptionViewModel = hiltViewModel()
     val accounts = accountViewModel.accounts.collectAsStateValue(initial = emptyList())
 
     val feedsUiState = feedsViewModel.feedsUiState.collectAsStateValue()
@@ -181,188 +228,111 @@ fun FeedsPage(
 
     BackHandler(true) { context.findActivity()?.moveTaskToBack(false) }
 
-    RYScaffold(
-        topBarTonalElevation = topBarTonalElevation.value.dp,
-        //        containerTonalElevation = groupListTonalElevation.value.dp,
-        topBar = {
-            TopAppBar(
-                modifier =
-                    Modifier.clickable(
-                        onClick = {
-                            scope.launch {
-                                if (listState.firstVisibleItemIndex != 0) {
-                                    listState.animateScrollToItem(0)
-                                }
-                            }
-                        },
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                    ),
-                title = {},
-                navigationIcon = {
-                    FeedbackIconButton(
-                        modifier = Modifier.size(22.dp),
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(R.string.settings),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        showBadge = UPDATE_CHECK_ENABLED && newVersion.whetherNeedUpdate(currentVersion, skipVersion),
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        content = { _ ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                PullToRefreshBox(
+                    state = syncingState,
+                    isRefreshing = isSyncing,
+                    onRefresh = doSync,
+                    indicator = {
+                        PullToRefreshDefaults.LoadingIndicator(
+                            state = syncingState,
+                            isRefreshing = isSyncing,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                        )
+                    },
+                ) {
+                    LazyColumn(
+                        modifier =
+                            Modifier.fillMaxSize().drawVerticalScrollIndicator(listState),
+                        state = listState,
+                        contentPadding =
+                            PaddingValues(
+                                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        navigateToSettings()
-                    }
-                },
-                actions = {
-                    if (subscribeViewModel.rssService.get().addSubscription) {
-                        FeedbackIconButton(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = stringResource(R.string.subscribe),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            subscribeViewModel.showDrawer()
-                        }
-                    }
-                },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor =
-                            MaterialTheme.colorScheme.surfaceColorAtElevation(
-                                topBarTonalElevation.value.dp
-                            )
-                    ),
-            )
-        },
-        content = {
-            PullToRefreshBox(
-                state = syncingState,
-                isRefreshing = isSyncing,
-                onRefresh = doSync,
-                indicator = {
-                    PullToRefreshDefaults.LoadingIndicator(
-                        state = syncingState,
-                        isRefreshing = isSyncing,
-                        modifier = Modifier.align(Alignment.TopCenter),
-                    )
-                },
-            ) {
-                LazyColumn(modifier = Modifier.fillMaxSize().drawVerticalScrollIndicator(listState), state = listState) {
-                    item {
-                        HeroTitle(text = feedsUiState.account?.name ?: "") {
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            accountTabVisible = true
-                        }
-                    }
-                    item {
-                        FeedsBanner(
-                            filter = filterState.filter,
-                            desc = importantSum.ifEmpty { stringResource(R.string.loading) },
-                        ) {
-                            feedsViewModel.changeFilter(filterState.copy(group = null, feed = null))
-                            navigationToFlow()
-                        }
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 26.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.feeds),
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            IconButton(
-                                onClick = {
-                                    if (hasGroupVisible) collapseAllGroups() else expandAllGroups()
-                                },
-                                modifier = Modifier
-                                    .padding(end = 8.dp)
-                                    .size(28.dp),
+                        item {
+                            HeroTitle(
+                                text = stringResource(R.string.read_you),
+                                color = MaterialTheme.colorScheme.onSurface,
                             ) {
-                                Icon(
-                                    imageVector =
-                                        if (hasGroupVisible) Icons.Rounded.UnfoldLess
-                                        else Icons.Rounded.UnfoldMore,
-                                    contentDescription = stringResource(R.string.unfold_less),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                accountTabVisible = true
                             }
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    itemsIndexed(
-                        groupWithFeedList,
-                        key = { _, item -> item.group.id },
-                    ) { _, (group, feeds) ->
-                        GroupWithFeedsContainer(Modifier.animateItem()) {
-                            GroupItem(
-                                isExpanded = {
-                                    groupsVisible.getOrPut(group.id, groupListExpand::value)
+                        item {
+                            FeedsBanner(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                title = filterState.filter.toName(),
+                                desc = importantSum.ifEmpty { stringResource(R.string.loading) },
+                                container = MaterialTheme.colorScheme.primaryContainer,
+                                content = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ) {
+                                feedsViewModel.changeFilter(
+                                    filterState.copy(group = null, feed = null)
+                                )
+                                navigationToFlow()
+                            }
+                        }
+                        items(groupWithFeedList, key = { it.group.id }) { (group, feeds) ->
+                            FeedsBanner(
+                                modifier = Modifier.padding(horizontal = 16.dp).animateItem(),
+                                title = group.name,
+                                desc =
+                                    filterState.filter.toDesc(feeds.sumOf { it.important }),
+                                container = MaterialTheme.colorScheme.primary,
+                                content = MaterialTheme.colorScheme.onPrimary,
+                                onLongClick = {
+                                    scope.launch {
+                                        groupOptionViewModel.fetchGroup(groupId = group.id)
+                                        groupDrawerState.show()
+                                    }
                                 },
-                                group = group,
-                                onExpanded = {
-                                    groupsVisible[group.id] =
-                                        groupsVisible
-                                            .getOrPut(group.id, groupListExpand::value)
-                                            .not()
-                                },
-                                onLongClick = { scope.launch { groupDrawerState.show() } },
                             ) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = group, feed = null)
                                 )
                                 navigationToFlow()
                             }
-
-                            feeds.forEachIndexed { index, feed ->
-                                FeedItem(
-                                    feed = feed,
-                                    isLastItem = { index == feeds.lastIndex },
-                                    isExpanded = {
-                                        groupsVisible.getOrPut(feed.groupId, groupListExpand::value)
-                                    },
-                                    onClick = {
-                                        feedsViewModel.changeFilter(
-                                            filterState.copy(feed = feed, group = null)
-                                        )
-                                        navigationToFlow()
-                                    },
-                                    onLongClick = { scope.launch { feedDrawerState.show() } },
-                                )
-                            }
+                        }
+                        item {
+                            Spacer(modifier = Modifier.height(96.dp))
+                            Spacer(
+                                modifier =
+                                    Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)
+                            )
                         }
                     }
+                }
 
-                    item {
-                        Spacer(modifier = Modifier.height(128.dp))
-                        Spacer(
-                            modifier =
-                                Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)
+                // Corner actions instead of a top bar.
+                Row(
+                    modifier =
+                        Modifier.align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    CornerButton(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.settings),
+                        showBadge =
+                            UPDATE_CHECK_ENABLED &&
+                                newVersion.whetherNeedUpdate(currentVersion, skipVersion),
+                        onClick = navigateToSettings,
+                    )
+                    if (subscribeViewModel.rssService.get().addSubscription) {
+                        CornerButton(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = stringResource(R.string.subscribe),
+                            onClick = { subscribeViewModel.showDrawer() },
                         )
                     }
                 }
-            }
-        },
-        bottomBar = {
-            FilterBar(
-                modifier =
-                    with(sharedTransitionScope) {
-                        Modifier.sharedElement(
-                            sharedContentState = rememberSharedContentState("filterBar"),
-                            animatedVisibilityScope = animatedVisibilityScope,
-                        )
-                    },
-                filter = filterState.filter,
-                filterBarStyle = filterBarStyle.value,
-                filterBarFilled = true,
-                filterBarPadding = filterBarPadding.dp,
-                filterBarTonalElevation = filterBarTonalElevation.value.dp,
-            ) {
-                feedsViewModel.changeFilter(filterState.copy(filter = it))
             }
         },
     )

@@ -11,7 +11,9 @@ package me.ash.reader.ui.page.settings
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.heightIn
 import me.ash.reader.ui.interaction.rememberPressShape
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,12 +75,20 @@ fun SettingItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
-                Icon(
-                    modifier = Modifier.padding(end = 24.dp),
-                    imageVector = icon,
-                    contentDescription = title,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Box(
+                    modifier =
+                        Modifier.padding(end = 16.dp)
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
             } else {
                 iconPainter?.let {
                     Icon(

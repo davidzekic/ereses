@@ -29,6 +29,7 @@ fun RYScaffold(
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    contentBehindTopBar: Boolean = false,
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     floatingActionButton: (@Composable () -> Unit)? = null,
@@ -73,7 +74,7 @@ fun RYScaffold(
                         end = it.calculateEndPadding(layoutDirection),
                     )
             ) {
-                Spacer(modifier = Modifier.height(it.calculateTopPadding()))
+                if (!contentBehindTopBar) Spacer(modifier = Modifier.height(it.calculateTopPadding()))
                 content()
             }
         },

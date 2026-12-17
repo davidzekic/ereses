@@ -37,7 +37,7 @@ import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -62,7 +62,16 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import me.ash.reader.ui.component.topProgressiveBlur
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.paging.compose.LazyPagingItems
@@ -228,39 +237,11 @@ fun FlowPage(
 
     val topAppBarState = rememberTopAppBarState()
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
 
-    val scrollAppBarToCollapsed =
-        remember(topAppBarState) {
-            {
-                scope.launch {
-                    val initial = topAppBarState.heightOffset
-                    val target = topAppBarState.heightOffsetLimit
-                    if (initial != target)
-                        animate(
-                            initialValue = initial,
-                            targetValue = target,
-                            initialVelocity = 0f,
-                            animationSpec = settleSpec,
-                        ) { value, _ ->
-                            topAppBarState.heightOffset = value
-                        }
-                }
-            }
-        }
-
-    val snapAppBarToCollapsed =
-        remember(topAppBarState) {
-            {
-                scope.launch {
-                    val initial = topAppBarState.heightOffset
-                    val target = topAppBarState.heightOffsetLimit
-                    if (initial != target) {
-                        topAppBarState.heightOffset = target
-                    }
-                }
-            }
-        }
+    // The top bar is pinned, so there is nothing to collapse.
+    val scrollAppBarToCollapsed: () -> Unit = {}
+    val snapAppBarToCollapsed: () -> Unit = {}
 
     val readerState = viewModel.readerStateStateFlow.collectAsStateValue()
 
@@ -306,12 +287,38 @@ fun FlowPage(
 
     val isSyncing = viewModel.isSyncingFlow.collectAsStateValue()
 
+    val topBarContentHeight = 88.dp
+    val topInset =
+        WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + topBarContentHeight
+
     Box(modifier = Modifier.fillMaxSize()) {
         RYScaffold(
             containerTonalElevation = articleListTonalElevation.value.dp,
+            contentBehindTopBar = true,
             topBar = {
+              Box {
+                // Gradient scrim; the content behind it is progressively blurred.
+                repeat(2) {
+                    Box(
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .height(topInset)
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.surface,
+                                            MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                                        )
+                                    )
+                                )
+                    )
+                }
                 MaterialTheme(
-                    colorScheme = MaterialTheme.colorScheme,
+                    // Lavender round buttons (FilledTonalIconButton uses secondaryContainer).
+                    colorScheme =
+                        MaterialTheme.colorScheme.copy(
+                            secondaryContainer = MaterialTheme.colorScheme.primaryContainer
+                        ),
                     typography =
                         MaterialTheme.typography.copy(
                             headlineMedium = MaterialTheme.typography.displaySmall,
@@ -322,7 +329,7 @@ fun FlowPage(
                                 ),
                         ),
                 ) {
-                    LargeTopAppBar(
+                    TopAppBar(
                         modifier =
                             Modifier.clickable(
                                 onClick = {
@@ -336,46 +343,41 @@ fun FlowPage(
                                 interactionSource = remember { MutableInteractionSource() },
                             ),
                         title = {
-                            val textStyle = LocalTextStyle.current
-                            val color = LocalContentColor.current
-                            if (textStyle.fontSize.value > 18f) {
-                                BasicText(
-                                    modifier =
-                                        Modifier.padding(
-                                            start = if (articleListFeedIcon.value) 34.dp else 8.dp,
-                                            end = 24.dp,
-                                        ),
-                                    text = titleText,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = textStyle,
-                                    color = { color },
-                                    autoSize =
-                                        TextAutoSize.StepBased(
-                                            minFontSize = 28.sp,
-                                            maxFontSize = textStyle.fontSize,
-                                        ),
-                                )
-                            } else {
-                                Text(
-                                    text = titleText,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
+                            val titleColor = MaterialTheme.colorScheme.primary
+                            BasicText(
+                                modifier =
+                                    Modifier.padding(
+                                        start = 8.dp,
+                                        end = 12.dp,
+                                    ),
+                                text = titleText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style =
+                                    androidx.compose.ui.text.TextStyle(
+                                        fontFamily = me.ash.reader.ui.theme.HeroFontFamily,
+                                        lineHeight = 1.em,
+                                        lineHeightStyle =
+                                            androidx.compose.ui.text.style.LineHeightStyle(
+                                                alignment =
+                                                    androidx.compose.ui.text.style.LineHeightStyle
+                                                        .Alignment.Center,
+                                                trim =
+                                                    androidx.compose.ui.text.style.LineHeightStyle
+                                                        .Trim.Both,
+                                            ),
+                                    ),
+                                color = { titleColor },
+                                autoSize =
+                                    TextAutoSize.StepBased(
+                                        minFontSize = 28.sp,
+                                        maxFontSize = 46.sp,
+                                        stepSize = 1.sp,
+                                    ),
+                            )
                         },
-                        expandedHeight = 172.dp,
+                        expandedHeight = topBarContentHeight,
                         scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            FeedbackIconButton(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            ) {
-                                onSearch = false
-                                onNavigateUp()
-                            }
-                        },
                         actions = {
                             RYExtensibleVisibility(visible = !filterUiState.filter.isStarred()) {
                                 FeedbackIconButton(
@@ -383,9 +385,9 @@ fun FlowPage(
                                     contentDescription = stringResource(R.string.mark_all_as_read),
                                     tint =
                                         if (markAsRead) {
-                                            MaterialTheme.colorScheme.primary
+                                            MaterialTheme.colorScheme.onPrimaryContainer
                                         } else {
-                                            MaterialTheme.colorScheme.onSurface
+                                            MaterialTheme.colorScheme.surface
                                         },
                                 ) {
                                     if (markAsRead) {
@@ -409,9 +411,9 @@ fun FlowPage(
                                 contentDescription = stringResource(R.string.search),
                                 tint =
                                     if (onSearch) {
-                                        MaterialTheme.colorScheme.primary
+                                        MaterialTheme.colorScheme.onPrimaryContainer
                                     } else {
-                                        MaterialTheme.colorScheme.onSurface
+                                        MaterialTheme.colorScheme.surface
                                     },
                             ) {
                                 if (onSearch) {
@@ -436,13 +438,18 @@ fun FlowPage(
                         },
                         colors =
                             TopAppBarDefaults.topAppBarColors(
-                                scrolledContainerColor = scrolledTopBarContainerColor
+                                containerColor = Color.Transparent,
+                                scrolledContainerColor = Color.Transparent
                             ),
                     )
                 }
+              }
             },
             content = {
-                RYExtensibleVisibility(modifier = Modifier.zIndex(1f), visible = onSearch) {
+                RYExtensibleVisibility(
+                    modifier = Modifier.zIndex(1f).padding(top = topInset),
+                    visible = onSearch,
+                ) {
                     BackHandler(onSearch) { onSearch = false }
                     SearchBar(
                         value = filterUiState.searchContent ?: "",
@@ -477,7 +484,7 @@ fun FlowPage(
                     )
                 }
 
-                RYExtensibleVisibility(markAsRead) {
+                RYExtensibleVisibility(markAsRead, modifier = Modifier.padding(top = topInset)) {
                     BackHandler(markAsRead) { markAsRead = false }
 
                     MarkAsReadBar {
@@ -637,7 +644,7 @@ fun FlowPage(
                             )
                             .also { currentPullToLoadState = it }
 
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize().topProgressiveBlur(topInset)) {
                         LazyColumn(
                             modifier =
                                 Modifier.pullToLoad(
@@ -664,6 +671,7 @@ fun FlowPage(
                                     .fillMaxSize()
                                     .drawVerticalScrollIndicator(listState),
                             state = listState,
+                            contentPadding = PaddingValues(top = topInset),
                         ) {
                             ArticleList(
                                 pagingItems = pagingItems,
