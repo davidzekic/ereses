@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.accounts.addition
 
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -134,7 +134,7 @@ fun AddGoogleReaderAccountDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled =
                     !accountUiState.isLoading &&
                         googleReaderServerUrl.isNotBlank() &&
@@ -176,7 +176,7 @@ fun AddGoogleReaderAccountDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     focusManager.clearFocus()
                     accountViewModel.cancelAdd()

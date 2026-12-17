@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.startup
 
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -15,7 +16,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +72,7 @@ fun StartupPage(
                     )
                 }
                 item {
-                    TextButton(
+                    DialogButton(
                         modifier = Modifier.padding(horizontal = 12.dp),
                         onClick = { tosVisible = true },
                     ) {
@@ -125,7 +125,7 @@ fun StartupPage(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     onNavigateToFeeds()
                     scope.launch { context.dataStore.put(DataStoreKey.isFirstLaunch, false) }
@@ -135,7 +135,7 @@ fun StartupPage(
             }
         },
         dismissButton = {
-            TextButton(onClick = { tosVisible = false }) {
+            DialogButton(onClick = { tosVisible = false }) {
                 Text(text = stringResource(R.string.cancel))
             }
         },

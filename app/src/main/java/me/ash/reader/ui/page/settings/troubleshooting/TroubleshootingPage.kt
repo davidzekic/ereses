@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.troubleshooting
 
+import me.ash.reader.ui.component.base.DialogButton
 import android.content.ClipData
 import android.content.Context
 import android.net.Uri
@@ -28,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -226,7 +226,7 @@ fun TroubleshootingPage(onBack: () -> Unit, viewModel: TroubleshootingViewModel 
         title = { Text(text = stringResource(R.string.import_from_json)) },
         text = { Text(text = stringResource(R.string.invalid_json_file_warning)) },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     viewModel.hideWarningDialog()
                     viewModel.importPreferencesFromJSON(context, byteArray)
@@ -236,7 +236,7 @@ fun TroubleshootingPage(onBack: () -> Unit, viewModel: TroubleshootingViewModel 
             }
         },
         dismissButton = {
-            TextButton(onClick = { viewModel.hideWarningDialog() }) {
+            DialogButton(onClick = { viewModel.hideWarningDialog() }) {
                 Text(text = stringResource(R.string.cancel))
             }
         },

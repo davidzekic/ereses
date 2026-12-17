@@ -76,6 +76,10 @@ fun AllAllowNotificationDialog(
         var enabled by remember { mutableStateOf(true) }
 
         AlertDialog(
+
+            shape = me.ash.reader.ui.theme.Shape32,
+
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
             onDismissRequest = { groupOptionViewModel.hideAllAllowNotificationDialog() },
             confirmButton = {
                 ApplyButton(
@@ -133,6 +137,10 @@ fun AllOpenInBrowserDialog(
         var enabled by remember { mutableStateOf(true) }
 
         AlertDialog(
+
+            shape = me.ash.reader.ui.theme.Shape32,
+
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
             onDismissRequest = { groupOptionViewModel.hideAllOpenInBrowserDialog() },
             confirmButton = {
                 ApplyButton(
@@ -190,6 +198,10 @@ fun AllParseFullContentDialog(
         var enabled by remember { mutableStateOf(true) }
 
         AlertDialog(
+
+            shape = me.ash.reader.ui.theme.Shape32,
+
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
             onDismissRequest = { groupOptionViewModel.hideAllParseFullContentDialog() },
             confirmButton = {
                 ApplyButton(

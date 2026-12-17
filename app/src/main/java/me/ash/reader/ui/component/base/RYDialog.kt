@@ -2,6 +2,7 @@ package me.ash.reader.ui.component.base
 
 import me.ash.reader.ui.theme.Shape32
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
@@ -22,6 +23,7 @@ fun RYDialog(
         AlertDialog(
             properties = properties,
             shape = Shape32,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = modifier,
             onDismissRequest = onDismissRequest,
             icon = icon,

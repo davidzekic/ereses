@@ -7,7 +7,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
@@ -70,7 +69,7 @@ fun TextFieldDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = value.isNotBlank(),
                 onClick = {
                     focusManager.clearFocus()
@@ -88,7 +87,7 @@ fun TextFieldDialog(
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(text = dismissText) } },
+        dismissButton = { DialogButton(onClick = onDismissRequest) { Text(text = dismissText) } },
     )
 }
 
@@ -134,7 +133,7 @@ fun TextFieldDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = textFieldState.text.isNotBlank(),
                 onClick = {
                     focusManager.clearFocus()
@@ -152,7 +151,7 @@ fun TextFieldDialog(
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(text = dismissText) } },
+        dismissButton = { DialogButton(onClick = onDismissRequest) { Text(text = dismissText) } },
     )
 }
 
@@ -177,6 +176,10 @@ fun TextFieldDialog(
     val focusManager = LocalFocusManager.current
 
     AlertDialog(
+
+        shape = me.ash.reader.ui.theme.Shape32,
+
+        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier,
         properties = properties,
         onDismissRequest = onDismissRequest,
@@ -196,7 +199,7 @@ fun TextFieldDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = textFieldState.text.isNotBlank(),
                 onClick = {
                     focusManager.clearFocus()
@@ -214,6 +217,6 @@ fun TextFieldDialog(
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(text = dismissText) } },
+        dismissButton = { DialogButton(onClick = onDismissRequest) { Text(text = dismissText) } },
     )
 }

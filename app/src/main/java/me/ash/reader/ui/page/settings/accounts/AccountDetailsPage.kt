@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.accounts
 
+import me.ash.reader.ui.component.base.DialogButton
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -30,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -348,7 +348,7 @@ fun AccountDetailsPage(
         title = { Text(text = stringResource(R.string.clear_all_articles)) },
         text = { Text(text = stringResource(R.string.clear_all_articles_tips)) },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     selectedAccount?.let {
                         viewModel.clear(it) {
@@ -364,7 +364,7 @@ fun AccountDetailsPage(
             }
         },
         dismissButton = {
-            TextButton(onClick = { viewModel.hideClearDialog() }) {
+            DialogButton(onClick = { viewModel.hideClearDialog() }) {
                 Text(text = stringResource(R.string.cancel))
             }
         },
@@ -382,7 +382,7 @@ fun AccountDetailsPage(
         title = { Text(text = stringResource(R.string.delete_account)) },
         text = { Text(text = stringResource(R.string.delete_account_tips)) },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     selectedAccount?.id?.let {
                         viewModel.delete(it) {
@@ -396,7 +396,7 @@ fun AccountDetailsPage(
             }
         },
         dismissButton = {
-            TextButton(onClick = { viewModel.hideDeleteDialog() }) {
+            DialogButton(onClick = { viewModel.hideDeleteDialog() }) {
                 Text(text = stringResource(R.string.cancel))
             }
         },
@@ -456,7 +456,7 @@ fun AccountDetailsPage(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     exportOPMLModeDialogVisible = false
                     subscriptionOPMLFileLauncher(context, launcher)
@@ -466,7 +466,7 @@ fun AccountDetailsPage(
             }
         },
         dismissButton = {
-            TextButton(onClick = { exportOPMLModeDialogVisible = false }) {
+            DialogButton(onClick = { exportOPMLModeDialogVisible = false }) {
                 Text(stringResource(R.string.cancel))
             }
         },

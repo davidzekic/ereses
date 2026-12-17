@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds.subscribe
 
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.rounded.RssFeed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
@@ -68,6 +68,10 @@ fun SubscribeDialog(
         }
 
         AlertDialog(
+
+            shape = me.ash.reader.ui.theme.Shape32,
+
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.padding(horizontal = 44.dp),
             properties = DialogProperties(
                 usePlatformDefaultWidth = false,
@@ -166,7 +170,7 @@ fun SubscribeDialog(
             confirmButton = {
                 when (subscribeState) {
                     is SubscribeState.Configure -> {
-                        TextButton(
+                        DialogButton(
                             onClick = {
                                 focusManager.clearFocus()
                                 subscribeViewModel.subscribe()
@@ -179,7 +183,7 @@ fun SubscribeDialog(
                     is SubscribeState.Input -> {
                         val enabled =
                             subscribeState is SubscribeState.Idle && subscribeState.linkState.text.isNotBlank()
-                        TextButton(
+                        DialogButton(
                             enabled = enabled,
                             onClick = {
                                 focusManager.clearFocus()
@@ -195,7 +199,7 @@ fun SubscribeDialog(
             },
             dismissButton = {
                 if (subscribeState is SubscribeState.Idle && subscribeState.importFromOpmlEnabled) {
-                    TextButton(
+                    DialogButton(
                         onClick = {
                             focusManager.clearFocus()
                             launcher.launch(arrayOf(MimeType.ANY))
@@ -205,7 +209,7 @@ fun SubscribeDialog(
                         Text(text = stringResource(R.string.import_from_opml))
                     }
                 } else {
-                    TextButton(
+                    DialogButton(
                         onClick = {
                             focusManager.clearFocus()
                             subscribeViewModel.hideDrawer()

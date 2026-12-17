@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.accounts.addition
 
+import me.ash.reader.ui.component.base.DialogButton
 import android.app.Activity
 import android.security.KeyChain
 import androidx.compose.foundation.clickable
@@ -17,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -146,7 +146,7 @@ fun AddFreshRSSAccountDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = !accountUiState.isLoading
                         && freshRSSServerUrl.isNotBlank()
                         && freshRSSUsername.isNotEmpty()
@@ -182,7 +182,7 @@ fun AddFreshRSSAccountDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     accountViewModel.cancelAdd()
                     focusManager.clearFocus()

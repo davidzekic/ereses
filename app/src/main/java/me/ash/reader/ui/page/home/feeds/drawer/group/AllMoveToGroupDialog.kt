@@ -1,10 +1,10 @@
 package me.ash.reader.ui.page.home.feeds.drawer.group
 
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -53,7 +53,7 @@ fun AllMoveToGroupDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     groupOptionViewModel.allMoveToGroup {
                         groupOptionViewModel.hideAllMoveToGroupDialog()
@@ -68,7 +68,7 @@ fun AllMoveToGroupDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     groupOptionViewModel.hideAllMoveToGroupDialog()
                 }

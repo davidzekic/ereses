@@ -1,10 +1,10 @@
 package me.ash.reader.ui.page.home.feeds.drawer.feed
 
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -44,7 +44,7 @@ fun ClearFeedDialog(
             Text(text = stringResource(R.string.clear_articles_feed_tips, feedName))
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     feedOptionViewModel.clearFeed {
                         feedOptionViewModel.hideClearDialog()
@@ -59,7 +59,7 @@ fun ClearFeedDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     feedOptionViewModel.hideClearDialog()
                 }
