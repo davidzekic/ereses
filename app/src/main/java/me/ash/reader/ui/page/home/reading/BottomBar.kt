@@ -29,6 +29,12 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.ui.graphics.Color
@@ -85,57 +91,64 @@ fun BottomBar(
         ) {
             val view = LocalView.current
             Box(
-                modifier = Modifier.navigationBarsPadding().padding(vertical = 8.dp),
+                modifier = Modifier.navigationBarsPadding().padding(bottom = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 6.dp,
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                    floatingActionButton = {
+                        FloatingToolbarDefaults.VibrantFloatingActionButton(
+                            modifier = Modifier.alpha(if (isNextArticleAvailable) 1f else 0.4f),
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            onClick = {
+                                if (isNextArticleAvailable) {
+                                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                    onNextArticle()
+                                }
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ArrowDownward,
+                                contentDescription = "Next Article",
+                            )
+                        }
+                    },
                 ) {
-                    Row(
-                        modifier = Modifier.padding(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    ToolbarToggle(
+                        checked = isUnread,
+                        onIcon = Icons.Filled.FiberManualRecord,
+                        offIcon = Icons.Outlined.FiberManualRecord,
+                        contentDescription =
+                            stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
                     ) {
-                        ToolbarToggle(
-                            checked = isUnread,
-                            onIcon = Icons.Filled.FiberManualRecord,
-                            offIcon = Icons.Outlined.FiberManualRecord,
-                            contentDescription = stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onUnread(!isUnread)
-                        }
-                        ToolbarToggle(
-                            checked = isStarred,
-                            onIcon = Icons.Rounded.Star,
-                            offIcon = Icons.Rounded.StarOutline,
-                            contentDescription = stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onStarred(!isStarred)
-                        }
-                        CanBeDisabledIconButton(
-                            disabled = !isNextArticleAvailable,
-                            modifier = Modifier.size(48.dp),
-                            imageVector = Icons.Rounded.ExpandMore,
-                            contentDescription = "Next Article",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onNextArticle()
-                        }
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onUnread(!isUnread)
+                    }
+                    ToolbarToggle(
+                        checked = isStarred,
+                        onIcon = Icons.Rounded.Star,
+                        offIcon = Icons.Rounded.StarOutline,
+                        contentDescription =
+                            stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
+                    ) {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onStarred(!isStarred)
+                    }
+                    CompositionLocalProvider(
+                        LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
                         ttsButton()
-                        ToolbarToggle(
-                            checked = isFullContent,
-                            onIcon = Icons.AutoMirrored.Rounded.Article,
-                            offIcon = Icons.AutoMirrored.Outlined.Article,
-                            contentDescription = stringResource(R.string.parse_full_content),
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onFullContent(!isFullContent)
-                        }
+                    }
+                    ToolbarToggle(
+                        checked = isFullContent,
+                        onIcon = Icons.AutoMirrored.Rounded.Article,
+                        offIcon = Icons.AutoMirrored.Outlined.Article,
+                        contentDescription = stringResource(R.string.parse_full_content),
+                    ) {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onFullContent(!isFullContent)
                     }
                 }
             }
@@ -160,9 +173,9 @@ private fun ToolbarToggle(
         colors =
             IconButtonDefaults.filledIconToggleButtonColors(
                 containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                checkedContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                checkedContentColor = MaterialTheme.colorScheme.primaryContainer,
             ),
     ) {
         Icon(

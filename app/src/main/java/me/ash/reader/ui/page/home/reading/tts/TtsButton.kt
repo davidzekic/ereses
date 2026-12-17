@@ -62,7 +62,7 @@ fun TtsButton(
             is TextToSpeechManager.State.Reading -> {
                 Box(
                     modifier = modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .clickable(onClick = {
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -78,7 +78,7 @@ fun TtsButton(
                         Icons.Rounded.Stop,
                         null,
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.tertiary
+                        tint = androidx.compose.material3.LocalContentColor.current
                     )
                 }
             }
@@ -86,7 +86,7 @@ fun TtsButton(
             else -> {
                 Box(
                     modifier = modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .combinedClickable(onClick = {
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -110,7 +110,7 @@ fun TtsButton(
                     Icon(
                         Icons.Outlined.Headphones,
                         stringResource(R.string.read_aloud),
-                        tint = MaterialTheme.colorScheme.outline
+                        tint = androidx.compose.material3.LocalContentColor.current
                     )
                 }
             }

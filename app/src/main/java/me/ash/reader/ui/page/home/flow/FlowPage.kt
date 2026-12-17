@@ -47,6 +47,10 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -121,6 +125,7 @@ import me.ash.reader.ui.page.home.reading.rememberPullToLoadState
     ExperimentalMaterial3Api::class,
     ExperimentalSharedTransitionApi::class,
     ExperimentalMaterialApi::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 @Composable
 fun FlowPage(
@@ -287,7 +292,32 @@ fun FlowPage(
 
     val isSyncing = viewModel.isSyncingFlow.collectAsStateValue()
 
-    val topBarContentHeight = 88.dp
+    val toggleMarkAsRead: () -> Unit = {
+        if (markAsRead) {
+            markAsRead = false
+        } else {
+            scope
+                .launch {
+                    if (listState.firstVisibleItemIndex != 0) {
+                        listState.animateScrollToItem(0)
+                    }
+                }
+                .invokeOnCompletion {
+                    markAsRead = true
+                    onSearch = false
+                }
+        }
+    }
+
+    val isHeaderScrolledAway by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val titleAlpha by
+        animateFloatAsState(
+            targetValue = if (isHeaderScrolledAway) 1f else 0f,
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "flowTitleAlpha",
+        )
+
+    val topBarContentHeight = 72.dp
     val topInset =
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + topBarContentHeight
 
@@ -349,7 +379,7 @@ fun FlowPage(
                                     Modifier.padding(
                                         start = 8.dp,
                                         end = 12.dp,
-                                    ),
+                                    ).graphicsLayer { alpha = titleAlpha },
                                 text = titleText,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -370,42 +400,25 @@ fun FlowPage(
                                 color = { titleColor },
                                 autoSize =
                                     TextAutoSize.StepBased(
-                                        minFontSize = 28.sp,
-                                        maxFontSize = 46.sp,
+                                        minFontSize = 24.sp,
+                                        maxFontSize = 36.sp,
                                         stepSize = 1.sp,
                                     ),
                             )
                         },
                         expandedHeight = topBarContentHeight,
+                        navigationIcon = {
+                            if (!isTwoPane) {
+                                FeedbackIconButton(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = stringResource(R.string.back),
+                                    tint = MaterialTheme.colorScheme.surface,
+                                    onClick = onNavigateUp,
+                                )
+                            }
+                        },
                         scrollBehavior = scrollBehavior,
                         actions = {
-                            RYExtensibleVisibility(visible = !filterUiState.filter.isStarred()) {
-                                FeedbackIconButton(
-                                    imageVector = Icons.Rounded.DoneAll,
-                                    contentDescription = stringResource(R.string.mark_all_as_read),
-                                    tint =
-                                        if (markAsRead) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.surface
-                                        },
-                                ) {
-                                    if (markAsRead) {
-                                        markAsRead = false
-                                    } else {
-                                        scope
-                                            .launch {
-                                                if (listState.firstVisibleItemIndex != 0) {
-                                                    listState.animateScrollToItem(0)
-                                                }
-                                            }
-                                            .invokeOnCompletion {
-                                                markAsRead = true
-                                                onSearch = false
-                                            }
-                                    }
-                                }
-                            }
                             FeedbackIconButton(
                                 imageVector = Icons.Rounded.Search,
                                 contentDescription = stringResource(R.string.search),
@@ -673,6 +686,15 @@ fun FlowPage(
                             state = listState,
                             contentPadding = PaddingValues(top = topInset),
                         ) {
+                            item(key = "flowHeroHeader") {
+                                FlowHeroHeader(
+                                    title = titleText,
+                                    subtitle =
+                                        if (filterState.group != null || filterState.feed != null) {
+                                            filterState.filter.toName()
+                                        } else null,
+                                )
+                            }
                             ArticleList(
                                 pagingItems = pagingItems,
                                 diffMap = viewModel.diffMapHolder.diffMap,
@@ -714,31 +736,38 @@ fun FlowPage(
                     }
                 }
             },
-            floatingActionButtonPosition = FabPosition.Center,
             bottomBar = {
-                FilterBar(
+                Box(
                     modifier =
-                        with(sharedTransitionScope) {
-                            Modifier.sharedElement(
-                                sharedContentState = rememberSharedContentState("filterBar"),
-                                animatedVisibilityScope = animatedVisibilityScope,
-                            )
-                        },
-                    filter = filterUiState.filter,
-                    filterBarStyle = filterBarStyle.value,
-                    filterBarFilled = true,
-                    filterBarPadding = filterBarPadding.dp,
-                    filterBarTonalElevation = filterBarTonalElevation.value.dp,
+                        Modifier.fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 16.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    if (filterUiState.filter != it) {
-                        viewModel.changeFilter(filterUiState.copy(filter = it))
-                    } else {
-                        scope.launch {
-                            if (listState.firstVisibleItemIndex != 0) {
-                                listState.animateScrollToItem(0)
+                    FlowToolbar(
+                        modifier =
+                            with(sharedTransitionScope) {
+                                Modifier.sharedElement(
+                                    sharedContentState = rememberSharedContentState("filterBar"),
+                                    animatedVisibilityScope = animatedVisibilityScope,
+                                )
+                            },
+                        filter = filterUiState.filter,
+                        markAsReadOpen = markAsRead,
+                        onFilter = {
+                            if (filterUiState.filter != it) {
+                                viewModel.changeFilter(filterUiState.copy(filter = it))
+                            } else {
+                                scope.launch {
+                                    if (listState.firstVisibleItemIndex != 0) {
+                                        listState.animateScrollToItem(0)
+                                    }
+                                }
                             }
-                        }
-                    }
+                        },
+                        onMarkAllAsRead =
+                            if (filterUiState.filter.isStarred()) null else toggleMarkAsRead,
+                    )
                 }
             },
         )

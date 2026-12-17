@@ -16,7 +16,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.LocalView
 import me.ash.reader.ui.page.home.feeds.drawer.group.GroupOptionViewModel
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
@@ -228,6 +232,11 @@ fun FeedsPage(
 
     BackHandler(true) { context.findActivity()?.moveTaskToBack(false) }
 
+    val totalCount: Int? =
+        if (importantSum.isEmpty()) null
+        else groupWithFeedList.sumOf { (_, feeds) -> feeds.sumOf { it.important } }
+    val gridState = rememberLazyGridState()
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         content = { _ ->
@@ -244,48 +253,63 @@ fun FeedsPage(
                         )
                     },
                 ) {
-                    LazyColumn(
-                        modifier =
-                            Modifier.fillMaxSize().drawVerticalScrollIndicator(listState),
-                        state = listState,
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        state = gridState,
+                        modifier = Modifier.fillMaxSize(),
                         contentPadding =
                             PaddingValues(
-                                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
                             ),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        item {
-                            HeroTitle(
-                                text = stringResource(R.string.read_you),
-                                color = MaterialTheme.colorScheme.onSurface,
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            HomeHeader(
+                                accountName =
+                                    feedsUiState.account?.name ?: stringResource(R.string.read_you)
                             ) {
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 accountTabVisible = true
                             }
                         }
-                        item {
-                            FeedsBanner(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                title = filterState.filter.toName(),
-                                desc = importantSum.ifEmpty { stringResource(R.string.loading) },
-                                container = MaterialTheme.colorScheme.primaryContainer,
-                                content = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            UnreadHeroCard(count = totalCount, filter = filterState.filter) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = null, feed = null)
                                 )
                                 navigationToFlow()
                             }
                         }
-                        items(groupWithFeedList, key = { it.group.id }) { (group, feeds) ->
-                            FeedsBanner(
-                                modifier = Modifier.padding(horizontal = 16.dp).animateItem(),
-                                title = group.name,
-                                desc =
-                                    filterState.filter.toDesc(feeds.sumOf { it.important }),
-                                container = MaterialTheme.colorScheme.primary,
-                                content = MaterialTheme.colorScheme.onPrimary,
+                        if (groupWithFeedList.isNotEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                HomeSectionLabel(stringResource(R.string.groups))
+                            }
+                        }
+                        val lastIndex = groupWithFeedList.lastIndex
+                        itemsIndexed(
+                            groupWithFeedList,
+                            key = { _, it -> it.group.id },
+                            span = { index, _ ->
+                                // An odd tile out at the end takes the whole row.
+                                GridItemSpan(
+                                    if (index == lastIndex && groupWithFeedList.size % 2 == 1) {
+                                        maxLineSpan
+                                    } else 1
+                                )
+                            },
+                        ) { index, (group, feeds) ->
+                            GroupTile(
+                                modifier = Modifier.animateItem(),
+                                name = group.name,
+                                count = feeds.sumOf { it.important },
+                                feedCount = feeds.size,
+                                index = index,
+                                wide = index == lastIndex && groupWithFeedList.size % 2 == 1,
                                 onLongClick = {
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                                     scope.launch {
                                         groupOptionViewModel.fetchGroup(groupId = group.id)
                                         groupDrawerState.show()
@@ -298,41 +322,32 @@ fun FeedsPage(
                                 navigationToFlow()
                             }
                         }
-                        item {
-                            Spacer(modifier = Modifier.height(96.dp))
-                            Spacer(
-                                modifier =
-                                    Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)
-                            )
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Column {
+                                Spacer(modifier = Modifier.height(112.dp))
+                                Spacer(
+                                    modifier =
+                                        Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)
+                                )
+                            }
                         }
                     }
                 }
 
-                // Corner actions instead of a top bar.
-                Row(
+                HomeToolbar(
                     modifier =
                         Modifier.align(Alignment.BottomCenter)
-                            .fillMaxWidth()
                             .windowInsetsPadding(WindowInsets.navigationBars)
-                            .padding(horizontal = 24.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    CornerButton(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(R.string.settings),
-                        showBadge =
-                            UPDATE_CHECK_ENABLED &&
-                                newVersion.whetherNeedUpdate(currentVersion, skipVersion),
-                        onClick = navigateToSettings,
-                    )
-                    if (subscribeViewModel.rssService.get().addSubscription) {
-                        CornerButton(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = stringResource(R.string.subscribe),
-                            onClick = { subscribeViewModel.showDrawer() },
-                        )
-                    }
-                }
+                            .padding(bottom = 16.dp),
+                    filter = filterState.filter,
+                    showSettingsBadge =
+                        UPDATE_CHECK_ENABLED &&
+                            newVersion.whetherNeedUpdate(currentVersion, skipVersion),
+                    canSubscribe = subscribeViewModel.rssService.get().addSubscription,
+                    onFilter = { feedsViewModel.changeFilter(filterState.copy(filter = it)) },
+                    onSettings = navigateToSettings,
+                    onSubscribe = { subscribeViewModel.showDrawer() },
+                )
             }
         },
     )

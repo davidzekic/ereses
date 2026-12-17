@@ -17,6 +17,7 @@
         <item quantity="other">%1$d starred items</item>
     </plurals>
     <string name="feeds">Feeds</string>
+    <string name="groups">Groups</string>
     <string name="syncing">Syncing…</string>
     <string name="loading">Loading…</string>
     <string name="expand_less">Shrink</string>

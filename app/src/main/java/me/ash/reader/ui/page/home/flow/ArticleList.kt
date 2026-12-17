@@ -40,6 +40,7 @@ fun LazyListScope.ArticleList(
             key = pagingItems.itemKey(::key),
             contentType = pagingItems.itemContentType(::contentType),
         ) { index ->
+            val featured = index == 1 && pagingItems.peek(0) is ArticleFlowItem.Date
             when (val item = pagingItems[index]) {
                 is ArticleFlowItem.Article -> {
                     val article = item.articleWithFeed.article
@@ -47,6 +48,7 @@ fun LazyListScope.ArticleList(
                         SwipeableArticleItem(
                             articleWithFeed = item.articleWithFeed,
                             isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
+                            featured = featured,
                             articleListTonalElevation = articleListTonalElevation,
                             onClick = { onClick(it, index) },
                             isSwipeEnabled = isSwipeEnabled,
@@ -75,6 +77,7 @@ fun LazyListScope.ArticleList(
         }
     } else {
         for (index in 0 until pagingItems.itemCount) {
+            val featured = index == 1 && pagingItems.peek(0) is ArticleFlowItem.Date
             when (val item = pagingItems.peek(index)) {
                 is ArticleFlowItem.Article -> {
                     item(key = key(item), contentType = contentType(item)) {
@@ -83,6 +86,7 @@ fun LazyListScope.ArticleList(
                             SwipeableArticleItem(
                                 articleWithFeed = item.articleWithFeed,
                                 isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
+                            featured = featured,
                                 articleListTonalElevation = articleListTonalElevation,
                                 onClick = { onClick(it, index) },
                                 isSwipeEnabled = isSwipeEnabled,

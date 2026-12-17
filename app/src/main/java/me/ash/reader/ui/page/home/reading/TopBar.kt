@@ -89,6 +89,12 @@ fun TopBar(
                 enter = expandVertically(expandFrom = Alignment.Bottom, animationSpec = sizeSpec),
                 exit = shrinkVertically(shrinkTowards = Alignment.Bottom, animationSpec = sizeSpec),
             ) {
+                MaterialTheme(
+                    colorScheme =
+                        MaterialTheme.colorScheme.copy(
+                            secondaryContainer = MaterialTheme.colorScheme.primaryContainer
+                        )
+                ) {
                 TopAppBar(
                     title = {},
                     modifier =
@@ -116,7 +122,7 @@ fun TopBar(
                         FeedbackIconButton(
                             imageVector = imageVector,
                             contentDescription = contentDescription,
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         ) {
                             onNavButtonClick(navigationAction)
                         }
@@ -126,7 +132,7 @@ fun TopBar(
                             modifier = Modifier.size(22.dp),
                             imageVector = Icons.Outlined.Palette,
                             contentDescription = stringResource(R.string.style),
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         ) {
                             onNavigateToStylePage()
                         }
@@ -134,13 +140,14 @@ fun TopBar(
                             modifier = Modifier.size(20.dp),
                             imageVector = Icons.Outlined.Share,
                             contentDescription = stringResource(R.string.share),
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         ) {
                             sharedContent.share(context, title, link)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 )
+                }
             }
             if (isOutlined && isScrolled) {
                 HorizontalDivider(
