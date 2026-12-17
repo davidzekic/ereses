@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color.flow
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -57,7 +59,7 @@ fun FlowPagePreview(
                 color = MaterialTheme.colorScheme.surfaceColorAtElevation(
                     articleListTonalElevation.value.dp
                 ) onDark MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(24.dp)
+                shape = SmoothCornerShape(CardRadius)
             )
     ) {
         val preview = generateArticleWithFeedPreview()

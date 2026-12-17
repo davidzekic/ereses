@@ -15,23 +15,13 @@ fun BlockRadioButton(
 ) {
 
     Column {
-        Row(
+        ConnectedChoice(
             modifier = modifier.padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            itemRadioGroups.forEachIndexed { index, item ->
-                BlockButton(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = if (item == itemRadioGroups.last()) 0.dp else 8.dp),
-                    text = item.text,
-                    selected = selected == index,
-                ) {
-                    onSelected(index)
-                    item.onClick()
-                }
-            }
+            options = itemRadioGroups.map { it.text },
+            selected = selected,
+        ) { index ->
+            onSelected(index)
+            itemRadioGroups[index].onClick()
         }
         Spacer(modifier = Modifier.height(24.dp))
         itemRadioGroups[selected].content()

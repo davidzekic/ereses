@@ -66,17 +66,17 @@ fun GroupItem(
                     .weight(1f)
                     .padding(horizontal = 28.dp),
                 text = group.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Row(
                 modifier = Modifier
                     .padding(end = 20.dp)
-                    .size(24.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
                     .clickable { onExpanded() },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
@@ -99,7 +99,7 @@ inline fun GroupWithFeedsContainer(modifier: Modifier = Modifier, content: @Comp
             .padding(top = 16.dp)
             .padding(horizontal = 16.dp)
             .clip(Shape32)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+            .background(MaterialTheme.colorScheme.surfaceContainer),
         content = { content() }
     )
 }

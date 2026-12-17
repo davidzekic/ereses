@@ -1,5 +1,8 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.material3.ToggleButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -54,61 +57,23 @@ fun RYSelectionChip(
 ) {
     val focusManager = LocalFocusManager.current
 
-    androidx.compose.material3.FilterChip(
-        modifier = modifier.defaultMinSize(minHeight = 36.dp),
-        colors =
-            FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                disabledSelectedContainerColor =
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-                selectedContainerColor = MaterialTheme.colorScheme.primaryFixed,
-                labelColor = MaterialTheme.colorScheme.onSurface,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryFixed,
-                iconColor = MaterialTheme.colorScheme.onSurface,
-                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryFixed,
-            ),
-        selected = selected,
-        interactionSource = interactionSource,
-        border = border,
-        enabled = enabled,
-        shape = shape,
-        onClick = {
+    ToggleButton(
+        checked = selected,
+        onCheckedChange = {
             focusManager.clearFocus()
             onClick()
         },
-        label = {
-            Text(
-                content,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-        },
-        leadingIcon = {
-            if (selectedIcon != null) {
-                val expandSpec = MaterialTheme.motionScheme.defaultEffectsSpec<IntSize>()
-                val fadeInSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
-                val shrinkSpec = MaterialTheme.motionScheme.defaultEffectsSpec<IntSize>()
-                val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-                Row {
-                    AnimatedVisibility(
-                        selected,
-                        enter =
-                            expandHorizontally(
-                                animationSpec = expandSpec,
-                                expandFrom = Alignment.Start,
-                            ) + fadeIn(animationSpec = fadeInSpec),
-                        exit =
-                            shrinkHorizontally(
-                                animationSpec = shrinkSpec,
-                                shrinkTowards = Alignment.Start,
-                            ) + fadeOut(animationSpec = fadeOutSpec),
-                    ) {
-                        selectedIcon()
-                    }
-                }
-            }
-        },
-    )
+        modifier = modifier.defaultMinSize(minHeight = 40.dp),
+        enabled = enabled,
+        interactionSource = interactionSource,
+        border = border,
+    ) {
+        if (selected && selectedIcon != null) {
+            selectedIcon()
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Text(content, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 @Preview

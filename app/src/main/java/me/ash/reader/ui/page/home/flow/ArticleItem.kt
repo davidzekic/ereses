@@ -1,5 +1,11 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.CardInset
+import me.ash.reader.ui.theme.InnerShape
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.ui.interaction.rememberPressShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -132,14 +138,21 @@ fun ArticleItem(
     val articleListDesc = LocalFlowArticleListDesc.current
     val articleListDate = LocalFlowArticleListTime.current
     val articleListReadIndicator = LocalFlowArticleListReadIndicator.current
+    val interactionSource = remember { MutableInteractionSource() }
 
     Column(
         modifier =
             modifier
-                .padding(horizontal = 12.dp)
-                .clip(Shape20)
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = 12.dp, vertical = 12.dp)
+                .padding(horizontal = 12.dp, vertical = 4.dp)
+                .clip(rememberPressShape(interactionSource, rest = CardRadius))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(),
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                )
+                .padding(CardInset)
                 .alpha(
                     when (articleListReadIndicator) {
                         FlowArticleReadIndicatorPreference.None -> 1f
@@ -170,8 +183,8 @@ fun ArticleItem(
                                 end = 10.dp,
                             ),
                     text = feedName,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -277,7 +290,7 @@ fun ArticleItem(
             // Image
             if (imgData != null && articleListImage.value) {
                 RYAsyncImage(
-                    modifier = Modifier.padding(start = 10.dp).size(80.dp).clip(Shape20),
+                    modifier = Modifier.padding(start = 10.dp).size(96.dp).clip(InnerShape),
                     data = imgData,
                     scale = Scale.FILL,
                     precision = Precision.INEXACT,

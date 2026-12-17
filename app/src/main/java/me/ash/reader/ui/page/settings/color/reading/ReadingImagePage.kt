@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
@@ -60,7 +62,6 @@ fun ReadingImagePage(
     var horizontalPaddingValue: Int? by remember { mutableStateOf(horizontalPadding) }
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -81,7 +82,7 @@ fun ReadingImagePage(
 //                        modifier = Modifier
 //                            .fillMaxWidth()
 //                            .padding(horizontal = 24.dp)
-//                            .clip(RoundedCornerShape(24.dp))
+//                            .clip(SmoothCornerShape(CardRadius))
 //                            .background(
 //                                MaterialTheme.colorScheme.inverseOnSurface
 //                                        onLight MaterialTheme.colorScheme.surface.copy(0.7f)

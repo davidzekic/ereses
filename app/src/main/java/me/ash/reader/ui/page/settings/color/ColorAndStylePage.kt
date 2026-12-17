@@ -1,5 +1,15 @@
 package me.ash.reader.ui.page.settings.color
 
+import me.ash.reader.infrastructure.preference.LocalColorfulBackground
+import me.ash.reader.infrastructure.preference.ColorfulBackgroundPreference
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.infrastructure.preference.LocalPaletteStyle
+import me.ash.reader.infrastructure.preference.PaletteStylePreference
+import me.ash.reader.ui.component.base.ConnectedChoice
+import me.ash.reader.ui.theme.palette.dynamic.extraTonalPalettes
+import me.ash.reader.ui.theme.palette.dynamic.EXTRA_THEME_OFFSET
+import androidx.compose.foundation.layout.Column
 import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -101,7 +111,11 @@ fun ColorAndStylePage(
     val scope = rememberCoroutineScope()
 
     val wallpaperTonalPalettes = extractTonalPalettesFromUserWallpaper()
-    var radioButtonSelected by remember { mutableStateOf(if (themeIndex > 4) 0 else 1) }
+    var radioButtonSelected by remember {
+        mutableStateOf(if (themeIndex in 5 until EXTRA_THEME_OFFSET) 0 else 1)
+    }
+    val paletteStyle = LocalPaletteStyle.current
+    val colorfulBackground = LocalColorfulBackground.current
     var fontsDialogVisible by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -112,7 +126,6 @@ fun ColorAndStylePage(
     }
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -132,7 +145,7 @@ fun ColorAndStylePage(
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp)
                             .aspectRatio(1.38f)
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(SmoothCornerShape(CardRadius))
                             .background(
                                 MaterialTheme.colorScheme.surfaceContainerLow
                             )
@@ -175,15 +188,46 @@ fun ColorAndStylePage(
                                 text = stringResource(R.string.basic_colors),
                                 onClick = {},
                             ) {
-                                Palettes(
-                                    context = context,
-                                    themeIndex = themeIndex,
-                                    palettes = wallpaperTonalPalettes.subList(0, 5),
-                                    customPrimaryColor = customPrimaryColor,
-                                )
+                                Column {
+                                    Palettes(
+                                        context = context,
+                                        themeIndex = themeIndex,
+                                        palettes = wallpaperTonalPalettes.subList(0, 5),
+                                        customPrimaryColor = customPrimaryColor,
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Subtitle(
+                                        modifier = Modifier.padding(horizontal = 24.dp),
+                                        text = stringResource(R.string.more_colors),
+                                    )
+                                    Palettes(
+                                        context = context,
+                                        themeIndex = themeIndex,
+                                        themeIndexPrefix = EXTRA_THEME_OFFSET,
+                                        palettes = extraTonalPalettes(),
+                                        customPrimaryColor = customPrimaryColor,
+                                    )
+                                }
                             },
                         ),
                     )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Subtitle(
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        text = stringResource(R.string.palette_style),
+                    )
+                    ConnectedChoice(
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        options =
+                            listOf(
+                                stringResource(R.string.style_calm),
+                                stringResource(R.string.style_vibrant),
+                                stringResource(R.string.style_expressive),
+                            ),
+                        selected = paletteStyle,
+                    ) {
+                        PaletteStylePreference.put(context, scope, it)
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {
@@ -201,6 +245,16 @@ fun ColorAndStylePage(
                             activated = darkTheme.isDarkTheme()
                         ) {
                             darkThemeNot.put(context, scope)
+                        }
+                    }
+                    SettingItem(
+                        title = stringResource(R.string.colorful_background),
+                        onClick = {
+                            ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
+                        },
+                    ) {
+                        RYSwitch(activated = colorfulBackground) {
+                            ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
                         }
                     }
                     SettingItem(
@@ -242,7 +296,7 @@ fun ColorAndStylePage(
         options = BasicFontsPreference.values.map {
             RadioDialogOption(
                 text = it.toDesc(context),
-                style = TextStyle(fontFamily = it.asFontFamily(context)),
+                style = TextStyle(fontFamily = it.headingFamily() ?: it.asFontFamily(context)),
                 selected = it == fonts,
             ) {
                 if (it.value == BasicFontsPreference.External.value) {
@@ -276,7 +330,7 @@ fun Palettes(
                 .padding(horizontal = 24.dp)
                 .fillMaxWidth()
                 .height(80.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(SmoothCornerShape(16.dp))
                 .background(
                     MaterialTheme.colorScheme.inverseOnSurface
                             onLight MaterialTheme.colorScheme.surfaceContainer,
@@ -304,7 +358,7 @@ fun Palettes(
                 val isCustom = index == palettes.lastIndex && themeIndexPrefix == 0
                 val i = themeIndex - themeIndexPrefix
                 SelectableMiniPalette(
-                    selected = if (i >= palettes.size) i == 0 else i == index,
+                    selected = i == index,
                     isCustom = isCustom,
                     onClick = {
                         if (isCustom) {
@@ -352,7 +406,7 @@ fun SelectableMiniPalette(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = SmoothCornerShape(16.dp),
         color = if (isCustom) {
             MaterialTheme.colorScheme.primaryContainer
                 .copy(0.5f) onDark MaterialTheme.colorScheme.onPrimaryContainer.copy(0.3f)

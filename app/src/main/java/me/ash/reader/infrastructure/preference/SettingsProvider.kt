@@ -75,6 +75,8 @@ class SettingsProvider @Inject constructor(
 
             // Theme
             LocalThemeIndex provides settings.themeIndex,
+            LocalPaletteStyle provides settings.paletteStyle,
+            LocalColorfulBackground provides settings.colorfulBackground,
             LocalCustomPrimaryColor provides settings.customPrimaryColor,
             LocalDarkTheme provides settings.darkTheme,
             LocalAmoledDarkTheme provides settings.amoledDarkTheme,

@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.home.reading
 
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -42,8 +47,7 @@ import me.ash.reader.infrastructure.preference.ReadingRendererPreference
 import me.ash.reader.ui.component.base.CanBeDisabledIconButton
 import me.ash.reader.ui.component.webview.BoldCharactersIcon
 
-private val sizeSpec = spring<IntSize>(stiffness = 700f)
-
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BottomBar(
     isShow: Boolean,
@@ -72,31 +76,26 @@ fun BottomBar(
     ) {
         AnimatedVisibility(
             visible = isShow,
-            enter = expandVertically(expandFrom = Alignment.Top, animationSpec = sizeSpec),
-            exit = shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = sizeSpec)
+            enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it },
+            exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
         ) {
             val view = LocalView.current
-            Column {
-                if (isOutlined) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        thickness = 0.5f.dp
-                    )
-                }
+            Box(
+                modifier = Modifier.navigationBarsPadding().padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.run { if (isOutlined) surface else surfaceContainer }
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shadowElevation = 6.dp,
                 ) {
-                    // TODO: Component styles await refactoring
                     Row(
-                        modifier = Modifier
-                            .navigationBarsPadding()
-                            .fillMaxWidth()
-                            .height(60.dp),
-                        horizontalArrangement = Arrangement.SpaceAround,
+                        modifier = Modifier.padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CanBeDisabledIconButton(
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                             disabled = false,
                             imageVector = if (isUnread) {
                                 Icons.Filled.FiberManualRecord
@@ -105,16 +104,16 @@ fun BottomBar(
                             },
                             contentDescription = stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
                             tint = if (isUnread) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
+                                MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.outline
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             onUnread(!isUnread)
                         }
                         CanBeDisabledIconButton(
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                             disabled = false,
                             imageVector = if (isStarred) {
                                 Icons.Rounded.Star
@@ -123,9 +122,9 @@ fun BottomBar(
                             },
                             contentDescription = stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
                             tint = if (isStarred) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
+                                MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.outline
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -133,10 +132,10 @@ fun BottomBar(
                         }
                         CanBeDisabledIconButton(
                             disabled = !isNextArticleAvailable,
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                             imageVector = Icons.Rounded.ExpandMore,
                             contentDescription = "Next Article",
-                            tint = MaterialTheme.colorScheme.outline,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             onNextArticle()
@@ -144,7 +143,7 @@ fun BottomBar(
                         ttsButton()
                         CanBeDisabledIconButton(
                             disabled = false,
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                             imageVector = if (isFullContent) {
                                 Icons.AutoMirrored.Rounded.Article
                             } else {
@@ -152,9 +151,9 @@ fun BottomBar(
                             },
                             contentDescription = stringResource(R.string.parse_full_content),
                             tint = if (isFullContent) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
+                                MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.outline
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)

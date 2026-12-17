@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -102,7 +104,6 @@ fun ReadingStylePage(
         }
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -141,7 +142,7 @@ fun ReadingStylePage(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp)
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(SmoothCornerShape(CardRadius))
                             .background(
                                 MaterialTheme.colorScheme.inverseOnSurface
                                         onLight MaterialTheme.colorScheme.surface.copy(0.7f)

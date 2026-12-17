@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -42,22 +43,24 @@ fun LazyListScope.ArticleList(
             when (val item = pagingItems[index]) {
                 is ArticleFlowItem.Article -> {
                     val article = item.articleWithFeed.article
-                    SwipeableArticleItem(
-                        articleWithFeed = item.articleWithFeed,
-                        isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
-                        articleListTonalElevation = articleListTonalElevation,
-                        onClick = { onClick(it, index) },
-                        isSwipeEnabled = isSwipeEnabled,
-                        isMenuEnabled = isMenuEnabled,
-                        onToggleStarred = onToggleStarred,
-                        onToggleRead = onToggleRead,
-                        onMarkAboveAsRead =
-                            if (index == 1) null
-                            else onMarkAboveAsRead, // index == 0 -> ArticleFlowItem.Date
-                        onMarkBelowAsRead =
-                            if (index == pagingItems.itemCount - 1) null else onMarkBelowAsRead,
-                        onShare = onShare,
-                    )
+                    Box(Modifier.animateItem()) {
+                        SwipeableArticleItem(
+                            articleWithFeed = item.articleWithFeed,
+                            isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
+                            articleListTonalElevation = articleListTonalElevation,
+                            onClick = { onClick(it, index) },
+                            isSwipeEnabled = isSwipeEnabled,
+                            isMenuEnabled = isMenuEnabled,
+                            onToggleStarred = onToggleStarred,
+                            onToggleRead = onToggleRead,
+                            onMarkAboveAsRead =
+                                if (index == 1) null
+                                else onMarkAboveAsRead, // index == 0 -> ArticleFlowItem.Date
+                            onMarkBelowAsRead =
+                                if (index == pagingItems.itemCount - 1) null else onMarkBelowAsRead,
+                            onShare = onShare,
+                        )
+                    }
                 }
 
                 is ArticleFlowItem.Date -> {
@@ -76,22 +79,24 @@ fun LazyListScope.ArticleList(
                 is ArticleFlowItem.Article -> {
                     item(key = key(item), contentType = contentType(item)) {
                         val article = item.articleWithFeed.article
-                        SwipeableArticleItem(
-                            articleWithFeed = item.articleWithFeed,
-                            isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
-                            articleListTonalElevation = articleListTonalElevation,
-                            onClick = { onClick(it, index) },
-                            isSwipeEnabled = isSwipeEnabled,
-                            isMenuEnabled = isMenuEnabled,
-                            onToggleStarred = onToggleStarred,
-                            onToggleRead = onToggleRead,
-                            onMarkAboveAsRead =
-                                if (index == 1) null
-                                else onMarkAboveAsRead, // index == 0 -> ArticleFlowItem.Date
-                            onMarkBelowAsRead =
-                                if (index == pagingItems.itemCount - 1) null else onMarkBelowAsRead,
-                            onShare = onShare,
-                        )
+                        Box(Modifier.animateItem()) {
+                            SwipeableArticleItem(
+                                articleWithFeed = item.articleWithFeed,
+                                isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
+                                articleListTonalElevation = articleListTonalElevation,
+                                onClick = { onClick(it, index) },
+                                isSwipeEnabled = isSwipeEnabled,
+                                isMenuEnabled = isMenuEnabled,
+                                onToggleStarred = onToggleStarred,
+                                onToggleRead = onToggleRead,
+                                onMarkAboveAsRead =
+                                    if (index == 1) null
+                                    else onMarkAboveAsRead, // index == 0 -> ArticleFlowItem.Date
+                                onMarkBelowAsRead =
+                                    if (index == pagingItems.itemCount - 1) null else onMarkBelowAsRead,
+                                onShare = onShare,
+                            )
+                        }
                     }
                 }
 

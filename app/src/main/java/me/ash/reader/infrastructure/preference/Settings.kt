@@ -16,6 +16,8 @@ data class Settings(
 
     // Theme
     val themeIndex: Int = ThemeIndexPreference.default,
+    val paletteStyle: Int = PaletteStylePreference.default,
+    val colorfulBackground: Boolean = ColorfulBackgroundPreference.default,
     val customPrimaryColor: String = CustomPrimaryColorPreference.default,
     val darkTheme: DarkThemePreference = DarkThemePreference.default,
     val amoledDarkTheme: AmoledDarkThemePreference = AmoledDarkThemePreference.default,

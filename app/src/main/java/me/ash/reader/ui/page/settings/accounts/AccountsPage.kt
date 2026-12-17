@@ -34,7 +34,6 @@ fun AccountsPage(
     val accounts = viewModel.accounts.collectAsStateValue(initial = emptyList())
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,

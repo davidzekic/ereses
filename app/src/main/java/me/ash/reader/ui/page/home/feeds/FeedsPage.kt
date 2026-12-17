@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -71,7 +73,7 @@ import me.ash.reader.infrastructure.preference.LocalFeedsTopBarTonalElevation
 import me.ash.reader.infrastructure.preference.LocalNewVersionNumber
 import me.ash.reader.infrastructure.preference.LocalSkipVersionNumber
 import me.ash.reader.ui.component.FilterBar
-import me.ash.reader.ui.component.base.DisplayText
+import me.ash.reader.ui.component.base.HeroTitle
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
@@ -88,7 +90,7 @@ import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeDialog
 import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeViewModel
 import me.ash.reader.ui.page.settings.accounts.AccountViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FeedsPage(
     //    navController: NavHostController,
@@ -199,10 +201,10 @@ fun FeedsPage(
                 title = {},
                 navigationIcon = {
                     FeedbackIconButton(
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(22.dp),
                         imageVector = Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.settings),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         showBadge = UPDATE_CHECK_ENABLED && newVersion.whetherNeedUpdate(currentVersion, skipVersion),
                     ) {
                         navigateToSettings()
@@ -213,7 +215,7 @@ fun FeedsPage(
                         FeedbackIconButton(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = stringResource(R.string.subscribe),
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         ) {
                             subscribeViewModel.showDrawer()
                         }
@@ -229,10 +231,21 @@ fun FeedsPage(
             )
         },
         content = {
-            PullToRefreshBox(state = syncingState, isRefreshing = isSyncing, onRefresh = doSync) {
+            PullToRefreshBox(
+                state = syncingState,
+                isRefreshing = isSyncing,
+                onRefresh = doSync,
+                indicator = {
+                    PullToRefreshDefaults.LoadingIndicator(
+                        state = syncingState,
+                        isRefreshing = isSyncing,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                },
+            ) {
                 LazyColumn(modifier = Modifier.fillMaxSize().drawVerticalScrollIndicator(listState), state = listState) {
                     item {
-                        DisplayText(text = feedsUiState.account?.name ?: "", desc = "") {
+                        HeroTitle(text = feedsUiState.account?.name ?: "") {
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
                             accountTabVisible = true
                         }
@@ -281,8 +294,11 @@ fun FeedsPage(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    itemsIndexed(groupWithFeedList) { _, (group, feeds) ->
-                        GroupWithFeedsContainer {
+                    itemsIndexed(
+                        groupWithFeedList,
+                        key = { _, item -> item.group.id },
+                    ) { _, (group, feeds) ->
+                        GroupWithFeedsContainer(Modifier.animateItem()) {
                             GroupItem(
                                 isExpanded = {
                                     groupsVisible.getOrPut(group.id, groupListExpand::value)

@@ -138,6 +138,8 @@ sealed interface PreferencesKey {
         const val darkTheme = "darkTheme"
         const val amoledDarkTheme = "amoledDarkTheme"
         const val basicFonts = "basicFonts"
+        const val paletteStyle = "paletteStyle"
+        const val colorfulBackground = "colorfulBackground"
 
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
@@ -218,6 +220,8 @@ sealed interface PreferencesKey {
                 IntKey(darkTheme),
                 BooleanKey(amoledDarkTheme),
                 IntKey(basicFonts),
+                IntKey(paletteStyle),
+                BooleanKey(colorfulBackground),
                 // Feeds page
                 IntKey(feedsFilterBarStyle),
                 IntKey(feedsFilterBarPadding),
@@ -300,6 +304,8 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
         const val darkTheme = "darkTheme"
         const val amoledDarkTheme = "amoledDarkTheme"
         const val basicFonts = "basicFonts"
+        const val paletteStyle = "paletteStyle"
+        const val colorfulBackground = "colorfulBackground"
 
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
@@ -391,6 +397,10 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                 amoledDarkTheme to
                     DataStoreKey(booleanPreferencesKey(amoledDarkTheme), Boolean::class.java),
                 basicFonts to DataStoreKey(intPreferencesKey(basicFonts), Int::class.java),
+                paletteStyle to
+                    DataStoreKey(intPreferencesKey(paletteStyle), Int::class.java),
+                colorfulBackground to
+                    DataStoreKey(booleanPreferencesKey(colorfulBackground), Boolean::class.java),
                 // Feeds page
                 feedsFilterBarStyle to
                     DataStoreKey(intPreferencesKey(feedsFilterBarStyle), Int::class.java),

@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CanBeDisabledIconButton(
     modifier: Modifier = Modifier,
@@ -27,6 +29,7 @@ fun CanBeDisabledIconButton(
     onClick: () -> Unit = {},
 ) {
     IconButton(
+        shapes = IconButtonDefaults.shapes(),
         modifier = modifier,
         enabled = !disabled,
         onClick = onClick,

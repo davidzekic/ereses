@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.Shape32
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +60,7 @@ fun RadioDialog(
                     Row(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .clip(MaterialTheme.shapes.extraLarge)
+                                .clip(Shape32)
                                 .selectable(selected = option.selected) {
                                     option.onClick()
                                     onDismissRequest()

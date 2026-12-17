@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.Shape32
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -125,7 +126,7 @@ private fun MarkAsReadIndicator(modifier: Modifier = Modifier) {
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.tertiaryFixed,
-                shape = MaterialTheme.shapes.extraLarge
+                shape = Shape32
             ), contentAlignment = Alignment.Center
     ) {
         Row(
@@ -157,7 +158,7 @@ private fun NextFeedIndicator(feedName: String, modifier: Modifier = Modifier) {
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.secondaryFixed,
-                shape = MaterialTheme.shapes.extraLarge
+                shape = Shape32
             ), contentAlignment = Alignment.Center
     ) {
         Row(

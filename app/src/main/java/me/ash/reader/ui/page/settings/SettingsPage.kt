@@ -61,7 +61,6 @@ fun SettingsPage(
     val currentVersion by remember { mutableStateOf(context.getCurrentVersion()) }
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,

@@ -1,5 +1,6 @@
 package me.ash.reader.ui.ext
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import android.annotation.SuppressLint
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
@@ -44,7 +45,7 @@ fun Modifier.pagerAnimate(pagerState: PagerState, page: Int): Modifier {
 }
 
 fun Modifier.roundClick(enabled: Boolean = true, onClick: () -> Unit = {}) = this
-    .clip(RoundedCornerShape(8.dp))
+    .clip(SmoothCornerShape(8.dp))
     .clickable(enabled = enabled, onClick = onClick)
 
 fun Modifier.paddingFixedHorizontal(top: Dp = 0.dp, bottom: Dp = 0.dp) = this

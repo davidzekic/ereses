@@ -54,7 +54,7 @@ import me.ash.reader.ui.page.settings.tips.TipsAndSupportPage
 import me.ash.reader.ui.page.settings.troubleshooting.TroubleshootingPage
 import me.ash.reader.ui.page.startup.StartupPage
 
-private const val INITIAL_OFFSET_FACTOR = 0.10f
+private const val INITIAL_OFFSET_FACTOR = 0.25f
 
 @OptIn(
     ExperimentalSharedTransitionApi::class,

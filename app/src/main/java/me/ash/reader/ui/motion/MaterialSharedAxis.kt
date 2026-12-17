@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package me.ash.reader.ui.motion
 
 /*
@@ -16,6 +18,8 @@ package me.ash.reader.ui.motion
  * limitations under the License.
  */
 
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -76,47 +80,23 @@ public fun materialSharedAxisX(
         durationMillis = durationMillis
 ))
 
-/**
- * [materialSharedAxisXIn] allows to switch a layout with shared X-axis enter transition.
- */
+private val ExpressiveMotion = MotionScheme.expressive()
+
+/** [materialSharedAxisXIn] driven by the Expressive motion springs. */
 public fun materialSharedAxisXIn(
-        initialOffsetX: (fullWidth: Int) -> Int,
-        durationMillis: Int = MotionConstants.DefaultMotionDuration,
-): EnterTransition = slideInHorizontally(
-        animationSpec = tween(
-                durationMillis = durationMillis,
-                easing = FastOutSlowInEasing
-        ),
-        initialOffsetX = initialOffsetX
-) + fadeIn(
-        animationSpec = tween(
-                durationMillis = durationMillis.ForIncoming,
-                delayMillis = durationMillis.ForOutgoing,
-                easing = LinearOutSlowInEasing
-        )
-)
+    initialOffsetX: (fullWidth: Int) -> Int,
+    durationMillis: Int = MotionConstants.DefaultMotionDuration,
+): EnterTransition =
+    slideInHorizontally(ExpressiveMotion.defaultSpatialSpec(), initialOffsetX) +
+        fadeIn(ExpressiveMotion.defaultEffectsSpec())
 
-/**
- * [materialSharedAxisXOut] allows to switch a layout with shared X-axis exit transition.
- *
- */
+/** [materialSharedAxisXOut] driven by the Expressive motion springs. */
 public fun materialSharedAxisXOut(
-        targetOffsetX: (fullWidth: Int) -> Int,
-        durationMillis: Int = MotionConstants.DefaultMotionDuration,
-): ExitTransition = slideOutHorizontally(
-        animationSpec = tween(
-                durationMillis = durationMillis,
-                easing = FastOutSlowInEasing
-        ),
-        targetOffsetX = targetOffsetX
-) + fadeOut(
-        animationSpec = tween(
-                durationMillis = durationMillis.ForOutgoing,
-                delayMillis = 0,
-                easing = FastOutLinearInEasing
-        )
-)
-
+    targetOffsetX: (fullWidth: Int) -> Int,
+    durationMillis: Int = MotionConstants.DefaultMotionDuration,
+): ExitTransition =
+    slideOutHorizontally(ExpressiveMotion.defaultSpatialSpec(), targetOffsetX) +
+        fadeOut(ExpressiveMotion.fastEffectsSpec())
 
 /**
  * [materialSharedAxisY] allows to switch a layout with shared Y-axis transition.

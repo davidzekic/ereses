@@ -196,3 +196,43 @@ internal fun Typography.applyFontFamily(fontFamily: FontFamily) =
         labelMediumEmphasized = labelMediumEmphasized.applyFontFamily(fontFamily),
         labelSmallEmphasized = labelSmallEmphasized.applyFontFamily(fontFamily),
     )
+
+private fun flex(weight: Int, width: Float, round: Float) =
+    Font(
+        R.font.google_sans_flex,
+        weight = FontWeight(weight),
+        variationSettings =
+            FontVariation.Settings(
+                FontVariation.weight(weight),
+                FontVariation.width(width),
+                FontVariation.Setting("ROND", round),
+            ),
+    )
+
+/** A cut of the bundled variable font with its own width and roundness. */
+private fun flexFamily(width: Float = 100f, round: Float = 0f) =
+    FontFamily(listOf(400, 500, 600, 700, 800).map { flex(it, width, round) })
+
+val RoundedFontFamily = flexFamily(round = 100f)
+val WideFontFamily = flexFamily(width = 135f, round = 100f)
+val CondensedFontFamily = flexFamily(width = 55f)
+val SemiCondensedFontFamily = flexFamily(width = 85f)
+
+/** Bolder headings for Material 3 Expressive, optionally in their own [family]. */
+internal fun Typography.expressive(family: FontFamily?): Typography {
+    fun TextStyle.heading(weight: FontWeight = FontWeight.W700) =
+        copy(fontWeight = weight, fontFamily = family ?: fontFamily)
+    return copy(
+        displayLarge = displayLarge.heading(FontWeight.W800),
+        displayMedium = displayMedium.heading(FontWeight.W800),
+        displaySmall = displaySmall.heading(FontWeight.W800),
+        headlineLarge = headlineLarge.heading(),
+        headlineMedium = headlineMedium.heading(),
+        headlineSmall = headlineSmall.heading(),
+        titleLarge = titleLarge.heading(),
+        titleMedium = titleMedium.heading(FontWeight.W600),
+    )
+}
+
+/** Condensed high-contrast italic for oversized titles (Instrument Serif, SIL OFL 1.1). */
+val HeroFontFamily = FontFamily(Font(R.font.instrument_serif_italic))

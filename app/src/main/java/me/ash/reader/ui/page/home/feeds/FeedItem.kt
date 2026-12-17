@@ -72,7 +72,7 @@ private fun FeedItemImpl(
                 Text(
                     modifier = Modifier.padding(start = 12.dp, end = 6.dp),
                     text = feed.name,
-                    style = MaterialTheme.typography.labelLarge.merge(
+                    style = MaterialTheme.typography.titleSmall.merge(
                         lineHeight = 20.sp,
                         lineHeightStyle = LineHeightStyle(
                             trim = LineHeightStyle.Trim.Both,
@@ -86,8 +86,8 @@ private fun FeedItemImpl(
             }
             if (feed.important != 0) {
                 Badge(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.outline,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     content = {
                         Text(
                             text = feed.important.toString(),

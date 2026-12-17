@@ -44,7 +44,7 @@ fun Metadata(
 
     val titleUpperCaseString by remember { derivedStateOf { title.uppercase() } }
 
-    val labelColor = MaterialTheme.colorScheme.outline.copy(alpha = .7f)
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .8f)
 
     Column(
         modifier =

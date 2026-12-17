@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color.feeds
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -54,7 +56,7 @@ fun FeedsPagePreview(
             .animateContentSize()
             .background(
                 color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(24.dp)
+                shape = SmoothCornerShape(CardRadius)
             )
     ) {
         TopAppBar(

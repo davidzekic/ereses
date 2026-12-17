@@ -8,6 +8,9 @@
 
 package me.ash.reader.ui.page.settings
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
+import me.ash.reader.ui.interaction.rememberPressShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -50,19 +53,23 @@ fun SettingItem(
     onClick: () -> Unit,
     action: (@Composable () -> Unit)? = null,
 ) {
-    val tonalPalettes = LocalTonalPalettes.current
     val interactionSource = remember { MutableInteractionSource() }
+
+    val shape = rememberPressShape(interactionSource)
 
     Surface(
         modifier = modifier
+            .padding(horizontal = 16.dp, vertical = 2.dp)
+            .clip(shape)
             .clickable(enabled = enabled, interactionSource = interactionSource) { onClick() }
             .alpha(if (enabled) 1f else 0.5f),
-        color = Color.Unspecified
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp, 16.dp, 16.dp, 16.dp),
+                .heightIn(min = 72.dp)
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
@@ -88,7 +95,7 @@ fun SettingItem(
                 Text(
                     text = title,
                     maxLines = if (desc == null) 2 else 1,
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp)
+                    style = MaterialTheme.typography.titleMedium
                 )
                 desc?.let {
                     Text(
@@ -105,7 +112,7 @@ fun SettingItem(
                         modifier = Modifier
                             .padding(start = 16.dp)
                             .size(1.dp, 32.dp),
-                        color = tonalPalettes neutralVariant 80 onDark (tonalPalettes neutralVariant 30)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
                 CompositionLocalProvider(LocalInteractionSources provides if (separatedActions) null else interactionSource) {

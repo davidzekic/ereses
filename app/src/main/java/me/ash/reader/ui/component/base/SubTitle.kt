@@ -21,6 +21,6 @@ fun Subtitle(
             .fillMaxWidth()
             .padding(vertical = 8.dp),
         color = color,
-        style = MaterialTheme.typography.labelLarge
+        style = MaterialTheme.typography.titleMedium
     )
 }

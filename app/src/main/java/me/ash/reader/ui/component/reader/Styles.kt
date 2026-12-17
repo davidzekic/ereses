@@ -20,6 +20,7 @@
 
 package me.ash.reader.ui.component.reader
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -55,8 +56,8 @@ fun imageHorizontalPadding(): Int = LocalReadingImageHorizontalPadding.current
 @Stable
 @Composable
 @ReadOnlyComposable
-fun imageShape(): RoundedCornerShape =
-    RoundedCornerShape(LocalReadingImageRoundedCorners.current.dp)
+fun imageShape(): SmoothCornerShape =
+    SmoothCornerShape(LocalReadingImageRoundedCorners.current.dp)
 
 @Stable
 @Composable

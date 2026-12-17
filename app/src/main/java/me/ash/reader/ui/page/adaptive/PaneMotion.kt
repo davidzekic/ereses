@@ -9,7 +9,7 @@ import androidx.compose.material3.adaptive.layout.calculateDefaultExitTransition
 import me.ash.reader.ui.motion.materialSharedAxisXIn
 import me.ash.reader.ui.motion.materialSharedAxisXOut
 
-private const val INITIAL_OFFSET_FACTOR = 0.10f
+private const val INITIAL_OFFSET_FACTOR = 0.25f
 
 @ExperimentalMaterial3AdaptiveApi
 internal fun <Role : PaneScaffoldRole> PaneScaffoldMotionDataProvider<Role>

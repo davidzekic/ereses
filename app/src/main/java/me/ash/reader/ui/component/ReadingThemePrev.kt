@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,7 +37,7 @@ fun ReadingThemePrev(
 ) {
     val context = LocalContext.current
     val imageRoundedCorners = LocalReadingImageRoundedCorners.current
-    val roundedCorners by remember { mutableStateOf(RoundedCornerShape((imageRoundedCorners / 2).dp)) }
+    val roundedCorners by remember { mutableStateOf(SmoothCornerShape((imageRoundedCorners / 2).dp)) }
 
     Column(
         modifier = Modifier

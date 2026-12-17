@@ -86,7 +86,6 @@ fun InteractionPage(
     var showPullToLoadDialog by remember { mutableStateOf(false) }
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,

@@ -386,4 +386,15 @@
     <string name="parse_full_content_desc">Fetch full articles from webpages</string>
     <string name="enable">Enable</string>
     <string name="disable">Disable</string>
+    <string name="font_rounded" translatable="false">Google Sans Rounded</string>
+    <string name="font_wide" translatable="false">Google Sans Wide</string>
+    <string name="font_condensed" translatable="false">Google Sans Condensed</string>
+    <string name="font_serif" translatable="false">Serif</string>
+    <string name="font_mono" translatable="false">Monospace</string>
+    <string name="palette_style" translatable="false">Color intensity</string>
+    <string name="style_calm" translatable="false">Calm</string>
+    <string name="style_vibrant" translatable="false">Vibrant</string>
+    <string name="style_expressive" translatable="false">Expressive</string>
+    <string name="more_colors" translatable="false">More colors</string>
+    <string name="colorful_background" translatable="false">Colorful background</string>
 </resources>
