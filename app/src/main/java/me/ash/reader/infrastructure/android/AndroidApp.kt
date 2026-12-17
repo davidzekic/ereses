@@ -1,5 +1,6 @@
 package me.ash.reader.infrastructure.android
 
+import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
@@ -133,7 +134,7 @@ class AndroidApp : Application(), Configuration.Provider {
     }
 
     private suspend fun checkUpdate() {
-        if (!isGitHub) return
+        if (!isGitHub || !UPDATE_CHECK_ENABLED) return
         withContext(ioDispatcher) {
             applicationContext.getLatestApk().let { if (it.exists()) it.del() }
         }

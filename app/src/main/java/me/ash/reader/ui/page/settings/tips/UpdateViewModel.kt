@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.tips
 
+import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,7 +26,7 @@ class UpdateViewModel @Inject constructor(
         preProcessor: suspend () -> Unit = {},
         postProcessor: suspend (Boolean) -> Unit = {},
     ) {
-        if (!isGitHub) return
+        if (!isGitHub || !UPDATE_CHECK_ENABLED) return
         if (updateJob?.isActive == true) return
         updateJob = viewModelScope.launch {
             preProcessor()

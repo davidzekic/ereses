@@ -384,7 +384,7 @@ private fun PreviewArticleCard() {
                 )
                 Column(GlanceModifier.padding(8.dp)) {
                     Text(
-                        "Read You",
+                        "ereses",
                         style =
                             TextStyle(
                                 color = ColorProvider(Color.White),

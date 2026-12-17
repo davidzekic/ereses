@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings
 
+import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -76,7 +77,7 @@ fun SettingsPage(
                 }
                 item {
                     Box {
-                        if (newVersion.whetherNeedUpdate(currentVersion, skipVersion)) {
+                        if (UPDATE_CHECK_ENABLED && newVersion.whetherNeedUpdate(currentVersion, skipVersion)) {
                             Banner(
                                 modifier = Modifier.zIndex(1f),
                                 title = stringResource(R.string.get_new_updates),
