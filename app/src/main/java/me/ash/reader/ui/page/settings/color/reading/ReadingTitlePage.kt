@@ -21,6 +21,7 @@ import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.*
 import me.ash.reader.ui.component.base.*
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -81,35 +82,37 @@ fun ReadingTitlePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.title)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.bold),
-                        onClick = {
-                            (!titleBold).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = titleBold.value) {
-                            (!titleBold).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.bold),
+                            onClick = {
+                                (!titleBold).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = titleBold.value) {
+                                (!titleBold).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.upper_case),
-                        onClick = {
-                            (!titleUpperCase).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = titleUpperCase.value) {
-                            (!titleUpperCase).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.upper_case),
+                            onClick = {
+                                (!titleUpperCase).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = titleUpperCase.value) {
+                                (!titleUpperCase).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            }
                         }
+                        SettingItem(
+                            title = stringResource(R.string.alignment),
+                            desc = titleAlign.toDesc(context),
+                            onClick = { titleAlignDialogVisible = true },
+                        ) {}
                     }
-                    SettingItem(
-                        title = stringResource(R.string.alignment),
-                        desc = titleAlign.toDesc(context),
-                        onClick = { titleAlignDialogVisible = true },
-                    ) {}
                     Spacer(modifier = Modifier.height(24.dp))
                 }
 
@@ -119,38 +122,40 @@ fun ReadingTitlePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.subhead)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.bold),
-                        onClick = {
-                            (!subtitleBold).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = subtitleBold.value) {
-                            (!subtitleBold).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.bold),
+                            onClick = {
+                                (!subtitleBold).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = subtitleBold.value) {
+                                (!subtitleBold).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.upper_case),
-                        onClick = {
-                            (!subheadUpperCase).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = subheadUpperCase.value) {
-                            (!subheadUpperCase).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.upper_case),
+                            onClick = {
+                                (!subheadUpperCase).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = subheadUpperCase.value) {
+                                (!subheadUpperCase).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            }
                         }
+                        SettingItem(
+                            title = stringResource(R.string.alignment),
+                            desc = subtitleAlign.toDesc(context),
+                            enabled = false,
+                            onClick = {
+    //                            subtitleAlignDialogVisible = true
+                            },
+                        ) {}
                     }
-                    SettingItem(
-                        title = stringResource(R.string.alignment),
-                        desc = subtitleAlign.toDesc(context),
-                        enabled = false,
-                        onClick = {
-//                            subtitleAlignDialogVisible = true
-                        },
-                    ) {}
                 }
 
                 item {

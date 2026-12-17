@@ -84,6 +84,7 @@ import me.ash.reader.ui.ext.ExternalFonts
 import me.ash.reader.ui.ext.MimeType
 import me.ash.reader.ui.ext.showToast
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.svg.PALETTE
 import me.ash.reader.ui.svg.SVGString
 import me.ash.reader.ui.theme.palette.TonalPalettes
@@ -235,33 +236,35 @@ fun ColorAndStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.appearance),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.dark_theme),
-                        desc = darkTheme.toDesc(context),
-                        separatedActions = true,
-                        onClick = navigateToDarkTheme,
-                    ) {
-                        RYSwitch(
-                            activated = darkTheme.isDarkTheme()
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.dark_theme),
+                            desc = darkTheme.toDesc(context),
+                            separatedActions = true,
+                            onClick = navigateToDarkTheme,
                         ) {
-                            darkThemeNot.put(context, scope)
+                            RYSwitch(
+                                activated = darkTheme.isDarkTheme()
+                            ) {
+                                darkThemeNot.put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.colorful_background),
-                        onClick = {
-                            ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
-                        },
-                    ) {
-                        RYSwitch(activated = colorfulBackground) {
-                            ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
+                        SettingItem(
+                            title = stringResource(R.string.colorful_background),
+                            onClick = {
+                                ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
+                            },
+                        ) {
+                            RYSwitch(activated = colorfulBackground) {
+                                ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
+                            }
                         }
+                        SettingItem(
+                            title = stringResource(R.string.basic_fonts),
+                            desc = fonts.toDesc(context),
+                            onClick = { fontsDialogVisible = true },
+                        ) {}
                     }
-                    SettingItem(
-                        title = stringResource(R.string.basic_fonts),
-                        desc = fonts.toDesc(context),
-                        onClick = { fontsDialogVisible = true },
-                    ) {}
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {
@@ -269,18 +272,20 @@ fun ColorAndStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.style)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.feeds_page),
-                        onClick = navigateToFeedsPageStyle,
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.flow_page),
-                        onClick = navigateToFlowPageStyle,
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.reading_page),
-                        onClick = navigateToReadingPageStyle,
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.feeds_page),
+                            onClick = navigateToFeedsPageStyle,
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.flow_page),
+                            onClick = navigateToFlowPageStyle,
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.reading_page),
+                            onClick = navigateToReadingPageStyle,
+                        ) {}
+                    }
                 }
                 item {
                     Spacer(modifier = Modifier.height(24.dp))

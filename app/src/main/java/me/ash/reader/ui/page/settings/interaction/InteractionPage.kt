@@ -50,6 +50,7 @@ import me.ash.reader.ui.component.base.RadioDialogOption
 import me.ash.reader.ui.component.base.Subtitle
 import me.ash.reader.ui.ext.getBrowserAppList
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -105,34 +106,38 @@ fun InteractionPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.on_start),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.initial_page),
-                        desc = initialPage.toDesc(context),
-                        onClick = {
-                            initialPageDialogVisible = true
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.initial_filter),
-                        desc = initialFilter.toDesc(context),
-                        onClick = {
-                            initialFilterDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.initial_page),
+                            desc = initialPage.toDesc(context),
+                            onClick = {
+                                initialPageDialogVisible = true
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.initial_filter),
+                            desc = initialFilter.toDesc(context),
+                            onClick = {
+                                initialFilterDialogVisible = true
+                            },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Subtitle(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.feeds_page),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.hide_empty_groups),
-                        onClick = {
-                            hideEmptyGroups.toggle(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = hideEmptyGroups.value) {
-                            hideEmptyGroups.toggle(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.hide_empty_groups),
+                            onClick = {
+                                hideEmptyGroups.toggle(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = hideEmptyGroups.value) {
+                                hideEmptyGroups.toggle(context, scope)
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
@@ -141,48 +146,50 @@ fun InteractionPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.article_list),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.swipe_to_start),
-                        desc = swipeToStartAction.desc,
-                        onClick = {
-                            swipeStartDialogVisible = true
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.swipe_to_end),
-                        desc = swipeToEndAction.desc,
-                        onClick = {
-                            swipeEndDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.swipe_to_start),
+                            desc = swipeToStartAction.desc,
+                            onClick = {
+                                swipeStartDialogVisible = true
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.swipe_to_end),
+                            desc = swipeToEndAction.desc,
+                            onClick = {
+                                swipeEndDialogVisible = true
+                            },
+                        ) {}
 
-                    SettingItem(
-                        title = stringResource(R.string.sort_unread_articles),
-                        onClick = {
-                            showSortUnreadArticlesDialog = true
-                        },
-                        desc = sortUnreadArticles.description()
-                    ) {
-                    }
-
-                    SettingItem(
-                        title = stringResource(R.string.mark_as_read_on_scroll),
-                        onClick = {
-                            markAsReadOnScroll.toggle(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = markAsReadOnScroll.value) {
-                            markAsReadOnScroll.toggle(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.sort_unread_articles),
+                            onClick = {
+                                showSortUnreadArticlesDialog = true
+                            },
+                            desc = sortUnreadArticles.description()
+                        ) {
                         }
-                    }
 
-                    SettingItem(
-                        title = stringResource(R.string.pull_from_bottom),
-                        desc = pullToSwitchFeed.description(),
-                        onClick = {
-                            showPullToLoadDialog = true
-                        },
-                    )
+                        SettingItem(
+                            title = stringResource(R.string.mark_as_read_on_scroll),
+                            onClick = {
+                                markAsReadOnScroll.toggle(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = markAsReadOnScroll.value) {
+                                markAsReadOnScroll.toggle(context, scope)
+                            }
+                        }
+
+                        SettingItem(
+                            title = stringResource(R.string.pull_from_bottom),
+                            desc = pullToSwitchFeed.description(),
+                            onClick = {
+                                showPullToLoadDialog = true
+                            },
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -190,11 +197,13 @@ fun InteractionPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.reading_page),
                     )
-                    SettingItem(
-                        title = stringResource(id = R.string.pull_to_switch_article),
-                        onClick = { pullToSwitchArticle.toggle(context, scope) }) {
-                        RYSwitch(activated = pullToSwitchArticle.value) {
-                            pullToSwitchArticle.toggle(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(id = R.string.pull_to_switch_article),
+                            onClick = { pullToSwitchArticle.toggle(context, scope) }) {
+                            RYSwitch(activated = pullToSwitchArticle.value) {
+                                pullToSwitchArticle.toggle(context, scope)
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
@@ -203,37 +212,41 @@ fun InteractionPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.external_links),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.initial_open_app),
-                        desc = openLink.toDesc(context),
-                        onClick = {
-                            openLinkDialogVisible = true
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.open_link_specific_browser),
-                        desc = openLinkSpecificBrowser.toDesc(context),
-                        enabled = isOpenLinkSpecificBrowserItemEnabled,
-                        onClick = {
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.initial_open_app),
+                            desc = openLink.toDesc(context),
+                            onClick = {
+                                openLinkDialogVisible = true
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.open_link_specific_browser),
+                            desc = openLinkSpecificBrowser.toDesc(context),
+                            enabled = isOpenLinkSpecificBrowserItemEnabled,
+                            onClick = {
 
-                            if (isOpenLinkSpecificBrowserItemEnabled) {
-                                openLinkSpecificBrowserDialogVisible = true
-                            }
-                        },
-                    ) {}
+                                if (isOpenLinkSpecificBrowserItemEnabled) {
+                                    openLinkSpecificBrowserDialogVisible = true
+                                }
+                            },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Subtitle(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.share),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.shared_content),
-                        desc = sharedContent.toDesc(context),
-                        onClick = {
-                            sharedContentDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.shared_content),
+                            desc = sharedContent.toDesc(context),
+                            onClick = {
+                                sharedContentDialogVisible = true
+                            },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {

@@ -51,6 +51,14 @@ fun RYScaffold(
         topBar = {
             if (topBar != null) topBar()
             else if (navigationIcon != null || actions != null) {
+                // Lavender round buttons, as on the article list and reader.
+                MaterialTheme(
+                    colorScheme =
+                        MaterialTheme.colorScheme.copy(
+                            secondaryContainer = MaterialTheme.colorScheme.primaryContainer,
+                            onSurface = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                ) {
                 TopAppBar(
                     title = {},
                     navigationIcon = { navigationIcon?.invoke() },
@@ -63,6 +71,7 @@ fun RYScaffold(
                                 )
                         ),
                 )
+                }
             }
         },
         content = {

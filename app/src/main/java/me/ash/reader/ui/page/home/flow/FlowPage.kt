@@ -684,9 +684,11 @@ fun FlowPage(
                                     .fillMaxSize()
                                     .drawVerticalScrollIndicator(listState),
                             state = listState,
-                            contentPadding = PaddingValues(top = topInset),
+                            // The search / mark-as-read bars already sit below the top bar.
+                            contentPadding =
+                                PaddingValues(top = if (onSearch || markAsRead) 0.dp else topInset),
                         ) {
-                            item(key = "flowHeroHeader") {
+                            if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
                                 FlowHeroHeader(
                                     title = titleText,
                                     subtitle =

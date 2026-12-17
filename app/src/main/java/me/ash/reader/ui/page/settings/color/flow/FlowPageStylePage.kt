@@ -21,6 +21,7 @@ import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.*
 import me.ash.reader.ui.component.base.*
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -108,19 +109,21 @@ fun FlowPageStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.top_bar)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.mark_as_read_button_position),
-                        desc = stringResource(R.string.top),
-                        enabled = false,
-                        onClick = {},
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.tonal_elevation),
-                        desc = "${topBarTonalElevation.value}dp",
-                        onClick = {
-                            topBarTonalElevationDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.mark_as_read_button_position),
+                            desc = stringResource(R.string.top),
+                            enabled = false,
+                            onClick = {},
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.tonal_elevation),
+                            desc = "${topBarTonalElevation.value}dp",
+                            onClick = {
+                                topBarTonalElevationDialogVisible = true
+                            },
+                        ) {}
+                    }
                     Tips(text = stringResource(R.string.tips_top_bar_tonal_elevation))
                     Spacer(modifier = Modifier.height(24.dp))
                 }
@@ -131,94 +134,96 @@ fun FlowPageStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.article_list)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.feed_favicons),
-                        onClick = {
-                            (!articleListFeedIcon).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = articleListFeedIcon.value) {
-                            (!articleListFeedIcon).put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.feed_favicons),
+                            onClick = {
+                                (!articleListFeedIcon).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = articleListFeedIcon.value) {
+                                (!articleListFeedIcon).put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.feed_names),
-                        onClick = {
-                            (!articleListFeedName).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = articleListFeedName.value) {
-                            (!articleListFeedName).put(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.feed_names),
+                            onClick = {
+                                (!articleListFeedName).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = articleListFeedName.value) {
+                                (!articleListFeedName).put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.article_images),
-                        onClick = {
-                            (!articleListImage).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = articleListImage.value) {
-                            (!articleListImage).put(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.article_images),
+                            onClick = {
+                                (!articleListImage).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = articleListImage.value) {
+                                (!articleListImage).put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.article_desc),
-                        desc = articleListDesc.description(),
-                        onClick = {
-                            showArticleListDescDialog = true
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(R.string.article_date),
-                        onClick = {
-                            (!articleListTime).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = articleListTime.value) {
-                            (!articleListTime).put(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.article_desc),
+                            desc = articleListDesc.description(),
+                            onClick = {
+                                showArticleListDescDialog = true
+                            },
+                        )
+                        SettingItem(
+                            title = stringResource(R.string.article_date),
+                            onClick = {
+                                (!articleListTime).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = articleListTime.value) {
+                                (!articleListTime).put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.article_date_sticky_header),
-                        onClick = {
-                            (!articleListStickyDate).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = articleListStickyDate.value) {
-                            (!articleListStickyDate).put(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.article_date_sticky_header),
+                            onClick = {
+                                (!articleListStickyDate).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = articleListStickyDate.value) {
+                                (!articleListStickyDate).put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.grey_out_articles),
-                        desc = articleListReadIndicator.description,
-                        onClick = {
-                            articleListReadIndicatorDialogVisible = true
+                        SettingItem(
+                            title = stringResource(R.string.grey_out_articles),
+                            desc = articleListReadIndicator.description,
+                            onClick = {
+                                articleListReadIndicatorDialogVisible = true
+                            }
+                        )
+                        SettingItem(
+                            title = stringResource(R.string.sort_unread_articles),
+                            onClick = {
+                                showSortUnreadArticlesDialog = true
+                            },
+                            desc = sortUnreadArticles.description()
+                        ) {
                         }
-                    )
-                    SettingItem(
-                        title = stringResource(R.string.sort_unread_articles),
-                        onClick = {
-                            showSortUnreadArticlesDialog = true
-                        },
-                        desc = sortUnreadArticles.description()
-                    ) {
-                    }
 
-                    SettingItem(
-                        title = stringResource(R.string.pull_from_bottom),
-                        desc = pullToSwitchFeed.description(),
-                        onClick = {
-                            showPullToLoadDialog = true
-                        },
-                    )
+                        SettingItem(
+                            title = stringResource(R.string.pull_from_bottom),
+                            desc = pullToSwitchFeed.description(),
+                            onClick = {
+                                showPullToLoadDialog = true
+                            },
+                        )
 
-                    SettingItem(
-                        title = stringResource(R.string.tonal_elevation),
-                        desc = "${articleListTonalElevation.value}dp",
-                        onClick = {
-                            articleListTonalElevationDialogVisible = true
-                        },
-                    ) {}
+                        SettingItem(
+                            title = stringResource(R.string.tonal_elevation),
+                            desc = "${articleListTonalElevation.value}dp",
+                            onClick = {
+                                articleListTonalElevationDialogVisible = true
+                            },
+                        ) {}
+                    }
                     Tips(text = stringResource(R.string.tips_article_list_tonal_elevation))
                     Spacer(modifier = Modifier.height(24.dp))
                 }
@@ -229,28 +234,30 @@ fun FlowPageStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.filter_bar),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.style),
-                        desc = filterBarStyle.toDesc(context),
-                        onClick = {
-                            filterBarStyleDialogVisible = true
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.horizontal_padding),
-                        desc = "${filterBarPadding}dp",
-                        onClick = {
-                            filterBarPaddingValue = filterBarPadding
-                            filterBarPaddingDialogVisible = true
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.tonal_elevation),
-                        desc = "${filterBarTonalElevation.value}dp",
-                        onClick = {
-                            filterBarTonalElevationDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.style),
+                            desc = filterBarStyle.toDesc(context),
+                            onClick = {
+                                filterBarStyleDialogVisible = true
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.horizontal_padding),
+                            desc = "${filterBarPadding}dp",
+                            onClick = {
+                                filterBarPaddingValue = filterBarPadding
+                                filterBarPaddingDialogVisible = true
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.tonal_elevation),
+                            desc = "${filterBarTonalElevation.value}dp",
+                            onClick = {
+                                filterBarTonalElevationDialogVisible = true
+                            },
+                        ) {}
+                    }
                 }
                 item {
                     Spacer(modifier = Modifier.height(24.dp))

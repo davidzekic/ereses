@@ -65,6 +65,7 @@ import me.ash.reader.ui.ext.ExternalFonts
 import me.ash.reader.ui.ext.MimeType
 import me.ash.reader.ui.ext.showToast
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -162,67 +163,71 @@ fun ReadingStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.general)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.content_renderer),
-                        desc = renderer.toDesc(context),
-                        onClick = { rendererDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.bold_characters),
-                        separatedActions = renderer == ReadingRendererPreference.WebView,
-                        enabled = renderer == ReadingRendererPreference.WebView,
-                        desc = if (renderer == ReadingRendererPreference.WebView) null
-                        else stringResource(R.string.only_available_on_webview),
-                        onClick = navigateToReadingBoldCharacters,
-                    ) {
-                        if (renderer == ReadingRendererPreference.WebView) {
-                            RYSwitch(
-                                enable = renderer == ReadingRendererPreference.WebView,
-                                activated = boldCharacters.value,
-                            ) {
-                                (!boldCharacters).put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.content_renderer),
+                            desc = renderer.toDesc(context),
+                            onClick = { rendererDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.bold_characters),
+                            separatedActions = renderer == ReadingRendererPreference.WebView,
+                            enabled = renderer == ReadingRendererPreference.WebView,
+                            desc = if (renderer == ReadingRendererPreference.WebView) null
+                            else stringResource(R.string.only_available_on_webview),
+                            onClick = navigateToReadingBoldCharacters,
+                        ) {
+                            if (renderer == ReadingRendererPreference.WebView) {
+                                RYSwitch(
+                                    enable = renderer == ReadingRendererPreference.WebView,
+                                    activated = boldCharacters.value,
+                                ) {
+                                    (!boldCharacters).put(context, scope)
+                                }
                             }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.reading_fonts),
-                        desc = fonts.toDesc(context),
-                        onClick = { fontsDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.auto_hide_toolbars),
-                        onClick = {
-                            (!autoHideToolbar).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = autoHideToolbar.value) {
-                            (!autoHideToolbar).put(context, scope)
+                        SettingItem(
+                            title = stringResource(R.string.reading_fonts),
+                            desc = fonts.toDesc(context),
+                            onClick = { fontsDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.auto_hide_toolbars),
+                            onClick = {
+                                (!autoHideToolbar).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = autoHideToolbar.value) {
+                                (!autoHideToolbar).put(context, scope)
+                            }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.rearrange_buttons),
-                        enabled = false,
-                        onClick = {},
-                    ) {}
+                        SettingItem(
+                            title = stringResource(R.string.rearrange_buttons),
+                            enabled = false,
+                            onClick = {},
+                        ) {}
 
-                    SettingItem(
-                        title = stringResource(id = R.string.pull_to_switch_article),
-                        onClick = { pullToSwitchArticle.toggle(context, scope) }) {
-                        RYSwitch(activated = pullToSwitchArticle.value, onClick = {
-                            pullToSwitchArticle.toggle(context, scope)
-                        })
+                        SettingItem(
+                            title = stringResource(id = R.string.pull_to_switch_article),
+                            onClick = { pullToSwitchArticle.toggle(context, scope) }) {
+                            RYSwitch(activated = pullToSwitchArticle.value, onClick = {
+                                pullToSwitchArticle.toggle(context, scope)
+                            })
+                        }
                     }
                     Subtitle(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.toolbars)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.tonal_elevation),
-                        desc = "${tonalElevation.value}dp",
-                        onClick = {
-                            tonalElevationDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.tonal_elevation),
+                            desc = "${tonalElevation.value}dp",
+                            onClick = {
+                                tonalElevationDialogVisible = true
+                            },
+                        ) {}
+                    }
 
                     Spacer(modifier = Modifier.height(24.dp))
                 }
@@ -233,31 +238,33 @@ fun ReadingStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.advanced)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.title),
-                        desc = stringResource(R.string.title_desc),
-                        icon = Icons.Rounded.Title,
-                        onClick = navigateToReadingPageTitle,
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.text),
-                        desc = stringResource(R.string.text_desc),
-                        icon = Icons.AutoMirrored.Rounded.Segment,
-                        onClick = navigateToReadingPageText,
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.images),
-                        desc = stringResource(R.string.images_desc),
-                        icon = Icons.Outlined.Image,
-                        onClick = navigateToReadingPageImage,
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.videos),
-                        desc = stringResource(R.string.videos_desc),
-                        icon = Icons.Outlined.Movie,
-                        enabled = false,
-                        onClick = navigateToReadingPageVideo,
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.title),
+                            desc = stringResource(R.string.title_desc),
+                            icon = Icons.Rounded.Title,
+                            onClick = navigateToReadingPageTitle,
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.text),
+                            desc = stringResource(R.string.text_desc),
+                            icon = Icons.AutoMirrored.Rounded.Segment,
+                            onClick = navigateToReadingPageText,
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.images),
+                            desc = stringResource(R.string.images_desc),
+                            icon = Icons.Outlined.Image,
+                            onClick = navigateToReadingPageImage,
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.videos),
+                            desc = stringResource(R.string.videos_desc),
+                            icon = Icons.Outlined.Movie,
+                            enabled = false,
+                            onClick = navigateToReadingPageVideo,
+                        ) {}
+                    }
                 }
 
                 item {

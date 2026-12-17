@@ -70,6 +70,7 @@ import me.ash.reader.ui.ext.showToast
 import me.ash.reader.ui.ext.showToastLong
 import me.ash.reader.ui.ext.toString
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.page.settings.accounts.connection.AccountConnection
 import me.ash.reader.ui.theme.palette.onLight
 
@@ -151,14 +152,16 @@ fun AccountDetailsPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.display),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.name),
-                        desc = selectedAccount?.name ?: "",
-                        onClick = {
-                            nameValue = selectedAccount?.name
-                            nameDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.name),
+                            desc = selectedAccount?.name ?: "",
+                            onClick = {
+                                nameValue = selectedAccount?.name
+                                nameDialogVisible = true
+                            },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 if (selectedAccount != null) {
@@ -170,66 +173,70 @@ fun AccountDetailsPage(
                         text = stringResource(R.string.synchronous),
                     )
                     selectedAccount?.let {
-                        SettingItem(
-                            title = stringResource(R.string.last_updated),
-                            desc = selectedAccount.updateAt.toString(),
-                            onClick = {},
-                            enabled = false,
-                        ) {}
+                        SettingsGroup {
+                            SettingItem(
+                                title = stringResource(R.string.last_updated),
+                                desc = selectedAccount.updateAt.toString(),
+                                onClick = {},
+                                enabled = false,
+                            ) {}
+                        }
                     }
 
-                    SettingItem(
-                        title = stringResource(R.string.sync_interval),
-                        desc = selectedAccount?.syncInterval?.toDesc(context),
-                        onClick = { syncIntervalDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.sync_once_on_start),
-                        onClick = {
-                            selectedAccount?.id?.let {
-                                (!selectedAccount.syncOnStart).put(it, viewModel)
-                            }
-                        },
-                    ) {
-                        RYSwitch(activated = selectedAccount?.syncOnStart?.value == true) {
-                            selectedAccount?.id?.let {
-                                (!selectedAccount.syncOnStart).put(it, viewModel)
-                            }
-                        }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.only_on_wifi),
-                        onClick = {
-                            selectedAccount?.id?.let {
-                                (!selectedAccount.syncOnlyOnWiFi).put(it, viewModel)
-                            }
-                        },
-                    ) {
-                        RYSwitch(activated = selectedAccount?.syncOnlyOnWiFi?.value == true) {
-                            selectedAccount?.id?.let {
-                                (!selectedAccount.syncOnlyOnWiFi).put(it, viewModel)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.sync_interval),
+                            desc = selectedAccount?.syncInterval?.toDesc(context),
+                            onClick = { syncIntervalDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.sync_once_on_start),
+                            onClick = {
+                                selectedAccount?.id?.let {
+                                    (!selectedAccount.syncOnStart).put(it, viewModel)
+                                }
+                            },
+                        ) {
+                            RYSwitch(activated = selectedAccount?.syncOnStart?.value == true) {
+                                selectedAccount?.id?.let {
+                                    (!selectedAccount.syncOnStart).put(it, viewModel)
+                                }
                             }
                         }
-                    }
-                    SettingItem(
-                        title = stringResource(R.string.only_when_charging),
-                        onClick = {
-                            selectedAccount?.id?.let {
-                                (!selectedAccount.syncOnlyWhenCharging).put(it, viewModel)
-                            }
-                        },
-                    ) {
-                        RYSwitch(activated = selectedAccount?.syncOnlyWhenCharging?.value == true) {
-                            selectedAccount?.id?.let {
-                                (!selectedAccount.syncOnlyWhenCharging).put(it, viewModel)
+                        SettingItem(
+                            title = stringResource(R.string.only_on_wifi),
+                            onClick = {
+                                selectedAccount?.id?.let {
+                                    (!selectedAccount.syncOnlyOnWiFi).put(it, viewModel)
+                                }
+                            },
+                        ) {
+                            RYSwitch(activated = selectedAccount?.syncOnlyOnWiFi?.value == true) {
+                                selectedAccount?.id?.let {
+                                    (!selectedAccount.syncOnlyOnWiFi).put(it, viewModel)
+                                }
                             }
                         }
+                        SettingItem(
+                            title = stringResource(R.string.only_when_charging),
+                            onClick = {
+                                selectedAccount?.id?.let {
+                                    (!selectedAccount.syncOnlyWhenCharging).put(it, viewModel)
+                                }
+                            },
+                        ) {
+                            RYSwitch(activated = selectedAccount?.syncOnlyWhenCharging?.value == true) {
+                                selectedAccount?.id?.let {
+                                    (!selectedAccount.syncOnlyWhenCharging).put(it, viewModel)
+                                }
+                            }
+                        }
+                        SettingItem(
+                            title = stringResource(R.string.keep_archived_articles),
+                            desc = selectedAccount?.keepArchived?.toDesc(context),
+                            onClick = { keepArchivedDialogVisible = true },
+                        ) {}
                     }
-                    SettingItem(
-                        title = stringResource(R.string.keep_archived_articles),
-                        desc = selectedAccount?.keepArchived?.toDesc(context),
-                        onClick = { keepArchivedDialogVisible = true },
-                    ) {}
                     // SettingItem(
                     //     title = stringResource(R.string.block_list),
                     //     onClick = { blockListDialogVisible = true },
@@ -247,18 +254,20 @@ fun AccountDetailsPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.advanced),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.export_as_opml),
-                        onClick = { exportOPMLModeDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.clear_all_articles),
-                        onClick = { viewModel.showClearDialog() },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.delete_account),
-                        onClick = { viewModel.showDeleteDialog() },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.export_as_opml),
+                            onClick = { exportOPMLModeDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.clear_all_articles),
+                            onClick = { viewModel.showClearDialog() },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.delete_account),
+                            onClick = { viewModel.showDeleteDialog() },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {

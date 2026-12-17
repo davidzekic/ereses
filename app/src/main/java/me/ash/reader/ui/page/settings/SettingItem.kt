@@ -57,11 +57,14 @@ fun SettingItem(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
-    val shape = rememberPressShape(interactionSource)
+    val inGroup = LocalInSettingsGroup.current
+    val shape =
+        if (inGroup) rememberPressShape(interactionSource, rest = SettingsGroupInnerRadius, pressed = 20.dp)
+        else rememberPressShape(interactionSource)
 
     Surface(
         modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 2.dp)
+            .then(if (inGroup) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
             .clip(shape)
             .clickable(enabled = enabled, interactionSource = interactionSource) { onClick() }
             .alpha(if (enabled) 1f else 0.5f),

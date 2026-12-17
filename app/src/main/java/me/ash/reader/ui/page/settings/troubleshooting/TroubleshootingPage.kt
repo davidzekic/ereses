@@ -68,6 +68,7 @@ import me.ash.reader.ui.ext.getCurrentVersion
 import me.ash.reader.ui.ext.openURL
 import me.ash.reader.ui.ext.toString
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -154,14 +155,16 @@ fun TroubleshootingPage(onBack: () -> Unit, viewModel: TroubleshootingViewModel 
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.app_preferences),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.import_from_json),
-                        onClick = { importLauncher.launch(arrayOf(MimeType.ANY)) },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.export_as_json),
-                        onClick = { preferenceFileLauncher(context, exportLauncher) },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.import_from_json),
+                            onClick = { importLauncher.launch(arrayOf(MimeType.ANY)) },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.export_as_json),
+                            onClick = { preferenceFileLauncher(context, exportLauncher) },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {

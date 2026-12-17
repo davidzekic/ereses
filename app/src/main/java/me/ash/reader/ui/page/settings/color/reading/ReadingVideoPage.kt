@@ -26,6 +26,7 @@ import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.base.Subtitle
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -80,15 +81,17 @@ fun ReadingVideoPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.videos)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.rounded_corners),
-                        onClick = {},
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.horizontal_padding),
-                        desc = "dp",
-                        onClick = {},
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.rounded_corners),
+                            onClick = {},
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.horizontal_padding),
+                            desc = "dp",
+                            onClick = {},
+                        ) {}
+                    }
                 }
 
                 item {

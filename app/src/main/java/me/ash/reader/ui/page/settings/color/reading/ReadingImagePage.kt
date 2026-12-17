@@ -40,6 +40,7 @@ import me.ash.reader.ui.component.base.RYSwitch
 import me.ash.reader.ui.component.base.Subtitle
 import me.ash.reader.ui.component.base.TextFieldDialog
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -112,28 +113,30 @@ fun ReadingImagePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.images)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.rounded_corners),
-                        desc = "${roundedCorners}dp",
-                        onClick = { roundedCornersDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        enabled = renderer == ReadingRendererPreference.NativeComponent,
-                        title = stringResource(R.string.horizontal_padding),
-                        desc = "${horizontalPadding}dp",
-                        onClick = { horizontalPaddingDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        enabled = renderer == ReadingRendererPreference.NativeComponent,
-                        title = stringResource(R.string.maximize),
-                        onClick = {
-                            (!maximize).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = maximize.value) {
-                            (!maximize).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.rounded_corners),
+                            desc = "${roundedCorners}dp",
+                            onClick = { roundedCornersDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            enabled = renderer == ReadingRendererPreference.NativeComponent,
+                            title = stringResource(R.string.horizontal_padding),
+                            desc = "${horizontalPadding}dp",
+                            onClick = { horizontalPaddingDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            enabled = renderer == ReadingRendererPreference.NativeComponent,
+                            title = stringResource(R.string.maximize),
+                            onClick = {
+                                (!maximize).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = maximize.value) {
+                                (!maximize).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            }
                         }
                     }
                 }

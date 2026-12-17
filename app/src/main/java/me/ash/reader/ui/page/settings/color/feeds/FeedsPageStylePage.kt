@@ -21,6 +21,7 @@ import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.*
 import me.ash.reader.ui.component.base.*
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -93,13 +94,15 @@ fun FeedsPageStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.top_bar)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.tonal_elevation),
-                        desc = "${topBarTonalElevation.value}dp",
-                        onClick = {
-                            topBarTonalElevationDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.tonal_elevation),
+                            desc = "${topBarTonalElevation.value}dp",
+                            onClick = {
+                                topBarTonalElevationDialogVisible = true
+                            },
+                        ) {}
+                    }
 //                    Tips(text = stringResource(R.string.tips_top_bar_tonal_elevation))
                     Spacer(modifier = Modifier.height(24.dp))
                 }
@@ -110,14 +113,16 @@ fun FeedsPageStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.group_list)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.always_expand),
-                        onClick = {
-                            (!groupListExpand).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = groupListExpand.value) {
-                            (!groupListExpand).put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.always_expand),
+                            onClick = {
+                                (!groupListExpand).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = groupListExpand.value) {
+                                (!groupListExpand).put(context, scope)
+                            }
                         }
                     }
 /*                    SettingItem(
@@ -137,28 +142,30 @@ fun FeedsPageStylePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.filter_bar),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.style),
-                        desc = filterBarStyle.toDesc(context),
-                        onClick = {
-                            filterBarStyleDialogVisible = true
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.horizontal_padding),
-                        desc = "${filterBarPadding}dp",
-                        onClick = {
-                            filterBarPaddingValue = filterBarPadding
-                            filterBarPaddingDialogVisible = true
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.tonal_elevation),
-                        desc = "${filterBarTonalElevation.value}dp",
-                        onClick = {
-                            filterBarTonalElevationDialogVisible = true
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.style),
+                            desc = filterBarStyle.toDesc(context),
+                            onClick = {
+                                filterBarStyleDialogVisible = true
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.horizontal_padding),
+                            desc = "${filterBarPadding}dp",
+                            onClick = {
+                                filterBarPaddingValue = filterBarPadding
+                                filterBarPaddingDialogVisible = true
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.tonal_elevation),
+                            desc = "${filterBarTonalElevation.value}dp",
+                            onClick = {
+                                filterBarTonalElevationDialogVisible = true
+                            },
+                        ) {}
+                    }
                 }
                 item {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

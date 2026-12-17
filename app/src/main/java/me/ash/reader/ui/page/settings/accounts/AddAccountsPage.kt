@@ -21,6 +21,7 @@ import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.base.Subtitle
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.page.settings.accounts.addition.*
 import me.ash.reader.ui.theme.palette.onLight
 
@@ -53,14 +54,16 @@ fun AddAccountsPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.local),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.local),
-                        desc = stringResource(R.string.local_desc),
-                        icon = Icons.Rounded.RssFeed,
-                        onClick = {
-                            additionViewModel.showAddLocalAccountDialog()
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.local),
+                            desc = stringResource(R.string.local_desc),
+                            icon = Icons.Rounded.RssFeed,
+                            onClick = {
+                                additionViewModel.showAddLocalAccountDialog()
+                            },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
 /*                item {
@@ -68,20 +71,22 @@ fun AddAccountsPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.services),
                     )
-                    SettingItem(
-                        enabled = false,
-                        title = stringResource(R.string.feedly),
-                        desc = stringResource(R.string.feedly_desc),
-                        iconPainter = painterResource(id = R.drawable.ic_feedly),
-                        onClick = {},
-                    ) {}
-                    SettingItem(
-                        enabled = false,
-                        title = stringResource(R.string.inoreader),
-                        desc = stringResource(R.string.inoreader_desc),
-                        iconPainter = painterResource(id = R.drawable.ic_inoreader),
-                        onClick = {},
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            enabled = false,
+                            title = stringResource(R.string.feedly),
+                            desc = stringResource(R.string.feedly_desc),
+                            iconPainter = painterResource(id = R.drawable.ic_feedly),
+                            onClick = {},
+                        ) {}
+                        SettingItem(
+                            enabled = false,
+                            title = stringResource(R.string.inoreader),
+                            desc = stringResource(R.string.inoreader_desc),
+                            iconPainter = painterResource(id = R.drawable.ic_inoreader),
+                            onClick = {},
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }*/
                 item {
@@ -89,30 +94,32 @@ fun AddAccountsPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.self_hosted),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.fresh_rss),
-                        desc = stringResource(R.string.fresh_rss_desc),
-                        iconPainter = painterResource(id = R.drawable.ic_freshrss),
-                        onClick = {
-                            additionViewModel.showAddFreshRSSAccountDialog()
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.google_reader),
-                        desc = stringResource(R.string.google_reader_desc),
-                        icon = Icons.Rounded.RssFeed,
-                        onClick = {
-                            additionViewModel.showAddGoogleReaderAccountDialog()
-                        },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.fever),
-                        desc = stringResource(R.string.fever_desc),
-                        iconPainter = painterResource(id = R.drawable.ic_fever),
-                        onClick = {
-                            additionViewModel.showAddFeverAccountDialog()
-                        },
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.fresh_rss),
+                            desc = stringResource(R.string.fresh_rss_desc),
+                            iconPainter = painterResource(id = R.drawable.ic_freshrss),
+                            onClick = {
+                                additionViewModel.showAddFreshRSSAccountDialog()
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.google_reader),
+                            desc = stringResource(R.string.google_reader_desc),
+                            icon = Icons.Rounded.RssFeed,
+                            onClick = {
+                                additionViewModel.showAddGoogleReaderAccountDialog()
+                            },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.fever),
+                            desc = stringResource(R.string.fever_desc),
+                            iconPainter = painterResource(id = R.drawable.ic_fever),
+                            onClick = {
+                                additionViewModel.showAddFeverAccountDialog()
+                            },
+                        ) {}
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {

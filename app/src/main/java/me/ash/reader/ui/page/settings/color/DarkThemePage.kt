@@ -20,6 +20,7 @@ import me.ash.reader.infrastructure.preference.LocalDarkTheme
 import me.ash.reader.infrastructure.preference.not
 import me.ash.reader.ui.component.base.*
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,29 +49,33 @@ fun DarkThemePage(
                 }
                 item {
                     DarkThemePreference.values.map {
-                        SettingItem(
-                            title = it.toDesc(context),
-                            onClick = {
-                                it.put(context, scope)
-                            },
-                        ) {
-                            RadioButton(selected = it == darkTheme, onClick = {
-                                it.put(context, scope)
-                            })
+                        SettingsGroup {
+                            SettingItem(
+                                title = it.toDesc(context),
+                                onClick = {
+                                    it.put(context, scope)
+                                },
+                            ) {
+                                RadioButton(selected = it == darkTheme, onClick = {
+                                    it.put(context, scope)
+                                })
+                            }
                         }
                     }
                     Subtitle(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.other),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.amoled_dark_theme),
-                        onClick = {
-                            (!amoledDarkTheme).put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = amoledDarkTheme.value) {
-                            (!amoledDarkTheme).put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.amoled_dark_theme),
+                            onClick = {
+                                (!amoledDarkTheme).put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = amoledDarkTheme.value) {
+                                (!amoledDarkTheme).put(context, scope)
+                            }
                         }
                     }
                 }

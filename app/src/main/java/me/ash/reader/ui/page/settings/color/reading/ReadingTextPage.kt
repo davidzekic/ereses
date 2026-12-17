@@ -55,6 +55,7 @@ import me.ash.reader.ui.component.base.RadioDialogOption
 import me.ash.reader.ui.component.base.Subtitle
 import me.ash.reader.ui.component.base.TextFieldDialog
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -124,43 +125,45 @@ fun ReadingTextPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.text)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.font_size),
-                        desc = "${fontSize}sp",
-                        onClick = { fontSizeDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.bold),
-                        onClick = {
-                            (!bold).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = bold.value) {
-                            (!bold).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.font_size),
+                            desc = "${fontSize}sp",
+                            onClick = { fontSizeDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.bold),
+                            onClick = {
+                                (!bold).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = bold.value) {
+                                (!bold).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            }
                         }
+                        SettingItem(
+                            title = stringResource(R.string.letter_spacing),
+                            desc = "${letterSpacing}sp",
+                            onClick = { letterSpacingDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.line_height_multiple),
+                            desc = lineHeightMultipleValue,
+                            onClick = { lineHeightDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.horizontal_padding),
+                            desc = "${horizontalPadding}dp",
+                            onClick = { horizontalPaddingDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.alignment),
+                            desc = align.toDesc(context),
+                            onClick = { alignDialogVisible = true },
+                        ) {}
                     }
-                    SettingItem(
-                        title = stringResource(R.string.letter_spacing),
-                        desc = "${letterSpacing}sp",
-                        onClick = { letterSpacingDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.line_height_multiple),
-                        desc = lineHeightMultipleValue,
-                        onClick = { lineHeightDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.horizontal_padding),
-                        desc = "${horizontalPadding}dp",
-                        onClick = { horizontalPaddingDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        title = stringResource(R.string.alignment),
-                        desc = align.toDesc(context),
-                        onClick = { alignDialogVisible = true },
-                    ) {}
                 }
 
                 item {
