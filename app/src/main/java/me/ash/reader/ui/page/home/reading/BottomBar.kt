@@ -28,7 +28,11 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -86,7 +90,7 @@ fun BottomBar(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shadowElevation = 6.dp,
                 ) {
                     Row(
@@ -94,38 +98,20 @@ fun BottomBar(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CanBeDisabledIconButton(
-                            modifier = Modifier.size(48.dp),
-                            disabled = false,
-                            imageVector = if (isUnread) {
-                                Icons.Filled.FiberManualRecord
-                            } else {
-                                Icons.Outlined.FiberManualRecord
-                            },
+                        ToolbarToggle(
+                            checked = isUnread,
+                            onIcon = Icons.Filled.FiberManualRecord,
+                            offIcon = Icons.Outlined.FiberManualRecord,
                             contentDescription = stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
-                            tint = if (isUnread) {
-                                MaterialTheme.colorScheme.surface
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             onUnread(!isUnread)
                         }
-                        CanBeDisabledIconButton(
-                            modifier = Modifier.size(48.dp),
-                            disabled = false,
-                            imageVector = if (isStarred) {
-                                Icons.Rounded.Star
-                            } else {
-                                Icons.Rounded.StarOutline
-                            },
+                        ToolbarToggle(
+                            checked = isStarred,
+                            onIcon = Icons.Rounded.Star,
+                            offIcon = Icons.Rounded.StarOutline,
                             contentDescription = stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
-                            tint = if (isStarred) {
-                                MaterialTheme.colorScheme.surface
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             onStarred(!isStarred)
@@ -135,26 +121,17 @@ fun BottomBar(
                             modifier = Modifier.size(48.dp),
                             imageVector = Icons.Rounded.ExpandMore,
                             contentDescription = "Next Article",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             onNextArticle()
                         }
                         ttsButton()
-                        CanBeDisabledIconButton(
-                            disabled = false,
-                            modifier = Modifier.size(48.dp),
-                            imageVector = if (isFullContent) {
-                                Icons.AutoMirrored.Rounded.Article
-                            } else {
-                                Icons.AutoMirrored.Outlined.Article
-                            },
+                        ToolbarToggle(
+                            checked = isFullContent,
+                            onIcon = Icons.AutoMirrored.Rounded.Article,
+                            offIcon = Icons.AutoMirrored.Outlined.Article,
                             contentDescription = stringResource(R.string.parse_full_content),
-                            tint = if (isFullContent) {
-                                MaterialTheme.colorScheme.surface
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            },
                         ) {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             onFullContent(!isFullContent)
@@ -163,5 +140,35 @@ fun BottomBar(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ToolbarToggle(
+    checked: Boolean,
+    onIcon: ImageVector,
+    offIcon: ImageVector,
+    contentDescription: String,
+    onToggle: () -> Unit,
+) {
+    FilledIconToggleButton(
+        modifier = Modifier.size(48.dp),
+        checked = checked,
+        onCheckedChange = { onToggle() },
+        shapes = IconButtonDefaults.toggleableShapes(),
+        colors =
+            IconButtonDefaults.filledIconToggleButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+    ) {
+        Icon(
+            imageVector = if (checked) onIcon else offIcon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
