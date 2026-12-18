@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.component.base.TopBarHeight
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -91,7 +92,7 @@ fun Content(
                     ) {
                         Column(modifier = Modifier.then(maxWidthModifier)) {
                             // Top bar height
-                            Spacer(modifier = Modifier.height(64.dp))
+                            Spacer(modifier = Modifier.height(TopBarHeight))
                             // padding
                             headline()
 
@@ -119,7 +120,7 @@ fun Content(
                     ) {
                         item {
                             // Top bar height
-                            Spacer(modifier = Modifier.height(64.dp))
+                            Spacer(modifier = Modifier.height(TopBarHeight))
                             // padding
                             Spacer(modifier = Modifier.height(contentPadding.calculateTopPadding()))
                             headline()

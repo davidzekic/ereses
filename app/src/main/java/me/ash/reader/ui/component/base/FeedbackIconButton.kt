@@ -49,21 +49,32 @@ fun FeedbackIconButton(
             }
         }
     ) {
-        FilledTonalIconButton(
-            shapes = IconButtonDefaults.shapes(),
-            enabled = enabled,
-            onClick = {
-                if (isHaptic == true) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                if (isSound == true) view.playSoundEffect(SoundEffectConstants.CLICK)
-                onClick()
-            },
-        ) {
-            Icon(
-                modifier = modifier,
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = tint,
-            )
+        val press = {
+            if (isHaptic == true) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            if (isSound == true) view.playSoundEffect(SoundEffectConstants.CLICK)
+            onClick()
+        }
+        if (LocalInTopBar.current) {
+            BarButton(onClick = press, enabled = enabled) {
+                Icon(
+                    modifier = modifier,
+                    imageVector = imageVector,
+                    contentDescription = contentDescription,
+                )
+            }
+        } else {
+            FilledTonalIconButton(
+                shapes = IconButtonDefaults.shapes(),
+                enabled = enabled,
+                onClick = press,
+            ) {
+                Icon(
+                    modifier = modifier,
+                    imageVector = imageVector,
+                    contentDescription = contentDescription,
+                    tint = tint,
+                )
+            }
         }
     }
 }

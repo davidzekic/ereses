@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.accounts
 
+import androidx.compose.foundation.layout.heightIn
 import me.ash.reader.ui.component.base.DialogButton
 import android.content.Context
 import android.net.Uri
@@ -126,7 +127,7 @@ fun AccountDetailsPage(
         actions = {
             val haptic = LocalHapticFeedback.current
             Button(
-                modifier = Modifier.padding(end = 8.dp),
+                modifier = Modifier.heightIn(min = 56.dp),
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     navigateToFeeds()
