@@ -35,16 +35,11 @@ fun FeedOptionView(
     selectedAllowNotificationPreset: Boolean = false,
     selectedParseFullContentPreset: Boolean = false,
     selectedOpenInBrowserPreset: Boolean = false,
-    isMoveToGroup: Boolean = false,
     showGroup: Boolean = true,
-    showUnsubscribe: Boolean = true,
-    notSubscribeMode: Boolean = false,
     selectedGroupId: String = "",
     allowNotificationPresetOnClick: () -> Unit = {},
     parseFullContentPresetOnClick: () -> Unit = {},
     openInBrowserPresetOnClick: () -> Unit = {},
-    clearArticlesOnClick: () -> Unit = {},
-    unsubscribeOnClick: () -> Unit = {},
     onGroupClick: (groupId: String) -> Unit = {},
     onAddNewGroup: () -> Unit = {},
     onFeedUrlClick: () -> Unit = {},
@@ -59,20 +54,15 @@ fun FeedOptionView(
             selectedAllowNotificationPreset = selectedAllowNotificationPreset,
             selectedParseFullContentPreset = selectedParseFullContentPreset,
             selectedOpenInBrowserPreset = selectedOpenInBrowserPreset,
-            showUnsubscribe = showUnsubscribe,
-            notSubscribeMode = notSubscribeMode,
             allowNotificationPresetOnClick = allowNotificationPresetOnClick,
             parseFullContentPresetOnClick = parseFullContentPresetOnClick,
             openInBrowserPresetOnClick = openInBrowserPresetOnClick,
-            clearArticlesOnClick = clearArticlesOnClick,
-            unsubscribeOnClick = unsubscribeOnClick,
         )
 
         if (showGroup) {
             Spacer(modifier = Modifier.height(26.dp))
 
             AddToGroup(
-                isMoveToGroup = isMoveToGroup,
                 groups = groups,
                 selectedGroupId = selectedGroupId,
                 onGroupClick = onGroupClick,
@@ -107,13 +97,9 @@ private fun Preset(
     selectedAllowNotificationPreset: Boolean = false,
     selectedParseFullContentPreset: Boolean = false,
     selectedOpenInBrowserPreset: Boolean = false,
-    showUnsubscribe: Boolean = true,
-    notSubscribeMode: Boolean = false,
     allowNotificationPresetOnClick: () -> Unit = {},
     parseFullContentPresetOnClick: () -> Unit = {},
     openInBrowserPresetOnClick: () -> Unit = {},
-    clearArticlesOnClick: () -> Unit = {},
-    unsubscribeOnClick: () -> Unit = {},
 ) {
     Subtitle(text = stringResource(R.string.reading_page))
     Spacer(modifier = Modifier.height(10.dp))
@@ -176,38 +162,19 @@ private fun Preset(
         ) {
             allowNotificationPresetOnClick()
         }
-        if (notSubscribeMode) {
-            RYSelectionChip(
-                modifier = Modifier,
-                content = stringResource(R.string.clear_articles),
-                selected = false,
-            ) {
-                clearArticlesOnClick()
-            }
-            if (showUnsubscribe) {
-                RYSelectionChip(
-                    modifier = Modifier,
-                    content = stringResource(R.string.unsubscribe),
-                    selected = false,
-                ) {
-                    unsubscribeOnClick()
-                }
-            }
-        }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddToGroup(
-    isMoveToGroup: Boolean = false,
     groups: List<Group>,
     selectedGroupId: String,
     onGroupClick: (groupId: String) -> Unit = {},
     onAddNewGroup: () -> Unit = {},
 ) {
     Subtitle(
-        text = stringResource(if (isMoveToGroup) R.string.move_to_group else R.string.add_to_group)
+        text = stringResource(R.string.add_to_group)
     )
     Spacer(modifier = Modifier.height(10.dp))
 

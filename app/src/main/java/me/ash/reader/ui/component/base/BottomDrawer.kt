@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 
@@ -25,6 +26,7 @@ fun BottomDrawer(
         ModalBottomSheetValue.Hidden
     ),
     sheetContent: @Composable ColumnScope.() -> Unit = {},
+    horizontalPadding: Dp = 28.dp,
     content: @Composable () -> Unit = {},
 ) {
     androidx.compose.material.ModalBottomSheetLayout(
@@ -45,7 +47,7 @@ fun BottomDrawer(
                 tonalElevation = 6.dp,
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 28.dp)
+                    modifier = Modifier.padding(horizontal = horizontalPadding)
                 ) {
                     Box {
                         Row(
