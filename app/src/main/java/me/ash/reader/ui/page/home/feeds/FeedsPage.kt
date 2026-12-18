@@ -268,6 +268,14 @@ fun FeedsPage(
                             }
                         }
                         item(span = { GridItemSpan(maxLineSpan) }) {
+                            HomeFilterChips(
+                                filter = filterState.filter,
+                                onFilter = {
+                                    feedsViewModel.changeFilter(filterState.copy(filter = it))
+                                },
+                            )
+                        }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             UnreadSummaryCard(count = totalCount, filter = filterState.filter) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = null, feed = null)
@@ -327,16 +335,16 @@ fun FeedsPage(
                     }
                 }
 
-                HomeToolbar(
-                    modifier =
-                        Modifier.align(Alignment.BottomCenter)
-                            .windowInsetsPadding(WindowInsets.navigationBars)
-                            .padding(bottom = 16.dp),
-                    filter = filterState.filter,
-                    canSubscribe = subscribeViewModel.rssService.get().addSubscription,
-                    onFilter = { feedsViewModel.changeFilter(filterState.copy(filter = it)) },
-                    onSubscribe = { subscribeViewModel.showDrawer() },
-                )
+                if (subscribeViewModel.rssService.get().addSubscription) {
+                    SubscribeButton(
+                        modifier =
+                            Modifier.align(Alignment.BottomEnd)
+                                .windowInsetsPadding(WindowInsets.navigationBars)
+                                .padding(end = 16.dp, bottom = 16.dp)
+                    ) {
+                        subscribeViewModel.showDrawer()
+                    }
+                }
             }
         },
     )

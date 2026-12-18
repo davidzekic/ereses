@@ -4,6 +4,8 @@ import android.view.SoundEffectConstants
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,11 +27,8 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,8 +52,10 @@ import me.ash.reader.R
 import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.ui.component.base.BarButton
 import me.ash.reader.ui.interaction.rememberPressShape
+import me.ash.reader.ui.page.home.flow.FeedChip
 import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.theme.HeroFontFamily
+import me.ash.reader.ui.theme.SmoothCornerShape
 
 private val heroStyle =
     TextStyle(
@@ -284,61 +285,48 @@ fun GroupTile(
     }
 }
 
-/**
- * Bottom floating toolbar for home: the filter (starred / unread / all) as toggles, and
- * the subscribe action as the vibrant FAB.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The starred / unread / all filter, as chips under the account row. */
 @Composable
-fun HomeToolbar(
-    filter: Filter,
-    canSubscribe: Boolean,
-    modifier: Modifier = Modifier,
-    onFilter: (Filter) -> Unit,
-    onSubscribe: () -> Unit,
-) {
+fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifier = Modifier) {
     val view = LocalView.current
-    HorizontalFloatingToolbar(
-        expanded = true,
-        modifier = modifier,
-        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-        floatingActionButton = {
-            if (canSubscribe) {
-                FloatingToolbarDefaults.VibrantFloatingActionButton(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    onClick = {
-                        view.playSoundEffect(SoundEffectConstants.CLICK)
-                        onSubscribe()
-                    }
-                ) {
-                    Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.subscribe))
-                }
-            }
-        },
+    Row(
+        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Filter.values.forEach { item ->
-            val checked = item == filter
-            FilledIconToggleButton(
-                checked = checked,
-                onCheckedChange = {
+            val selected = item == filter
+            FeedChip(
+                selected = selected,
+                onClick = {
                     view.playSoundEffect(SoundEffectConstants.CLICK)
                     onFilter(item)
                 },
-                shapes = IconButtonDefaults.toggleableShapes(),
-                colors =
-                    IconButtonDefaults.filledIconToggleButtonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        checkedContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        checkedContentColor = MaterialTheme.colorScheme.primaryContainer,
-                    ),
             ) {
                 Icon(
-                    imageVector = if (checked) item.iconFilled else item.iconOutline,
-                    contentDescription = item.toName(),
+                    imageVector = if (selected) item.iconFilled else item.iconOutline,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
                 )
+                Text(text = item.toName(), style = MaterialTheme.typography.titleSmall)
             }
         }
+    }
+}
+
+/** Adds a feed. */
+@Composable
+fun SubscribeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val view = LocalView.current
+    FloatingActionButton(
+        modifier = modifier,
+        shape = SmoothCornerShape(20.dp),
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        onClick = {
+            view.playSoundEffect(SoundEffectConstants.CLICK)
+            onClick()
+        },
+    ) {
+        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.subscribe))
     }
 }

@@ -87,7 +87,7 @@ fun FeedChips(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FeedChip(
+internal fun FeedChip(
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
