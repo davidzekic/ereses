@@ -1,5 +1,12 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.material.rememberModalBottomSheetState
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.foundation.layout.Column
+import me.ash.reader.domain.model.feed.Feed
+import me.ash.reader.ui.page.home.feeds.drawer.feed.FeedOptionDrawer
+import me.ash.reader.ui.page.home.feeds.drawer.feed.FeedOptionViewModel
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -115,7 +122,7 @@ import me.ash.reader.ui.page.home.reading.PullToLoadState
 import me.ash.reader.ui.page.home.reading.pullToLoad
 import me.ash.reader.ui.page.home.reading.rememberPullToLoadState
 
-@OptIn(
+@OptIn(ExperimentalMaterialApi::class, 
     ExperimentalMaterial3Api::class,
     ExperimentalSharedTransitionApi::class,
     ExperimentalMaterialApi::class,
@@ -152,10 +159,53 @@ fun FlowPage(
 
     val listState = rememberSaveable(pagerData, saver = LazyListState.Saver) { LazyListState(0, 0) }
 
+    val groupWithFeeds = viewModel.groupWithFeedsFlow.collectAsStateValue()
+    val allFeeds = groupWithFeeds.flatMap { it.feeds }
+    val selectedFeed =
+        filterUiState.feed?.let { feed -> allFeeds.firstOrNull { it.id == feed.id } ?: feed }
+    // Whether the current feed was picked from the unscoped list, so "All" leads back there.
+    var pickedFromAll by rememberSaveable { mutableStateOf(false) }
+    val chipFeeds =
+        when {
+            filterUiState.group != null ->
+                groupWithFeeds.firstOrNull { it.group.id == filterUiState.group.id }?.feeds.orEmpty()
+
+            selectedFeed != null && !pickedFromAll ->
+                groupWithFeeds
+                    .firstOrNull { it.group.id == selectedFeed.groupId }
+                    ?.feeds
+                    .orEmpty()
+
+            else -> allFeeds
+        }.let { feeds ->
+            // Keep the selected feed reachable even when the filter leaves it out of the list.
+            if (selectedFeed != null && feeds.none { it.id == selectedFeed.id }) {
+                listOf(selectedFeed) + feeds
+            } else feeds
+        }
+
+    fun selectFeed(feed: Feed?) {
+        if (feed?.id == filterUiState.feed?.id) return
+        if (filterUiState.feed == null) pickedFromAll = filterUiState.group == null
+        val group =
+            when {
+                feed != null || pickedFromAll -> null
+                else -> groupWithFeeds.firstOrNull { it.group.id == selectedFeed?.groupId }?.group
+            }
+        viewModel.changeFilter(filterUiState.copy(feed = feed, group = group))
+    }
+
+    val feedDrawerState =
+        rememberModalBottomSheetState(
+            initialValue = ModalBottomSheetValue.Hidden,
+            skipHalfExpanded = true,
+        )
+    val feedOptionViewModel: FeedOptionViewModel = hiltViewModel()
+
     val titleText =
         when {
             filterUiState.group != null -> filterUiState.group.name
-            filterUiState.feed != null -> filterUiState.feed.name
+            selectedFeed != null -> selectedFeed.name
             else -> filterUiState.filter.toName()
         }
 
@@ -673,13 +723,29 @@ fun FlowPage(
                                 PaddingValues(top = if (onSearch || markAsRead) 0.dp else topInset),
                         ) {
                             if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
-                                FlowHeroHeader(
-                                    title = titleText,
-                                    subtitle =
-                                        if (filterState.group != null || filterState.feed != null) {
-                                            filterState.filter.toName()
-                                        } else null,
-                                )
+                                Column {
+                                    FlowHeroHeader(
+                                        title = titleText,
+                                        subtitle =
+                                            if (filterState.group != null || filterState.feed != null) {
+                                                filterState.filter.toName()
+                                            } else null,
+                                    )
+                                    if (chipFeeds.isNotEmpty()) {
+                                        FeedChips(
+                                            feeds = chipFeeds,
+                                            selectedFeedId = filterUiState.feed?.id,
+                                            onSelect = ::selectFeed,
+                                            onLongClick = { feed ->
+                                                scope.launch {
+                                                    feedOptionViewModel.fetchFeed(feed.id)
+                                                    feedDrawerState.show()
+                                                }
+                                            },
+                                            modifier = Modifier.padding(bottom = 16.dp),
+                                        )
+                                    }
+                                }
                             }
                             ArticleList(
                                 pagingItems = pagingItems,
@@ -755,6 +821,11 @@ fun FlowPage(
                     )
                 }
             },
+        )
+        FeedOptionDrawer(
+            drawerState = feedDrawerState,
+            feedOptionViewModel = feedOptionViewModel,
+            onFeedDeleted = { if (it == filterUiState.feed?.id) selectFeed(null) },
         )
         currentPullToLoadState?.let {
             PullToSyncIndicator(pullToLoadState = it, isSyncing = isSyncing)

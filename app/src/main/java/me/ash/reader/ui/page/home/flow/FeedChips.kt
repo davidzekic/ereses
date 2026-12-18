@@ -1,0 +1,132 @@
+package me.ash.reader.ui.page.home.flow
+
+import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import me.ash.reader.R
+import me.ash.reader.domain.model.feed.Feed
+import me.ash.reader.ui.component.FeedIcon
+import me.ash.reader.ui.interaction.rememberPressShape
+
+/** The feeds of the shown group: tap narrows the list to one feed, long press opens its options. */
+@Composable
+fun FeedChips(
+    feeds: List<Feed>,
+    selectedFeedId: String?,
+    onSelect: (Feed?) -> Unit,
+    onLongClick: (Feed) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // "All" is the first item, so a feed at index i sits at i + 1.
+    val state =
+        rememberLazyListState(
+            initialFirstVisibleItemIndex =
+                (feeds.indexOfFirst { it.id == selectedFeedId }).coerceAtLeast(0)
+        )
+    LazyRow(
+        modifier = modifier,
+        state = state,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "all") {
+            FeedChip(selected = selectedFeedId == null, onClick = { onSelect(null) }) {
+                Text(stringResource(R.string.all), style = MaterialTheme.typography.titleSmall)
+            }
+        }
+        items(feeds, key = { it.id }) { feed ->
+            FeedChip(
+                selected = feed.id == selectedFeedId,
+                onClick = { onSelect(feed) },
+                onLongClick = { onLongClick(feed) },
+            ) {
+                FeedIcon(feedName = feed.name, iconUrl = feed.icon)
+                Text(
+                    text = feed.name,
+                    modifier = Modifier.widthIn(max = 180.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (feed.important > 0) {
+                    Text(
+                        text = feed.important.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = LocalContentColor.current.copy(alpha = 0.7f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FeedChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val view = LocalView.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val shape = rememberPressShape(interactionSource, rest = 24.dp, pressed = 12.dp)
+    Surface(
+        modifier = Modifier.semantics { this.selected = selected },
+        shape = shape,
+        color =
+            if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor =
+            if (selected) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Row(
+            modifier =
+                Modifier.clip(shape)
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = androidx.compose.material3.ripple(),
+                        onClick = onClick,
+                        onLongClick =
+                            onLongClick?.let {
+                                {
+                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                    it()
+                                }
+                            },
+                    )
+                    .height(48.dp)
+                    .padding(horizontal = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            content()
+        }
+    }
+}

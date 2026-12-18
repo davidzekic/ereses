@@ -47,6 +47,7 @@ import me.ash.reader.ui.page.home.feeds.FeedOptionView
 fun FeedOptionDrawer(
     drawerState: ModalBottomSheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden),
     feedOptionViewModel: FeedOptionViewModel = hiltViewModel(),
+    onFeedDeleted: (feedId: String) -> Unit = {},
     content: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -143,7 +144,10 @@ fun FeedOptionDrawer(
 
     DeleteFeedDialog(
         feedName = feed?.name ?: "",
-        onConfirm = { scope.launch { drawerState.hide() } })
+        onConfirm = {
+            feed?.id?.let(onFeedDeleted)
+            scope.launch { drawerState.hide() }
+        })
 
     ClearFeedDialog(
         feedName = feed?.name ?: "",

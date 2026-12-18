@@ -69,6 +69,8 @@ constructor(
     workManager: WorkManager,
 ) : ViewModel() {
 
+    val groupWithFeedsFlow = groupWithFeedsListUseCase.groupWithFeedListFlow
+
     val flowUiState: StateFlow<FlowUiState?> =
         articleListUseCase.pagerFlow
             .combine(groupWithFeedsListUseCase.groupWithFeedListFlow) {
