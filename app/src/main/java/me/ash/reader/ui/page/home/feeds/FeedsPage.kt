@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.domain.model.article.ArticleWithFeed
+import me.ash.reader.infrastructure.android.TextToSpeechManager
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -146,6 +149,7 @@ fun FeedsPage(
     subscribeViewModel: SubscribeViewModel = hiltViewModel(),
     navigateToSettings: () -> Unit,
     navigationToFlow: () -> Unit,
+    navigateToArticle: (String) -> Unit,
     navigateToAccountList: () -> Unit,
     navigateToAccountDetail: (Int) -> Unit,
 ) {
@@ -225,6 +229,21 @@ fun FeedsPage(
         if (importantSum.isEmpty()) null
         else groupWithFeedList.sumOf { (_, feeds) -> feeds.sumOf { it.important } }
     val gridState = rememberLazyGridState()
+
+    // What is being listened to takes the bar over from what was opened last.
+    val speakingId = feedsViewModel.speakingArticleIdFlow.collectAsStateValue()
+    val lastId = feedsViewModel.lastArticleIdFlow.collectAsStateValue()
+    val speechState = feedsViewModel.speechStateFlow.collectAsStateValue()
+    val barArticleId = speakingId ?: lastId
+    val barArticle by
+        produceState<ArticleWithFeed?>(
+            null,
+            barArticleId,
+            feedsUiState.account?.id,
+            groupWithFeedList,
+        ) {
+            value = barArticleId?.let { feedsViewModel.findArticle(it) }
+        }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -335,14 +354,38 @@ fun FeedsPage(
                     }
                 }
 
-                if (subscribeViewModel.rssService.get().addSubscription) {
-                    SubscribeButton(
-                        modifier =
-                            Modifier.align(Alignment.BottomEnd)
-                                .windowInsetsPadding(WindowInsets.navigationBars)
-                                .padding(end = 16.dp, bottom = 16.dp)
-                    ) {
-                        subscribeViewModel.showDrawer()
+                Row(
+                    modifier =
+                        Modifier.align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    barArticle?.let { article ->
+                        ContinueReadingBar(
+                            article = article,
+                            speech =
+                                if (speakingId == article.article.id) speechState
+                                else TextToSpeechManager.State.Idle,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                // The list behind the article should not be a stale category.
+                                feedsViewModel.changeFilter(
+                                    filterState.copy(group = null, feed = null)
+                                )
+                                navigateToArticle(article.article.id)
+                            },
+                            onPause = feedsViewModel::pauseSpeech,
+                            onResume = feedsViewModel::resumeSpeech,
+                            onStop = feedsViewModel::stopSpeech,
+                        )
+                    }
+                    if (subscribeViewModel.rssService.get().addSubscription) {
+                        SubscribeButton(modifier = Modifier.size(64.dp)) {
+                            subscribeViewModel.showDrawer()
+                        }
                     }
                 }
             }

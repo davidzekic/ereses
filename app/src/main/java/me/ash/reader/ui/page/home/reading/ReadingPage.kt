@@ -311,7 +311,8 @@ fun ReadingPage(
                             onBoldCharacters = { (!boldCharacters).put(context, coroutineScope) },
                             onReadAloud = {
                                 viewModel.textToSpeechManager.readHtml(
-                                    readerState.content.text ?: return@BottomBar
+                                    readerState.content.text ?: return@BottomBar,
+                                    readerState.articleId,
                                 )
                             },
                             ttsButton = {
@@ -324,12 +325,17 @@ fun ReadingPage(
 
                                             TextToSpeechManager.State.Idle -> {
                                                 viewModel.textToSpeechManager.readHtml(
-                                                    readerState.content.text ?: ""
+                                                    readerState.content.text ?: "",
+                                                    readerState.articleId,
                                                 )
                                             }
 
                                             is TextToSpeechManager.State.Reading -> {
                                                 viewModel.textToSpeechManager.stop()
+                                            }
+
+                                            is TextToSpeechManager.State.Paused -> {
+                                                viewModel.textToSpeechManager.resume()
                                             }
 
                                             TextToSpeechManager.State.Preparing -> {

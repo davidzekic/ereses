@@ -438,4 +438,9 @@
     <string name="bouncy_animations">Bouncy animations</string>
     <string name="pages">Pages</string>
     <string name="preview">Preview</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="listening">Listening</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
 </resources>

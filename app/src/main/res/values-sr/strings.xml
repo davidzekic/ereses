@@ -356,4 +356,9 @@
     <string name="parse_full_content_desc">Преузмите целе чланке са веб-страница</string>
     <string name="enable">Омогући</string>
     <string name="disable">Онемогући</string>
+    <string name="continue_reading">Настави читање</string>
+    <string name="listening">Слушање</string>
+    <string name="pause">Паузирај</string>
+    <string name="play">Пусти</string>
+    <string name="stop">Заустави</string>
 </resources>

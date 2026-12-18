@@ -60,18 +60,29 @@ class TextToSpeechManager @Inject constructor(
                 get() = current.toFloat() / total
         }
 
+        class Paused(val current: Int, val total: Int) : State
+
         object Error : State
     }
 
+    private val _articleIdFlow = MutableStateFlow<String?>(null)
 
-    fun readHtml(htmlContent: String) {
+    /** The article being read aloud, or paused. */
+    val articleIdFlow = _articleIdFlow.asStateFlow()
+
+    private var segments = emptyList<String>()
+
+    // Tells callbacks of a run that has since been stopped apart from the current one.
+    private var run = 0
+
+    fun readHtml(htmlContent: String, articleId: String? = null) {
         coroutineScope.launch {
             val plainText = Html.fromHtml(htmlContent, Html.FROM_HTML_MODE_LEGACY).toString()
-            readText(plainText)
+            readText(plainText, articleId)
         }
     }
 
-    private fun readText(text: String) {
+    private fun readText(text: String, articleId: String?) {
         stop()
 
         if (state != State.Idle) return
@@ -84,36 +95,66 @@ class TextToSpeechManager @Inject constructor(
                     .firstOrNull()?.locale
         }
 
-        val textSegments = text.split("\n").filterNot { it.isBlank() }
-        val total = textSegments.size
-        state = State.Reading(0, total)
+        segments = text.split("\n").filterNot { it.isBlank() }
+        if (segments.isEmpty()) {
+            state = State.Idle
+            return
+        }
+        _articleIdFlow.value = articleId
+        speakFrom(0)
+    }
+
+    private fun speakFrom(start: Int) {
+        val total = segments.size
+        val thisRun = ++run
+        state = State.Reading(start, total)
 
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
-                state = State.Reading(utteranceId?.toIntOrNull() ?: 0, total)
+                val index = utteranceId.segmentOf(thisRun) ?: return
+                state = State.Reading(index, total)
             }
 
             override fun onDone(utteranceId: String?) {
-                val index = utteranceId?.toIntOrNull() ?: 0
-                val cur = state
-                if (cur is State.Reading && index >= cur.total) {
+                if (utteranceId.segmentOf(thisRun) == total) {
                     state = State.Idle
+                    _articleIdFlow.value = null
                 }
             }
 
             override fun onError(utteranceId: String?) {
-                state = State.Error
+                if (utteranceId.segmentOf(thisRun) != null) state = State.Error
             }
         })
 
-        textSegments.forEachIndexed { index, text ->
-            tts.speak(text, TextToSpeech.QUEUE_ADD, null, (index + 1).toString())
+        for (index in start until total) {
+            tts.speak(segments[index], TextToSpeech.QUEUE_ADD, null, "$thisRun:${index + 1}")
         }
     }
 
+    private fun String?.segmentOf(expectedRun: Int): Int? {
+        val (id, index) = this?.split(":")?.takeIf { it.size == 2 } ?: return null
+        return index.toIntOrNull().takeIf { id.toIntOrNull() == expectedRun && expectedRun == run }
+    }
+
+    fun pause() {
+        val reading = state as? State.Reading ?: return
+        run++
+        tts.stop()
+        state = State.Paused(reading.current, reading.total)
+    }
+
+    /** Picks up from the start of the paragraph that was interrupted. */
+    fun resume() {
+        val paused = state as? State.Paused ?: return
+        speakFrom((paused.current - 1).coerceAtLeast(0))
+    }
+
     fun stop() {
+        run++
         tts.stop()
         state = State.Idle
+        _articleIdFlow.value = null
     }
 }
 
