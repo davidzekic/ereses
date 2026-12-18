@@ -75,7 +75,6 @@ fun ReadingStylePage(
     navigateToReadingPageTitle: () -> Unit,
     navigateToReadingPageText: () -> Unit,
     navigateToReadingPageImage: () -> Unit,
-    navigateToReadingPageVideo: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -202,12 +201,6 @@ fun ReadingStylePage(
                             }
                         }
                         SettingItem(
-                            title = stringResource(R.string.rearrange_buttons),
-                            enabled = false,
-                            onClick = {},
-                        ) {}
-
-                        SettingItem(
                             title = stringResource(id = R.string.pull_to_switch_article),
                             onClick = { pullToSwitchArticle.toggle(context, scope) }) {
                             RYSwitch(activated = pullToSwitchArticle.value, onClick = {
@@ -256,13 +249,6 @@ fun ReadingStylePage(
                             desc = stringResource(R.string.images_desc),
                             icon = Icons.Outlined.Image,
                             onClick = navigateToReadingPageImage,
-                        ) {}
-                        SettingItem(
-                            title = stringResource(R.string.videos),
-                            desc = stringResource(R.string.videos_desc),
-                            icon = Icons.Outlined.Movie,
-                            enabled = false,
-                            onClick = navigateToReadingPageVideo,
                         ) {}
                     }
                 }

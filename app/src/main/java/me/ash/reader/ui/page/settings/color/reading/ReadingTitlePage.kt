@@ -34,12 +34,10 @@ fun ReadingTitlePage(
     val titleBold = LocalReadingTitleBold.current
     val subtitleBold = LocalReadingSubheadBold.current
     val titleAlign = LocalReadingTitleAlign.current
-    val subtitleAlign = LocalReadingSubheadAlign.current
     val titleUpperCase = LocalReadingTitleUpperCase.current
     val subheadUpperCase = LocalReadingSubheadUpperCase.current
 
     var titleAlignDialogVisible by remember { mutableStateOf(false) }
-    var subtitleAlignDialogVisible by remember { mutableStateOf(false) }
 
     RYScaffold(
         navigationIcon = {
@@ -147,14 +145,6 @@ fun ReadingTitlePage(
                                 ReadingThemePreference.Custom.put(context, scope)
                             }
                         }
-                        SettingItem(
-                            title = stringResource(R.string.alignment),
-                            desc = subtitleAlign.toDesc(context),
-                            enabled = false,
-                            onClick = {
-    //                            subtitleAlignDialogVisible = true
-                            },
-                        ) {}
                     }
                 }
 
@@ -180,21 +170,5 @@ fun ReadingTitlePage(
         }
     ) {
         titleAlignDialogVisible = false
-    }
-
-    RadioDialog(
-        visible = subtitleAlignDialogVisible,
-        title = stringResource(R.string.alignment),
-        options = ReadingSubheadAlignPreference.values.map {
-            RadioDialogOption(
-                text = it.toDesc(context),
-                selected = it == subtitleAlign,
-            ) {
-                it.put(context, scope)
-                ReadingThemePreference.Custom.put(context, scope)
-            }
-        }
-    ) {
-        subtitleAlignDialogVisible = false
     }
 }

@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 fun StickyHeader(
     dateString: String,
     isShowFeedIcon: Boolean,
-    articleListTonalElevation: Int,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 4.dp),

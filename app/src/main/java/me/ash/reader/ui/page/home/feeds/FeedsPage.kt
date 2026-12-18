@@ -78,15 +78,8 @@ import androidx.work.WorkInfo
 import kotlin.collections.set
 import kotlinx.coroutines.launch
 import me.ash.reader.R
-import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarPadding
-import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarStyle
-import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarTonalElevation
-import me.ash.reader.infrastructure.preference.LocalFeedsGroupListExpand
-import me.ash.reader.infrastructure.preference.LocalFeedsGroupListTonalElevation
-import me.ash.reader.infrastructure.preference.LocalFeedsTopBarTonalElevation
 import me.ash.reader.infrastructure.preference.LocalNewVersionNumber
 import me.ash.reader.infrastructure.preference.LocalSkipVersionNumber
-import me.ash.reader.ui.component.FilterBar
 import me.ash.reader.ui.component.base.HeroTitle
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
@@ -159,12 +152,6 @@ fun FeedsPage(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
-    val topBarTonalElevation = LocalFeedsTopBarTonalElevation.current
-    val groupListTonalElevation = LocalFeedsGroupListTonalElevation.current
-    val groupListExpand = LocalFeedsGroupListExpand.current
-    val filterBarStyle = LocalFeedsFilterBarStyle.current
-    val filterBarPadding = LocalFeedsFilterBarPadding.current
-    val filterBarTonalElevation = LocalFeedsFilterBarTonalElevation.current
 
     val groupOptionViewModel: GroupOptionViewModel = hiltViewModel()
     val accounts = accountViewModel.accounts.collectAsStateValue(initial = emptyList())

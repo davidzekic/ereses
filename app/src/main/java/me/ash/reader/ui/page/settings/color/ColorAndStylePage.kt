@@ -99,7 +99,6 @@ import me.ash.reader.ui.theme.palette.safeHexToColor
 fun ColorAndStylePage(
     onBack: () -> Unit,
     navigateToDarkTheme: () -> Unit,
-    navigateToFeedsPageStyle: () -> Unit,
     navigateToFlowPageStyle: () -> Unit,
     navigateToReadingPageStyle: () -> Unit,
 ) {
@@ -273,10 +272,6 @@ fun ColorAndStylePage(
                         text = stringResource(R.string.style)
                     )
                     SettingsGroup {
-                        SettingItem(
-                            title = stringResource(R.string.feeds_page),
-                            onClick = navigateToFeedsPageStyle,
-                        ) {}
                         SettingItem(
                             title = stringResource(R.string.flow_page),
                             onClick = navigateToFlowPageStyle,

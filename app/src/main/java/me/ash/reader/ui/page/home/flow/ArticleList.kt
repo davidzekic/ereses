@@ -21,7 +21,6 @@ fun LazyListScope.ArticleList(
     diffMap: Map<String, Diff>,
     isShowFeedIcon: Boolean,
     isShowStickyHeader: Boolean,
-    articleListTonalElevation: Int,
     isSwipeEnabled: () -> Boolean = { false },
     isMenuEnabled: Boolean = true,
     onClick: (ArticleWithFeed, Int) -> Unit = { _, _ -> },
@@ -49,7 +48,6 @@ fun LazyListScope.ArticleList(
                             articleWithFeed = item.articleWithFeed,
                             isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
                             featured = featured,
-                            articleListTonalElevation = articleListTonalElevation,
                             onClick = { onClick(it, index) },
                             isSwipeEnabled = isSwipeEnabled,
                             isMenuEnabled = isMenuEnabled,
@@ -69,7 +67,7 @@ fun LazyListScope.ArticleList(
                     if (item.showSpacer) {
                         Spacer(modifier = Modifier.height(32.dp))
                     }
-                    StickyHeader(item.date, isShowFeedIcon, articleListTonalElevation)
+                    StickyHeader(item.date, isShowFeedIcon)
                 }
 
                 else -> {}
@@ -87,7 +85,6 @@ fun LazyListScope.ArticleList(
                                 articleWithFeed = item.articleWithFeed,
                                 isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
                             featured = featured,
-                                articleListTonalElevation = articleListTonalElevation,
                                 onClick = { onClick(it, index) },
                                 isSwipeEnabled = isSwipeEnabled,
                                 isMenuEnabled = isMenuEnabled,
@@ -109,7 +106,7 @@ fun LazyListScope.ArticleList(
                         item { Spacer(modifier = Modifier.height(32.dp)) }
                     }
                     stickyHeader(key = key(item), contentType = contentType(item)) {
-                        StickyHeader(item.date, isShowFeedIcon, articleListTonalElevation)
+                        StickyHeader(item.date, isShowFeedIcon)
                     }
                 }
 

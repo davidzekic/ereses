@@ -60,7 +60,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -89,11 +88,8 @@ import me.ash.reader.ui.component.menu.AnimatedDropdownMenu
 import me.ash.reader.ui.component.swipe.SwipeAction
 import me.ash.reader.ui.component.swipe.SwipeableActionsBox
 import me.ash.reader.ui.ext.requiresBidi
-import me.ash.reader.ui.ext.surfaceColorAtElevation
-import me.ash.reader.ui.page.settings.color.flow.generateArticleWithFeedPreview
 import me.ash.reader.ui.theme.Shape20
 import me.ash.reader.ui.theme.applyTextDirection
-import me.ash.reader.ui.theme.palette.onDark
 
 private const val TAG = "ArticleItem"
 
@@ -341,7 +337,6 @@ fun SwipeableArticleItem(
     articleWithFeed: ArticleWithFeed,
     isUnread: Boolean = articleWithFeed.article.isUnread,
     featured: Boolean = false,
-    articleListTonalElevation: Int = 0,
     onClick: (ArticleWithFeed) -> Unit = {},
     isSwipeEnabled: () -> Boolean = { false },
     isMenuEnabled: Boolean = true,
@@ -382,9 +377,7 @@ fun SwipeableArticleItem(
                         }
                     }
                     .background(
-                        MaterialTheme.colorScheme.surfaceColorAtElevation(
-                            articleListTonalElevation.dp
-                        ) onDark MaterialTheme.colorScheme.surface
+                        MaterialTheme.colorScheme.surface
                     )
                     .wrapContentSize()
         ) {
@@ -697,22 +690,5 @@ fun ArticleItemMenuContent(
                 )
             },
         )
-    }
-}
-
-@Preview
-@Composable
-fun MenuContentPreview() {
-    MaterialTheme {
-        Surface() {
-            Column(modifier = Modifier.padding()) {
-                ArticleItemMenuContent(
-                    articleWithFeed = generateArticleWithFeedPreview(),
-                    onMarkBelowAsRead = {},
-                    onMarkAboveAsRead = {},
-                    onShare = {},
-                )
-            }
-        }
     }
 }

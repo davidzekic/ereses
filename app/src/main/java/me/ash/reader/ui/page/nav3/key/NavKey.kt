@@ -36,7 +36,6 @@ sealed interface Route : NavKey {
 
     @Serializable data object DarkTheme : Route
 
-    @Serializable data object FeedsPageStyle : Route
 
     @Serializable data object FlowPageStyle : Route
 
@@ -50,7 +49,6 @@ sealed interface Route : NavKey {
 
     @Serializable data object ReadingPageImage : Route
 
-    @Serializable data object ReadingPageVideo : Route
 
     // Interaction
     @Serializable data object Interaction : Route
