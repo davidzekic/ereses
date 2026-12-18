@@ -264,7 +264,7 @@ fun FeedsPage(
                             }
                         }
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            UnreadHeroCard(count = totalCount, filter = filterState.filter) {
+                            UnreadSummaryCard(count = totalCount, filter = filterState.filter) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = null, feed = null)
                                 )

@@ -1,12 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
 import android.view.SoundEffectConstants
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -17,11 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,12 +37,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -60,12 +50,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import me.ash.reader.R
 import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.ui.interaction.rememberPressShape
+import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.theme.HeroFontFamily
 
 private val heroStyle =
@@ -79,13 +67,10 @@ private val heroStyle =
             ),
     )
 
-/** Account switcher row at the top of the home screen: shaped avatar, account name, today's date. */
+/** Account switcher row at the top of the home screen: shaped avatar and account name. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeHeader(accountName: String, onClick: () -> Unit) {
-    val today = remember {
-        LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
-    }
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier =
@@ -115,38 +100,30 @@ fun HomeHeader(accountName: String, onClick: () -> Unit) {
             )
         }
         Spacer(Modifier.width(12.dp))
-        Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = today,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                text = accountName,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = accountName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Icon(
-                    imageVector = Icons.Rounded.ExpandMore,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            Icon(
+                imageVector = Icons.Rounded.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
 
 /**
- * The big card at the top of home: the unread total set in the hero face, with a slowly turning
- * scalloped shape that doubles as the "open everything" affordance.
+ * The row above the groups that opens everything at once. Kept small and quiet so the group tiles
+ * below stay the focus of the page.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun UnreadHeroCard(
+fun UnreadSummaryCard(
     count: Int?,
     filter: Filter,
     modifier: Modifier = Modifier,
@@ -154,24 +131,14 @@ fun UnreadHeroCard(
 ) {
     val view = LocalView.current
     val interaction = remember { MutableInteractionSource() }
-    val spin by
-        rememberInfiniteTransition(label = "heroSpin")
-            .animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec = infiniteRepeatable(tween(24_000, easing = LinearEasing)),
-                label = "heroSpinValue",
-            )
-    val container = MaterialTheme.colorScheme.primaryContainer
-    val content = MaterialTheme.colorScheme.onPrimaryContainer
+    val content = MaterialTheme.colorScheme.onSurface
 
-    Box(
+    Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(264.dp)
-                .clip(rememberPressShape(interaction, rest = 40.dp, pressed = 24.dp))
-                .background(container)
+                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = 16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = ripple(),
@@ -180,55 +147,28 @@ fun UnreadHeroCard(
                         onClick()
                     },
                 )
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Decorative scallop bleeding off the bottom-right corner.
-        Box(
-            modifier =
-                Modifier.align(Alignment.BottomEnd)
-                    .offset(x = 56.dp, y = 56.dp)
-                    .size(220.dp)
-                    .rotate(spin)
-                    .background(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialShapes.Cookie12Sided.toShape(),
-                    )
-        )
-        Box(
-            modifier =
-                Modifier.align(Alignment.BottomEnd)
-                    .padding(20.dp)
-                    .size(64.dp)
-                    .background(MaterialTheme.colorScheme.onPrimary, MaterialShapes.Circle.toShape()),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp),
-            )
-        }
-        Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = filter.toName(),
                 style = MaterialTheme.typography.titleMedium,
                 color = content,
             )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = count?.toString() ?: "–",
-                style = heroStyle.copy(fontSize = 120.sp, color = content),
-                maxLines = 1,
-            )
-            Spacer(Modifier.height(8.dp))
             Text(
                 text =
                     if (count == null) stringResource(R.string.loading)
                     else filter.toDesc(count),
-                style = MaterialTheme.typography.bodyLarge,
-                color = content,
+                style = MaterialTheme.typography.bodyMedium,
+                color = content.copy(alpha = 0.75f),
             )
         }
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+            contentDescription = null,
+            tint = content,
+        )
     }
 }
 
