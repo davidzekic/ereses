@@ -257,7 +257,11 @@ fun FeedsPage(
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             HomeHeader(
                                 accountName =
-                                    feedsUiState.account?.name ?: stringResource(R.string.read_you)
+                                    feedsUiState.account?.name ?: stringResource(R.string.read_you),
+                                showSettingsBadge =
+                                    UPDATE_CHECK_ENABLED &&
+                                        newVersion.whetherNeedUpdate(currentVersion, skipVersion),
+                                onSettings = navigateToSettings,
                             ) {
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 accountTabVisible = true
@@ -329,12 +333,8 @@ fun FeedsPage(
                             .windowInsetsPadding(WindowInsets.navigationBars)
                             .padding(bottom = 16.dp),
                     filter = filterState.filter,
-                    showSettingsBadge =
-                        UPDATE_CHECK_ENABLED &&
-                            newVersion.whetherNeedUpdate(currentVersion, skipVersion),
                     canSubscribe = subscribeViewModel.rssService.get().addSubscription,
                     onFilter = { feedsViewModel.changeFilter(filterState.copy(filter = it)) },
-                    onSettings = navigateToSettings,
                     onSubscribe = { subscribeViewModel.showDrawer() },
                 )
             }

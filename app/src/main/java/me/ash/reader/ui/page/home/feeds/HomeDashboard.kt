@@ -29,7 +29,6 @@ import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +51,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import me.ash.reader.R
 import me.ash.reader.domain.model.general.Filter
+import me.ash.reader.ui.component.base.BarButton
 import me.ash.reader.ui.interaction.rememberPressShape
 import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.theme.HeroFontFamily
@@ -67,53 +67,71 @@ private val heroStyle =
             ),
     )
 
-/** Account switcher row at the top of the home screen: shaped avatar and account name. */
+/** Top row of the home screen: the account switcher on the left, settings on the right. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun HomeHeader(accountName: String, onClick: () -> Unit) {
+fun HomeHeader(
+    accountName: String,
+    showSettingsBadge: Boolean,
+    onSettings: () -> Unit,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     Row(
-        modifier =
-            Modifier.padding(vertical = 8.dp)
-                .clip(rememberPressShape(interaction, rest = 32.dp, pressed = 16.dp))
-                .combinedClickable(
-                    interactionSource = interaction,
-                    indication = ripple(),
-                    onClick = onClick,
-                )
-                .padding(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
+        Row(
             modifier =
-                Modifier.size(48.dp)
-                    .background(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialShapes.Cookie6Sided.toShape(),
-                    ),
-            contentAlignment = Alignment.Center,
+                Modifier.clip(rememberPressShape(interaction, rest = 32.dp, pressed = 16.dp))
+                    .combinedClickable(
+                        interactionSource = interaction,
+                        indication = ripple(),
+                        onClick = onClick,
+                    )
+                    .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = accountName.take(1).uppercase(),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
+            Box(
+                modifier =
+                    Modifier.size(48.dp)
+                        .background(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialShapes.Cookie6Sided.toShape(),
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = accountName.take(1).uppercase(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = accountName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(
+                    imageVector = Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
-        Spacer(Modifier.width(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = accountName,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(
-                imageVector = Icons.Rounded.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(20.dp),
-            )
+        BarButton(onClick = onSettings) {
+            BadgedBox(badge = { if (showSettingsBadge) Badge() }) {
+                Icon(
+                    Icons.Outlined.Settings,
+                    contentDescription = stringResource(R.string.settings),
+                )
+            }
         }
     }
 }
@@ -267,18 +285,16 @@ fun GroupTile(
 }
 
 /**
- * Bottom floating toolbar for home: settings, the filter (starred / unread / all) as toggles, and
+ * Bottom floating toolbar for home: the filter (starred / unread / all) as toggles, and
  * the subscribe action as the vibrant FAB.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeToolbar(
     filter: Filter,
-    showSettingsBadge: Boolean,
     canSubscribe: Boolean,
     modifier: Modifier = Modifier,
     onFilter: (Filter) -> Unit,
-    onSettings: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
     val view = LocalView.current
@@ -301,11 +317,6 @@ fun HomeToolbar(
             }
         },
     ) {
-        IconButton(onClick = onSettings) {
-            BadgedBox(badge = { if (showSettingsBadge) Badge() }) {
-                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
-            }
-        }
         Filter.values.forEach { item ->
             val checked = item == filter
             FilledIconToggleButton(
