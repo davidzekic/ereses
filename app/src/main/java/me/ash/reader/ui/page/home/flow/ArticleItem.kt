@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.foundation.layout.heightIn
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.page.home.feeds.drawer.feed.QuickAction
 import me.ash.reader.ui.theme.CardInset
 import me.ash.reader.ui.theme.InnerShape
 import me.ash.reader.ui.theme.CardRadius
@@ -37,8 +40,6 @@ import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -610,85 +611,69 @@ fun ArticleItemMenuContent(
 
     val readText = stringResource(if (isRead) R.string.mark_as_unread else R.string.mark_as_read)
 
-    DropdownMenuItem(
-        text = { Text(text = readText) },
-        onClick = {
-            onToggleRead(articleWithFeed)
-            onItemClick?.invoke()
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = readImageVector,
-                contentDescription = null,
-                modifier = Modifier.size(iconSize),
-            )
-        },
-    )
-    DropdownMenuItem(
-        text = { Text(text = starText) },
-        onClick = {
-            onToggleStarred(articleWithFeed)
-            onItemClick?.invoke()
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = starImageVector,
-                contentDescription = null,
-                modifier = Modifier.size(iconSize),
-            )
-        },
-    )
+    // Quick actions as tiles, list-wide ones as a segmented group underneath.
+    Column(modifier = Modifier.width(264.dp).padding(horizontal = 8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            QuickAction(
+                readImageVector,
+                stringResource(if (isRead) R.string.unread_action else R.string.read_action),
+            ) {
+                onToggleRead(articleWithFeed)
+                onItemClick?.invoke()
+            }
+            QuickAction(
+                starImageVector,
+                stringResource(if (isStarred) R.string.unstar_action else R.string.star_action),
+            ) {
+                onToggleStarred(articleWithFeed)
+                onItemClick?.invoke()
+            }
+            onShare?.let {
+                QuickAction(Icons.Rounded.Share, stringResource(R.string.share)) {
+                    it(articleWithFeed)
+                    onItemClick?.invoke()
+                }
+            }
+        }
 
-    if (onMarkAboveAsRead != null || onMarkBelowAsRead != null) {
-        HorizontalDivider()
-    }
-    onMarkAboveAsRead?.let {
-        DropdownMenuItem(
-            text = { Text(text = stringResource(id = R.string.mark_above_as_read)) },
-            onClick = {
-                onMarkAboveAsRead(articleWithFeed)
-                onItemClick?.invoke()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.ArrowUpward,
-                    contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                )
-            },
-        )
-    }
-    onMarkBelowAsRead?.let {
-        DropdownMenuItem(
-            text = { Text(text = stringResource(id = R.string.mark_below_as_read)) },
-            onClick = {
-                onMarkBelowAsRead(articleWithFeed)
-                onItemClick?.invoke()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.ArrowDownward,
-                    contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                )
-            },
-        )
-    }
-    onShare?.let {
-        HorizontalDivider()
-        DropdownMenuItem(
-            text = { Text(text = stringResource(id = R.string.share)) },
-            onClick = {
-                onShare(articleWithFeed)
-                onItemClick?.invoke()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.Share,
-                    contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                )
-            },
-        )
+        val rows =
+            listOfNotNull(
+                onMarkAboveAsRead?.let {
+                    Triple(Icons.Rounded.ArrowUpward, R.string.mark_above_as_read, it)
+                },
+                onMarkBelowAsRead?.let {
+                    Triple(Icons.Rounded.ArrowDownward, R.string.mark_below_as_read, it)
+                },
+            )
+        if (rows.isNotEmpty()) {
+            Column(
+                modifier = Modifier.padding(top = 8.dp).clip(SmoothCornerShape(20.dp)),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                rows.forEach { (icon, label, action) ->
+                    Surface(
+                        onClick = {
+                            action(articleWithFeed)
+                            onItemClick?.invoke()
+                        },
+                        shape = SmoothCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
+                        Row(
+                            modifier =
+                                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
+                            Text(
+                                text = stringResource(label),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

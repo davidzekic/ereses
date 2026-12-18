@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.menu
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -140,7 +141,7 @@ fun DropdownMenuContent(
                 else if (expandedState.targetState) ExpandedAlphaTarget else ClosedAlphaTarget
             transformOrigin = transformOriginState.value
         },
-        shape = MaterialTheme.shapes.small,
+        shape = SmoothCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = ElevationTokens.Level1.dp
     ) {

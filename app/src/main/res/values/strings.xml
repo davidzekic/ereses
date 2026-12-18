@@ -405,4 +405,8 @@
     <string name="reload_icon">Reload icon</string>
     <string name="apply_to_all_feeds">Apply to all feeds</string>
     <string name="move_all_feeds">Move all feeds to</string>
+    <string name="read_action">Read</string>
+    <string name="unread_action">Unread</string>
+    <string name="star_action">Star</string>
+    <string name="unstar_action">Unstar</string>
 </resources>
