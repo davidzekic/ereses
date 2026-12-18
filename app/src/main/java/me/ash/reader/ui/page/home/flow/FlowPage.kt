@@ -19,9 +19,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,28 +34,17 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,20 +55,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
@@ -101,7 +81,6 @@ import me.ash.reader.infrastructure.preference.LocalSharedContent
 import me.ash.reader.infrastructure.preference.LocalSortUnreadArticles
 import me.ash.reader.infrastructure.preference.PullToLoadNextFeedPreference
 import me.ash.reader.infrastructure.preference.SortUnreadArticlesPreference
-import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYExtensibleVisibility
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.scrollbar.VerticalScrollIndicatorFactory
@@ -272,14 +251,6 @@ fun FlowPage(
         }
     }
 
-    val topAppBarState = rememberTopAppBarState()
-
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
-
-    // The top bar is pinned, so there is nothing to collapse.
-    val scrollAppBarToCollapsed: () -> Unit = {}
-    val snapAppBarToCollapsed: () -> Unit = {}
-
     val readerState = viewModel.readerStateStateFlow.collectAsStateValue()
 
     var pagingItems: LazyPagingItems<ArticleFlowItem>? by remember { mutableStateOf(null) }
@@ -297,7 +268,6 @@ fun FlowPage(
                     } ?: -1
 
                 if (index != -1) {
-                    scrollAppBarToCollapsed()
                     listState.animateScrollToItem(index, scrollOffset = -200)
                 }
             }
@@ -315,7 +285,6 @@ fun FlowPage(
                     } ?: -1
 
                 if (index != -1) {
-                    snapAppBarToCollapsed()
                     listState.requestScrollToItem(index, scrollOffset = -400)
                 }
             }
@@ -342,13 +311,6 @@ fun FlowPage(
     }
 
     val isHeaderScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    val titleAlpha by
-        animateFloatAsState(
-            targetValue = if (isHeaderScrolledAway) 1f else 0f,
-            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-            label = "flowTitleAlpha",
-        )
-
     val topBarContentHeight = 72.dp
     val topInset =
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + topBarContentHeight
@@ -357,160 +319,61 @@ fun FlowPage(
         RYScaffold(
             contentBehindTopBar = true,
             topBar = {
-              Box {
-                MaterialTheme(
-                    // Lavender round buttons (FilledTonalIconButton uses secondaryContainer).
-                    colorScheme =
-                        MaterialTheme.colorScheme.copy(
-                            secondaryContainer = MaterialTheme.colorScheme.primaryContainer
-                        ),
-                    typography =
-                        MaterialTheme.typography.copy(
-                            headlineMedium = MaterialTheme.typography.displaySmall,
-                            titleLarge =
-                                MaterialTheme.typography.titleLarge.merge(
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium,
-                                ),
-                        ),
-                ) {
-                    TopAppBar(
-                        modifier =
-                            Modifier.clickable(
-                                onClick = {
-                                    scope.launch {
-                                        if (listState.firstVisibleItemIndex != 0) {
-                                            listState.animateScrollToItem(0)
-                                        }
-                                    }
-                                },
-                                indication = null,
-                                interactionSource = remember { MutableInteractionSource() },
-                            ),
-                        title = {
-                            val titleColor = MaterialTheme.colorScheme.primary
-                            BasicText(
-                                modifier =
-                                    Modifier.padding(
-                                        start = 8.dp,
-                                        end = 12.dp,
-                                    ).graphicsLayer { alpha = titleAlpha },
-                                text = titleText,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style =
-                                    androidx.compose.ui.text.TextStyle(
-                                        fontFamily = me.ash.reader.ui.theme.HeroFontFamily,
-                                        lineHeight = 1.em,
-                                        lineHeightStyle =
-                                            androidx.compose.ui.text.style.LineHeightStyle(
-                                                alignment =
-                                                    androidx.compose.ui.text.style.LineHeightStyle
-                                                        .Alignment.Center,
-                                                trim =
-                                                    androidx.compose.ui.text.style.LineHeightStyle
-                                                        .Trim.Both,
-                                            ),
-                                    ),
-                                color = { titleColor },
-                                autoSize =
-                                    TextAutoSize.StepBased(
-                                        minFontSize = 24.sp,
-                                        maxFontSize = 36.sp,
-                                        stepSize = 1.sp,
-                                    ),
-                            )
-                        },
-                        expandedHeight = topBarContentHeight,
-                        navigationIcon = {
-                            if (!isTwoPane) {
-                                FeedbackIconButton(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = stringResource(R.string.back),
-                                    tint = MaterialTheme.colorScheme.surface,
-                                    onClick = onNavigateUp,
+                FlowTopBar(
+                    title = titleText,
+                    showTitle = isHeaderScrolledAway,
+                    searching = onSearch,
+                    value = filterUiState.searchContent ?: "",
+                    placeholder =
+                        when {
+                            filterUiState.group != null ->
+                                stringResource(
+                                    R.string.search_for_in,
+                                    filterUiState.filter.toName(),
+                                    filterUiState.group.name,
                                 )
-                            }
+
+                            filterUiState.feed != null ->
+                                stringResource(
+                                    R.string.search_for_in,
+                                    filterUiState.filter.toName(),
+                                    filterUiState.feed.name,
+                                )
+
+                            else ->
+                                stringResource(
+                                    R.string.search_for,
+                                    filterUiState.filter.toName(),
+                                )
                         },
-                        scrollBehavior = scrollBehavior,
-                        actions = {
-                            FeedbackIconButton(
-                                imageVector = Icons.Rounded.Search,
-                                contentDescription = stringResource(R.string.search),
-                                tint =
-                                    if (onSearch) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surface
-                                    },
-                            ) {
-                                if (onSearch) {
-                                    onSearch = false
-                                } else {
-                                    scope
-                                        .launch {
-                                            if (listState.firstVisibleItemIndex != 0) {
-                                                listState.animateScrollToItem(0)
-                                            }
-                                        }
-                                        .invokeOnCompletion {
-                                            scope.launch {
-                                                onSearch = true
-                                                markAsRead = false
-                                                delay(100)
-                                                focusRequester.requestFocus()
-                                            }
-                                        }
+                    focusRequester = focusRequester,
+                    onBack = if (isTwoPane) null else onNavigateUp,
+                    onTitleClick = { scope.launch { listState.animateScrollToItem(0) } },
+                    onOpenSearch = {
+                        scope
+                            .launch {
+                                if (listState.firstVisibleItemIndex != 0) {
+                                    listState.animateScrollToItem(0)
                                 }
                             }
-                        },
-                        colors =
-                            TopAppBarDefaults.topAppBarColors(
-                                containerColor = Color.Transparent,
-                                scrolledContainerColor = Color.Transparent
-                            ),
-                    )
-                }
-              }
+                            .invokeOnCompletion {
+                                scope.launch {
+                                    onSearch = true
+                                    markAsRead = false
+                                    delay(100)
+                                    focusRequester.requestFocus()
+                                }
+                            }
+                    },
+                    onValueChange = { viewModel.inputSearchContent(it) },
+                    onCloseSearch = {
+                        onSearch = false
+                        viewModel.inputSearchContent(null)
+                    },
+                )
             },
             content = {
-                RYExtensibleVisibility(
-                    modifier = Modifier.zIndex(1f).padding(top = topInset),
-                    visible = onSearch,
-                ) {
-                    BackHandler(onSearch) { onSearch = false }
-                    SearchBar(
-                        value = filterUiState.searchContent ?: "",
-                        placeholder =
-                            when {
-                                filterUiState.group != null ->
-                                    stringResource(
-                                        R.string.search_for_in,
-                                        filterUiState.filter.toName(),
-                                        filterUiState.group.name,
-                                    )
-
-                                filterUiState.feed != null ->
-                                    stringResource(
-                                        R.string.search_for_in,
-                                        filterUiState.filter.toName(),
-                                        filterUiState.feed.name,
-                                    )
-
-                                else ->
-                                    stringResource(
-                                        R.string.search_for,
-                                        filterUiState.filter.toName(),
-                                    )
-                            },
-                        focusRequester = focusRequester,
-                        onValueChange = { viewModel.inputSearchContent(it) },
-                        onClose = {
-                            onSearch = false
-                            viewModel.inputSearchContent(null)
-                        },
-                    )
-                }
+                BackHandler(onSearch) { onSearch = false }
 
                 RYExtensibleVisibility(markAsRead, modifier = Modifier.padding(top = topInset)) {
                     BackHandler(markAsRead) { markAsRead = false }
@@ -675,8 +538,8 @@ fun FlowPage(
                     Box(
                         modifier =
                             Modifier.fillMaxSize()
-                                // The search / mark-as-read bars already sit below the top bar.
-                                .padding(top = if (onSearch || markAsRead) 0.dp else topInset)
+                                // The mark-as-read bar already sits below the top bar.
+                                .padding(top = if (markAsRead) 0.dp else topInset)
                                 .clip(ScrollWindowShape)
                     ) {
                         LazyColumn(
@@ -701,35 +564,21 @@ fun FlowPage(
                                             }
                                         },
                                     )
-                                    .nestedScroll(scrollBehavior.nestedScrollConnection)
                                     .fillMaxSize()
                                     .drawVerticalScrollIndicator(listState),
                             state = listState,
                         ) {
                             if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
                                 Column {
-                                    // Fades as it leaves, so the title is never sliced.
-                                    Box(
-                                        Modifier.graphicsLayer {
-                                            alpha =
-                                                if (listState.firstVisibleItemIndex > 0) 0f
-                                                else
-                                                    1f -
-                                                        listState.firstVisibleItemScrollOffset /
-                                                            96.dp.toPx()
-                                        }
-                                    ) {
-                                        FlowHeroHeader(
-                                            title = titleText,
-                                            subtitle =
-                                                if (
-                                                    filterState.group != null ||
-                                                        filterState.feed != null
-                                                ) {
-                                                    filterState.filter.toName()
-                                                } else null,
-                                        )
-                                    }
+                                    FlowHeroHeader(
+                                        title = titleText,
+                                        subtitle =
+                                            if (filterState.group != null || filterState.feed != null) {
+                                                filterState.filter.toName()
+                                            } else null,
+                                        titleModifier = Modifier.shrinkAtTop(listState),
+                                        subtitleModifier = Modifier.shrinkAtTop(listState),
+                                    )
                                     if (chipFeeds.isNotEmpty()) {
                                         FeedChips(
                                             feeds = chipFeeds,
@@ -741,7 +590,8 @@ fun FlowPage(
                                                     feedDrawerState.show()
                                                 }
                                             },
-                                            modifier = Modifier.padding(bottom = 16.dp),
+                                            modifier =
+                                                Modifier.shrinkAtTop(listState).padding(bottom = 16.dp),
                                         )
                                     }
                                 }

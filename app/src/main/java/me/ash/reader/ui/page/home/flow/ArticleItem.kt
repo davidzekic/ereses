@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.heightIn
 import me.ash.reader.ui.theme.SmoothCornerShape
 import me.ash.reader.ui.page.home.feeds.drawer.feed.QuickAction
 import me.ash.reader.ui.theme.CardInset
-import me.ash.reader.ui.theme.InnerShape
 import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.interaction.rememberPressShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -180,7 +179,14 @@ fun ArticleItem(
                     Modifier.fillMaxWidth()
                         .height(196.dp)
                         .padding(8.dp)
-                        .clip(InnerShape),
+                        // Concentric with the card: its radius minus this inset.
+                        .clip(
+                            rememberPressShape(
+                                interactionSource,
+                                rest = CardRadius - 8.dp,
+                                pressed = 16.dp - 8.dp,
+                            )
+                        ),
                 data = imgData,
                 scale = Scale.FILL,
                 precision = Precision.INEXACT,
