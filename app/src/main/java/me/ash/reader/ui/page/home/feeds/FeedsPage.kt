@@ -295,16 +295,14 @@ fun FeedsPage(
                             )
                         }
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            UnreadSummaryCard(count = totalCount, filter = filterState.filter) {
+                            HomeSectionHeader(
+                                text = stringResource(R.string.groups),
+                                count = totalCount,
+                            ) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = null, feed = null)
                                 )
                                 navigationToFlow()
-                            }
-                        }
-                        if (groupWithFeedList.isNotEmpty()) {
-                            item(span = { GridItemSpan(maxLineSpan) }) {
-                                HomeSectionLabel(stringResource(R.string.groups))
                             }
                         }
                         val lastIndex = groupWithFeedList.lastIndex
@@ -383,7 +381,7 @@ fun FeedsPage(
                         )
                     }
                     if (subscribeViewModel.rssService.get().addSubscription) {
-                        SubscribeButton(modifier = Modifier.size(64.dp)) {
+                        SubscribeButton(modifier = Modifier.size(BottomBarHeight)) {
                             subscribeViewModel.showDrawer()
                         }
                     }

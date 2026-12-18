@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.nav3
 
+import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldDestinationItem
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.togetherWith
@@ -113,7 +114,9 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                                 navigateToSettings = { backStack.add(Route.Settings) },
                                 navigationToFlow = { backStack.add(Route.Reading(null)) },
-                                navigateToArticle = { backStack.add(Route.Reading(it)) },
+                                navigateToArticle = {
+                                    backStack.add(Route.Reading(it, standalone = true))
+                                },
                                 navigateToAccountList = { backStack.add(Route.Accounts) },
                                 navigateToAccountDetail = {
                                     backStack.add(Route.AccountDetails(it))
@@ -123,10 +126,27 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                     }
                     is Route.Reading -> {
                         NavEntry(key) {
+                            val standalone = key.standalone
                             val key = rememberSaveable(saver = Route.Reading.Saver) { key }
 
+                            // Starting on the article itself keeps the list from showing first.
+                            val entryNavigator =
+                                if (standalone && key.articleId != null) {
+                                    rememberListDetailPaneScaffoldNavigator(
+                                        scaffoldDirective = scaffoldDirective,
+                                        isDestinationHistoryAware = false,
+                                        initialDestinationHistory =
+                                            listOf(
+                                                ThreePaneScaffoldDestinationItem(
+                                                    ListDetailPaneScaffoldRole.Detail,
+                                                    ArticleData(key.articleId),
+                                                )
+                                            ),
+                                    )
+                                } else navigator
+
                             LaunchedEffect(key) {
-                                if (key.articleId != null) {
+                                if (!standalone && key.articleId != null) {
                                     delay(50L)
                                     navigator.navigateTo(
                                         ListDetailPaneScaffoldRole.Detail,
@@ -139,7 +159,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
 
                             ArticleListReaderPage(
                                 scaffoldDirective = scaffoldDirective,
-                                navigator = navigator,
+                                navigator = entryNavigator,
                                 sharedTransitionScope = this@SharedTransitionLayout,
                                 animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                                 viewModel = viewModel,

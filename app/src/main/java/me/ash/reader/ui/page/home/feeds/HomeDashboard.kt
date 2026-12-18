@@ -29,6 +29,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,7 +54,6 @@ import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.ui.component.base.BarButton
 import me.ash.reader.ui.interaction.rememberPressShape
 import me.ash.reader.ui.page.home.flow.FeedChip
-import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.theme.HeroFontFamily
 import me.ash.reader.ui.theme.SmoothCornerShape
 
@@ -138,67 +138,52 @@ fun HomeHeader(
 }
 
 /**
- * The row above the groups that opens everything at once. Kept small and quiet so the group tiles
- * below stay the focus of the page.
+ * Heads the category tiles. The button on the right opens everything the filter lets through,
+ * across all of them.
  */
 @Composable
-fun UnreadSummaryCard(
+fun HomeSectionHeader(
+    text: String,
     count: Int?,
-    filter: Filter,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit,
+    onViewAll: () -> Unit,
 ) {
     val view = LocalView.current
-    val interaction = remember { MutableInteractionSource() }
-    val content = MaterialTheme.colorScheme.onSurface
-
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = 16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .combinedClickable(
-                    interactionSource = interaction,
-                    indication = ripple(),
-                    onClick = {
-                        view.playSoundEffect(SoundEffectConstants.CLICK)
-                        onClick()
-                    },
-                )
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+        modifier = modifier.fillMaxWidth().padding(start = 8.dp, top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        FeedChip(
+            selected = false,
+            onClick = {
+                view.playSoundEffect(SoundEffectConstants.CLICK)
+                onViewAll()
+            },
+        ) {
             Text(
-                text = filter.toName(),
-                style = MaterialTheme.typography.titleMedium,
-                color = content,
+                text = stringResource(R.string.view_all),
+                style = MaterialTheme.typography.titleSmall,
             )
-            Text(
-                text =
-                    if (count == null) stringResource(R.string.loading)
-                    else filter.toDesc(count),
-                style = MaterialTheme.typography.bodyMedium,
-                color = content.copy(alpha = 0.75f),
+            count?.let {
+                Text(
+                    text = it.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = LocalContentColor.current.copy(alpha = 0.7f),
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
             )
         }
-        Icon(
-            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-            contentDescription = null,
-            tint = content,
-        )
     }
-}
-
-@Composable
-fun HomeSectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        modifier = modifier.padding(start = 8.dp, end = 8.dp, top = 20.dp, bottom = 4.dp),
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
 }
 
 private data class TileStyle(val container: Color, val content: Color, val badge: Color, val onBadge: Color)
@@ -319,7 +304,7 @@ fun SubscribeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val view = LocalView.current
     FloatingActionButton(
         modifier = modifier,
-        shape = SmoothCornerShape(20.dp),
+        shape = SmoothCornerShape(BottomBarRadius),
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         onClick = {

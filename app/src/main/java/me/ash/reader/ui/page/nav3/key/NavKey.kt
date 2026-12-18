@@ -15,7 +15,8 @@ sealed interface Route : NavKey {
     //    @Serializable data object Flow : Route
 
     @Serializable
-    data class Reading(val articleId: String?) : Route {
+    // A standalone article has no list behind it, so closing it leads back to where it was opened.
+    data class Reading(val articleId: String?, val standalone: Boolean = false) : Route {
         companion object {
             val Saver = Saver<Reading, String>(save = { it.articleId }, restore = { Reading(it) })
         }

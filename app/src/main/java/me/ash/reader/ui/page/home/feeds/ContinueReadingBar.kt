@@ -28,6 +28,9 @@ import me.ash.reader.infrastructure.android.TextToSpeechManager
 import me.ash.reader.ui.component.FeedIcon
 import me.ash.reader.ui.theme.SmoothCornerShape
 
+val BottomBarHeight = 72.dp
+val BottomBarRadius = 22.dp
+
 /**
  * The bar at the bottom of home that leads back to the last article, and works as a small player
  * while that article is being read aloud.
@@ -51,8 +54,9 @@ fun ContinueReadingBar(
     Row(
         modifier =
             modifier
-                .height(64.dp)
-                .clip(SmoothCornerShape(24.dp))
+                // The corners need room beyond their radius to ease into the sides.
+                .height(BottomBarHeight)
+                .clip(SmoothCornerShape(BottomBarRadius))
                 .background(colors.surfaceContainerHigh)
                 .clickable(onClick = onClick)
                 .padding(start = 16.dp, end = if (playing) 4.dp else 16.dp),
