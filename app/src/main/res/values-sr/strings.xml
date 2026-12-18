@@ -362,4 +362,6 @@
     <string name="play">Пусти</string>
     <string name="stop">Заустави</string>
     <string name="view_all">Прикажи све</string>
+    <string name="read_later">Касније</string>
+    <string name="remove_from_read_later">Уклони из „Касније“</string>
 </resources>

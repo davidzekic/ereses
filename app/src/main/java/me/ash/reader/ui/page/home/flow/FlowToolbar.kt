@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import android.view.SoundEffectConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -101,9 +102,11 @@ fun FlowToolbar(
         expanded = true,
         modifier = modifier,
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+        shape = SmoothCornerShape(22.dp),
         floatingActionButton = {
             if (onMarkAllAsRead != null) {
                 FloatingToolbarDefaults.VibrantFloatingActionButton(
+                    shape = SmoothCornerShape(20.dp),
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     onClick = {

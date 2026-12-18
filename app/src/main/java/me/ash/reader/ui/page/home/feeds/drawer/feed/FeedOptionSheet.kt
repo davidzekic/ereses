@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds.drawer.feed
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -203,7 +204,7 @@ fun FeedOptionSheet(
                     modifier =
                         Modifier.align(Alignment.CenterVertically)
                             .size(40.dp)
-                            .clip(MaterialTheme.shapes.extraLarge)
+                            .clip(SmoothCornerShape(28.dp))
                             .clickable(onClick = actions.newGroup),
                     contentAlignment = Alignment.Center,
                 ) {

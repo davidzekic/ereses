@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds.accounts
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,7 @@ fun AccountsTab(
                     Column(
                         modifier =
                             Modifier
-                                .clip(MaterialTheme.shapes.medium)
+                                .clip(SmoothCornerShape(16.dp))
                                 .clickable {
                                     if (selected) onClickSettings() else onAccountSwitch(account)
                                 }
@@ -76,7 +77,7 @@ fun AccountsTab(
                 Column(
                     modifier =
                         Modifier
-                            .clip(MaterialTheme.shapes.medium)
+                            .clip(SmoothCornerShape(16.dp))
                             .clickable(onClick = onClickManage)
                             .padding(8.dp)
                 ) {

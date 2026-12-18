@@ -66,7 +66,7 @@ fun FlowTopBar(
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    val shape = SmoothCornerShape(28.dp)
+    val shape = SmoothCornerShape(18.dp)
 
     Row(
         modifier =

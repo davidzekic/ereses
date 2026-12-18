@@ -89,6 +89,7 @@ constructor(
                                                 feedId = filterState.feed?.id,
                                                 isStarred = filterState.filter.isStarred(),
                                                 isUnread = filterState.filter.isUnread(),
+                                                isReadLater = filterState.filter.isReadLater(),
                                                 sortAscending =
                                                     settingsProvider.settings.flowSortUnreadArticles
                                                         .value,
@@ -101,6 +102,7 @@ constructor(
                                                 feedId = filterState.feed?.id,
                                                 isStarred = filterState.filter.isStarred(),
                                                 isUnread = filterState.filter.isUnread(),
+                                                isReadLater = filterState.filter.isReadLater(),
                                                 sortAscending =
                                                     settingsProvider.settings.flowSortUnreadArticles
                                                         .value,

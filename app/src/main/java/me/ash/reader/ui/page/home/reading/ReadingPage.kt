@@ -291,6 +291,7 @@ fun ReadingPage(
                             isShow = isShowToolBar,
                             isUnread = readingUiState.isUnread,
                             isStarred = readingUiState.isStarred,
+                            isReadLater = readingUiState.isReadLater,
                             isNextArticleAvailable = isNextArticleAvailable,
                             isFullContent =
                                 readerState.content is ReaderState.FullContent ||
@@ -298,6 +299,11 @@ fun ReadingPage(
                             isBoldCharacters = boldCharacters.value,
                             onUnread = { viewModel.updateReadStatus(it) },
                             onStarred = { viewModel.updateStarredStatus(it) },
+                            onReadLater = { saved ->
+                                readerState.articleId?.let {
+                                    viewModel.updateReadLaterStatus(it, saved)
+                                }
+                            },
                             onNextArticle = {
                                 readerState.nextArticle?.let {
                                     val (id, index) = it

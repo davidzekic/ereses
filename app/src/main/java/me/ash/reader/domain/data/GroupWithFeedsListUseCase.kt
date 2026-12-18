@@ -62,6 +62,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
                     currentJob = when (it) {
                         Filter.Unread -> pullUnreadFeeds()
                         Filter.Starred -> pullStarredFeeds()
+                        Filter.ReadLater -> pullStarredFeeds(readLater = true)
                         else -> pullAllFeeds()
                     }
                 }
@@ -92,8 +93,13 @@ class GroupWithFeedsListUseCase @Inject constructor(
         }
     }
 
-    private fun pullStarredFeeds(): Job {
-        val starredCountMap = rssService.get().pullImportant(isStarred = true, isUnread = false)
+    // Starred and read later both count marked articles.
+    private fun pullStarredFeeds(readLater: Boolean = false): Job {
+        val starredCountMap = rssService.get().pullImportant(
+                isStarred = !readLater,
+                isUnread = false,
+                isReadLater = readLater,
+            )
 
         return applicationScope.launch {
 

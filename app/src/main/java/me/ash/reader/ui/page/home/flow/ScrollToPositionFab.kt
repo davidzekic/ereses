@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -40,7 +41,7 @@ fun ScrollToLastReadFab(visible: Boolean, modifier: Modifier = Modifier, onClick
     ) {
         FloatingActionButton(
             onClick = onClick,
-            shape = CircleShape,
+            shape = SmoothCornerShape(18.dp),
             elevation = FloatingActionButtonDefaults.loweredElevation(),
             containerColor = MaterialTheme.colorScheme.primaryFixedDim,
             contentColor = MaterialTheme.colorScheme.onPrimaryFixedVariant
@@ -70,7 +71,7 @@ fun ScrollToTopFab(visible: Boolean, modifier: Modifier = Modifier, onClick: () 
     ) {
         FloatingActionButton(
             onClick = onClick,
-            shape = CircleShape,
+            shape = SmoothCornerShape(18.dp),
             elevation = FloatingActionButtonDefaults.loweredElevation(),
             containerColor = MaterialTheme.colorScheme.primaryFixedDim,
             contentColor = MaterialTheme.colorScheme.onPrimaryFixedVariant

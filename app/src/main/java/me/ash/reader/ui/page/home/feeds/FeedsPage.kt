@@ -116,7 +116,7 @@ private fun CornerButton(
             onClick()
         },
         modifier = Modifier.size(56.dp),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        shape = me.ash.reader.ui.theme.SmoothCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.surface,
         shadowElevation = 4.dp,

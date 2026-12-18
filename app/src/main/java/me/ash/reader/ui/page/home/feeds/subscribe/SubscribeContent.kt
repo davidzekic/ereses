@@ -272,7 +272,7 @@ fun SubscribeConfigure(
                 modifier =
                     Modifier.align(Alignment.CenterVertically)
                         .size(40.dp)
-                        .clip(MaterialTheme.shapes.extraLarge)
+                        .clip(SmoothCornerShape(28.dp))
                         .clickable(onClick = onNewGroup),
                 contentAlignment = Alignment.Center,
             ) {

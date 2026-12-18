@@ -444,4 +444,6 @@
     <string name="play">Play</string>
     <string name="stop">Stop</string>
     <string name="view_all">View all</string>
+    <string name="read_later">Read later</string>
+    <string name="remove_from_read_later">Remove from read later</string>
 </resources>

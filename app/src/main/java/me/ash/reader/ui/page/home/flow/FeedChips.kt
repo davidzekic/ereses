@@ -95,7 +95,7 @@ internal fun FeedChip(
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = rememberPressShape(interactionSource, rest = 24.dp, pressed = 12.dp)
+    val shape = rememberPressShape(interactionSource, rest = 18.dp, pressed = 12.dp)
     Surface(
         modifier = Modifier.semantics { this.selected = selected },
         shape = shape,

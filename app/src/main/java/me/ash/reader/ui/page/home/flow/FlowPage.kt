@@ -219,6 +219,15 @@ fun FlowPage(
         { articleWithFeed -> viewModel.diffMapHolder.updateDiff(articleWithFeed) }
     }
 
+    val onToggleReadLater: (ArticleWithFeed) -> Unit = remember {
+        { article ->
+            viewModel.updateReadLaterStatus(
+                articleId = article.article.id,
+                isReadLater = !article.article.isReadLater,
+            )
+        }
+    }
+
     val sortByEarliest =
         filterUiState.filter.isUnread() &&
             LocalSortUnreadArticles.current == SortUnreadArticlesPreference.Earliest
@@ -632,6 +641,7 @@ fun FlowPage(
                                     }
                                 },
                                 onToggleStarred = onToggleStarred,
+                                onToggleReadLater = onToggleReadLater,
                                 onToggleRead = onToggleRead,
                                 onMarkAboveAsRead = onMarkAboveAsRead,
                                 onMarkBelowAsRead = onMarkBelowAsRead,
@@ -700,7 +710,8 @@ fun FlowPage(
                             }
                         },
                         onMarkAllAsRead =
-                            if (filterUiState.filter.isStarred()) null else toggleMarkAsRead,
+                            if (filterUiState.filter.run { isStarred() || isReadLater() }) null
+                            else toggleMarkAsRead,
                     )
                 }
             },

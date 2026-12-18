@@ -26,6 +26,7 @@ fun LazyListScope.ArticleList(
     isMenuEnabled: Boolean = true,
     onClick: (ArticleWithFeed, Int) -> Unit = { _, _ -> },
     onToggleStarred: (ArticleWithFeed) -> Unit = {},
+    onToggleReadLater: (ArticleWithFeed) -> Unit = {},
     onToggleRead: (ArticleWithFeed) -> Unit = {},
     onMarkAboveAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onMarkBelowAsRead: ((ArticleWithFeed) -> Unit)? = null,
@@ -56,6 +57,7 @@ fun LazyListScope.ArticleList(
                             isSwipeEnabled = isSwipeEnabled,
                             isMenuEnabled = isMenuEnabled,
                             onToggleStarred = onToggleStarred,
+                            onToggleReadLater = onToggleReadLater,
                             onToggleRead = onToggleRead,
                             onMarkAboveAsRead =
                                 if (index == 1) null
@@ -95,6 +97,7 @@ fun LazyListScope.ArticleList(
                                 isSwipeEnabled = isSwipeEnabled,
                                 isMenuEnabled = isMenuEnabled,
                                 onToggleStarred = onToggleStarred,
+                                onToggleReadLater = onToggleReadLater,
                                 onToggleRead = onToggleRead,
                                 onMarkAboveAsRead =
                                     if (index == 1) null

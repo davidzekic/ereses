@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.material.icons.outlined.WatchLater
+import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.foundation.layout.heightIn
 import me.ash.reader.ui.theme.SmoothCornerShape
 import me.ash.reader.ui.page.home.feeds.drawer.feed.QuickAction
@@ -114,6 +116,7 @@ fun ArticleItem(
         timeString = article.dateString,
         imgData = article.img,
         isStarred = article.isStarred,
+        isReadLater = article.isReadLater,
         isUnread = isUnread,
         featured = featured,
         onClick = { onClick(articleWithFeed) },
@@ -132,6 +135,7 @@ fun ArticleItem(
     timeString: String? = null,
     imgData: Any? = null,
     isStarred: Boolean = false,
+    isReadLater: Boolean = false,
     isUnread: Boolean = false,
     featured: Boolean = false,
     onClick: () -> Unit = {},
@@ -216,11 +220,12 @@ fun ArticleItem(
                             )
                     )
                 }
+                // All the space the markers and time leave over goes to the feed name.
+                Box(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 if (articleListFeedName.value || articleListFeedIcon.value) {
                     Row(
                         modifier =
-                            Modifier.weight(1f, fill = false)
-                                .clip(CircleShape)
+                            Modifier.clip(CircleShape)
                                 .background(
                                     if (isFeatured) colors.onPrimaryContainer.copy(alpha = 0.1f)
                                     else colors.surfaceContainer
@@ -243,7 +248,15 @@ fun ArticleItem(
                         }
                     }
                 }
-                Spacer(Modifier.weight(1f).width(8.dp))
+                }
+                if (isReadLater) {
+                    Icon(
+                        modifier = Modifier.padding(end = 4.dp).size(18.dp),
+                        imageVector = Icons.Rounded.WatchLater,
+                        contentDescription = stringResource(R.string.read_later),
+                        tint = if (isFeatured) colors.onPrimaryContainer else colors.primary,
+                    )
+                }
                 if (isStarred) {
                     Icon(
                         modifier = Modifier.padding(end = 4.dp).size(18.dp),
@@ -348,6 +361,7 @@ fun SwipeableArticleItem(
     isSwipeEnabled: () -> Boolean = { false },
     isMenuEnabled: Boolean = true,
     onToggleStarred: (ArticleWithFeed) -> Unit = {},
+    onToggleReadLater: (ArticleWithFeed) -> Unit = {},
     onToggleRead: (ArticleWithFeed) -> Unit = {},
     onMarkAboveAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onMarkBelowAsRead: ((ArticleWithFeed) -> Unit)? = null,
@@ -408,6 +422,7 @@ fun SwipeableArticleItem(
                             isStarred = isStarred,
                             isRead = !isUnread,
                             onToggleStarred = onToggleStarred,
+                            onToggleReadLater = onToggleReadLater,
                             onToggleRead = onToggleRead,
                             onMarkAboveAsRead = onMarkAboveAsRead,
                             onMarkBelowAsRead = onMarkBelowAsRead,
@@ -598,6 +613,7 @@ fun ArticleItemMenuContent(
     isStarred: Boolean = false,
     isRead: Boolean = false,
     onToggleStarred: (ArticleWithFeed) -> Unit = {},
+    onToggleReadLater: (ArticleWithFeed) -> Unit = {},
     onToggleRead: (ArticleWithFeed) -> Unit = {},
     onMarkAboveAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onMarkBelowAsRead: ((ArticleWithFeed) -> Unit)? = null,
@@ -614,6 +630,8 @@ fun ArticleItemMenuContent(
 
     val starText =
         stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred)
+
+    val isReadLater = articleWithFeed.article.isReadLater
 
     val readText = stringResource(if (isRead) R.string.mark_as_unread else R.string.mark_as_read)
 
@@ -644,6 +662,11 @@ fun ArticleItemMenuContent(
 
         val rows =
             listOfNotNull(
+                Triple(
+                    if (isReadLater) Icons.Rounded.WatchLater else Icons.Outlined.WatchLater,
+                    if (isReadLater) R.string.remove_from_read_later else R.string.read_later,
+                    onToggleReadLater,
+                ),
                 onMarkAboveAsRead?.let {
                     Triple(Icons.Rounded.ArrowUpward, R.string.mark_above_as_read, it)
                 },

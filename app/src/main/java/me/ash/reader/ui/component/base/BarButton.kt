@@ -33,7 +33,7 @@ fun BarButton(
         modifier =
             modifier
                 .size(56.dp)
-                .clip(SmoothCornerShape(28.dp))
+                .clip(SmoothCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,

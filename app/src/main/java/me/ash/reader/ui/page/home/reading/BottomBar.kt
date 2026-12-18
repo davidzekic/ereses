@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.reading
 
+import androidx.compose.material.icons.outlined.WatchLater
+import androidx.compose.material.icons.rounded.WatchLater
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.shape.CircleShape
@@ -61,12 +64,14 @@ fun BottomBar(
     isShow: Boolean,
     isUnread: Boolean,
     isStarred: Boolean,
+    isReadLater: Boolean,
     isNextArticleAvailable: Boolean,
     isFullContent: Boolean,
     isBoldCharacters: Boolean,
     ttsButton: @Composable () -> Unit,
     onUnread: (isUnread: Boolean) -> Unit = {},
     onStarred: (isStarred: Boolean) -> Unit = {},
+    onReadLater: (isReadLater: Boolean) -> Unit = {},
     onNextArticle: () -> Unit = {},
     onFullContent: (isFullContent: Boolean) -> Unit = {},
     onBoldCharacters: () -> Unit = {},
@@ -93,8 +98,10 @@ fun BottomBar(
                 HorizontalFloatingToolbar(
                     expanded = true,
                     colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                    shape = SmoothCornerShape(22.dp),
                     floatingActionButton = {
                         FloatingToolbarDefaults.VibrantFloatingActionButton(
+                            shape = SmoothCornerShape(20.dp),
                             modifier = Modifier.alpha(if (isNextArticleAvailable) 1f else 0.4f),
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -131,6 +138,19 @@ fun BottomBar(
                     ) {
                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         onStarred(!isStarred)
+                    }
+                    ToolbarToggle(
+                        checked = isReadLater,
+                        onIcon = Icons.Rounded.WatchLater,
+                        offIcon = Icons.Outlined.WatchLater,
+                        contentDescription =
+                            stringResource(
+                                if (isReadLater) R.string.remove_from_read_later
+                                else R.string.read_later
+                            ),
+                    ) {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onReadLater(!isReadLater)
                     }
                     CompositionLocalProvider(
                         LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer

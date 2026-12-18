@@ -172,6 +172,15 @@ constructor(
         }
     }
 
+    fun updateReadLaterStatus(articleId: String, isReadLater: Boolean) {
+        applicationScope.launch(ioDispatcher) {
+            rssService.get().markAsReadLater(articleId, isReadLater)
+            if (articleId == currentArticle?.id) {
+                _readingUiState.update { it.copy(isReadLater = isReadLater) }
+            }
+        }
+    }
+
     fun markAsReadFromListByDate(date: Date, isBefore: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             val items =
@@ -303,7 +312,12 @@ constructor(
             lastArticleStore.remember(item.article.id)
             item.run {
                 _readingUiState.update {
-                    it.copy(articleWithFeed = this, isStarred = article.isStarred, isUnread = false)
+                    it.copy(
+                        articleWithFeed = this,
+                        isStarred = article.isStarred,
+                        isReadLater = article.isReadLater,
+                        isUnread = false,
+                    )
                 }
                 _readerState.update {
                     it.copy(
@@ -457,6 +471,7 @@ data class ReadingUiState(
     val articleWithFeed: ArticleWithFeed? = null,
     val isUnread: Boolean = false,
     val isStarred: Boolean = false,
+    val isReadLater: Boolean = false,
 )
 
 data class ReaderState(

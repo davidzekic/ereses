@@ -297,6 +297,7 @@ interface ArticleDao {
         AND updateAt < :before
         AND isUnread = 0
         AND isStarred = 0
+        AND isReadLater = 0
         """
     )
     suspend fun deleteAllArchivedBeforeThan(
@@ -311,6 +312,7 @@ interface ArticleDao {
         AND updateAt < :before
         AND isUnread = 0
         AND isStarred = 0
+        AND isReadLater = 0
         """
     )
     suspend fun queryArchivedArticleBefore(
@@ -402,7 +404,7 @@ interface ArticleDao {
         DELETE FROM article
         WHERE accountId = :accountId
         AND feedId = :feedId
-        AND (isStarred = :includeStarred OR :includeStarred = 1)
+        AND ((isStarred = 0 AND isReadLater = 0) OR :includeStarred = 1)
         """
     )
     suspend fun deleteByFeedId(accountId: Int, feedId: String, includeStarred: Boolean = false)
@@ -416,7 +418,7 @@ interface ArticleDao {
             AND a.feedId = b.id
             AND b.groupId = c.id
             AND c.id = :groupId
-            AND (a.isStarred = :includeStarred OR :includeStarred = 1)
+            AND ((a.isStarred = 0 AND a.isReadLater = 0) OR :includeStarred = 1)
         )
         """
     )
@@ -891,7 +893,63 @@ interface ArticleDao {
     fun queryLatestUnreadArticleFlow(accountId: Int, limit: Int): Flow<List<ArticleWithFeed>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg article: Article)
+    suspend fun insertReplacing(vararg article: Article)
+
+    /** Replaces what is there, but keeps the read later mark, which no server knows about. */
+    @Transaction
+    suspend fun insert(vararg article: Article) {
+        val saved = article.map { it.id }.chunked(500).flatMap { queryReadLaterIds(it) }.toSet()
+        article.forEach { if (it.id in saved) it.isReadLater = true }
+        insertReplacing(*article)
+    }
+
+    @Query("SELECT id FROM article WHERE isReadLater = 1 AND id IN (:ids)")
+    suspend fun queryReadLaterIds(ids: List<String>): List<String>
+
+    @Query(
+        """
+        UPDATE article SET isReadLater = :isReadLater
+        WHERE accountId = :accountId AND id = :articleId
+        """
+    )
+    suspend fun markAsReadLaterByArticleId(accountId: Int, articleId: String, isReadLater: Boolean)
+
+    /** Everything saved for later, narrowed to a feed, a group or a search text when given. */
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM article
+        WHERE accountId = :accountId
+        AND isReadLater = 1
+        AND (:feedId IS NULL OR feedId = :feedId)
+        AND (:groupId IS NULL OR feedId IN (SELECT id FROM feed WHERE groupId = :groupId))
+        AND (
+            :text = ''
+            OR title LIKE '%' || :text || '%'
+            OR shortDescription LIKE '%' || :text || '%'
+            OR fullContent LIKE '%' || :text || '%'
+        )
+        ORDER BY date DESC
+        """
+    )
+    fun queryReadLater(
+        accountId: Int,
+        groupId: String?,
+        feedId: String?,
+        text: String,
+    ): PagingSource<Int, ArticleWithFeed>
+
+    @Query(
+        """
+        SELECT feedId, COUNT(*) AS important
+        FROM article
+        WHERE accountId = :accountId
+        AND isReadLater = 1
+        GROUP BY feedId
+        """
+    )
+    fun queryImportantCountWhenIsReadLater(accountId: Int):
+            Flow<Map<@MapColumn("feedId") String, @MapColumn("important") Int>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertOnConflictIgnore(vararg article: Article)

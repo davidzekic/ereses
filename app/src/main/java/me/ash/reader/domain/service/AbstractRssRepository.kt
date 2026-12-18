@@ -149,6 +149,12 @@ abstract class AbstractRssRepository(
         articleDao.markAsStarredByArticleId(accountId, articleId, isStarred)
     }
 
+    /** Kept on this device only; none of the sync services has such a mark. */
+    suspend fun markAsReadLater(articleId: String, isReadLater: Boolean) {
+        val accountId = accountService.getCurrentAccountId()
+        articleDao.markAsReadLaterByArticleId(accountId, articleId, isReadLater)
+    }
+
     suspend fun clearKeepArchivedArticles(): List<Article> {
         val accountId = accountService.getCurrentAccountId()
         val currentAccount = accountService.getCurrentAccount()
@@ -220,12 +226,14 @@ abstract class AbstractRssRepository(
         isStarred: Boolean,
         isUnread: Boolean,
         sortAscending: Boolean = false,
+        isReadLater: Boolean = false,
     ): PagingSource<Int, ArticleWithFeed> {
         val accountId = accountService.getCurrentAccountId()
         Log.i(
             "RLog",
             "pullArticles: accountId: ${accountId}, groupId: ${groupId}, feedId: ${feedId}, isStarred: ${isStarred}, isUnread: ${isUnread}",
         )
+        if (isReadLater) return articleDao.queryReadLater(accountId, groupId, feedId, "")
         return when {
             groupId != null ->
                 when {
@@ -283,13 +291,18 @@ abstract class AbstractRssRepository(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun pullImportant(isStarred: Boolean, isUnread: Boolean): Flow<Map<String, Int>> {
+    fun pullImportant(
+        isStarred: Boolean,
+        isUnread: Boolean,
+        isReadLater: Boolean = false,
+    ): Flow<Map<String, Int>> {
         val accountId = accountService.getCurrentAccountId()
         Log.i(
             "RLog",
             "pullImportant: accountId: ${accountId}, isStarred: ${isStarred}, isUnread: ${isUnread}",
         )
         return when {
+            isReadLater -> articleDao.queryImportantCountWhenIsReadLater(accountId)
             isStarred -> articleDao.queryImportantCountWhenIsStarred(accountId, true)
             isUnread -> articleDao.queryImportantCountWhenIsUnread(accountId, true)
             else -> articleDao.queryImportantCountWhenIsAll(accountId)
@@ -417,12 +430,14 @@ abstract class AbstractRssRepository(
         isStarred: Boolean,
         isUnread: Boolean,
         sortAscending: Boolean = false,
+        isReadLater: Boolean = false,
     ): PagingSource<Int, ArticleWithFeed> {
         val accountId = accountService.getCurrentAccountId()
         Log.i(
             "RLog",
             "searchArticles: content: ${content}, accountId: ${accountId}, groupId: ${groupId}, feedId: ${feedId}, isStarred: ${isStarred}, isUnread: ${isUnread}",
         )
+        if (isReadLater) return articleDao.queryReadLater(accountId, groupId, feedId, content)
         return when {
             groupId != null ->
                 when {
