@@ -233,6 +233,33 @@ private fun flexFamily(width: Float = 100f, round: Float = 0f) =
     FontFamily(listOf(400, 500, 600, 700, 800).map { flex(it, width, round) })
 
 val RoundedFontFamily = flexFamily(round = 100f)
+
+private val readingFamilies = mutableMapOf<Int, FontFamily>()
+
+/** Google Sans for article text, with the "ROND" axis the reader picked (0..100). */
+fun readingGoogleSans(round: Int): FontFamily =
+    readingFamilies.getOrPut(round) {
+        FontFamily(
+            listOf(400, 500, 600, 700, 800).flatMap { weight ->
+                listOf(FontStyle.Normal, FontStyle.Italic).map { style ->
+                    Font(
+                        R.font.google_sans_flex,
+                        weight = FontWeight(weight),
+                        style = style,
+                        variationSettings =
+                            FontVariation.Settings(
+                                FontVariation.weight(weight),
+                                FontVariation.Setting("ROND", round.toFloat()),
+                                FontVariation.Setting(
+                                    "slnt",
+                                    if (style == FontStyle.Italic) -10f else 0f,
+                                ),
+                            ),
+                    )
+                }
+            }
+        )
+    }
 val WideFontFamily = flexFamily(width = 135f, round = 100f)
 val CondensedFontFamily = flexFamily(width = 55f)
 val SemiCondensedFontFamily = flexFamily(width = 85f)

@@ -127,6 +127,11 @@ class SettingsProvider @Inject constructor(
             LocalReadingImageHorizontalPadding provides settings.readingImageHorizontalPadding,
             LocalReadingImageRoundedCorners provides settings.readingImageRoundedCorners,
             LocalReadingImageMaximize provides settings.readingImageMaximize,
+            LocalReadingTextRoundness provides settings.readingTextRoundness,
+            LocalReadingPalette provides settings.readingPalette,
+            LocalReadingCustomBackground provides settings.readingCustomBackground,
+            LocalReadingCustomText provides settings.readingCustomText,
+            LocalReadingKeepScreenOn provides settings.readingKeepScreenOn,
 
             // Interaction
             LocalInitialPage provides settings.initialPage,

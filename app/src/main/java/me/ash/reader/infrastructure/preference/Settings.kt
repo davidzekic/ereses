@@ -68,6 +68,11 @@ data class Settings(
     val readingImageHorizontalPadding: Int = ReadingImageHorizontalPaddingPreference.default,
     val readingImageRoundedCorners: Int = ReadingImageRoundedCornersPreference.default,
     val readingImageMaximize: ReadingImageMaximizePreference = ReadingImageMaximizePreference.default,
+    val readingTextRoundness: Int = ReadingTextRoundnessPreference.default,
+    val readingPalette: Int = ReadingPalettePreference.default,
+    val readingCustomBackground: String = ReadingCustomBackgroundPreference.default,
+    val readingCustomText: String = ReadingCustomTextPreference.default,
+    val readingKeepScreenOn: Boolean = ReadingKeepScreenOnPreference.default,
 
     // Interaction
     val initialPage: InitialPagePreference = InitialPagePreference.default,

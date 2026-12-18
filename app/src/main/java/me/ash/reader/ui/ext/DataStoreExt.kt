@@ -186,6 +186,11 @@ sealed interface PreferencesKey {
         const val readingImageMaximize = "readingImageMaximize"
         const val readingImageHorizontalPadding = "readingImageHorizontalPadding"
         const val readingImageRoundedCorners = "readingImageRoundedCorners"
+        const val readingTextRoundness = "readingTextRoundness"
+        const val readingPalette = "readingPalette"
+        const val readingCustomBackground = "readingCustomBackground"
+        const val readingCustomText = "readingCustomText"
+        const val readingKeepScreenOn = "readingKeepScreenOn"
 
         // Interaction
         const val initialPage = "initialPage"
@@ -265,6 +270,11 @@ sealed interface PreferencesKey {
                 BooleanKey(readingImageMaximize),
                 IntKey(readingImageHorizontalPadding),
                 IntKey(readingImageRoundedCorners),
+                IntKey(readingTextRoundness),
+                IntKey(readingPalette),
+                StringKey(readingCustomBackground),
+                StringKey(readingCustomText),
+                BooleanKey(readingKeepScreenOn),
                 // Interaction
                 IntKey(initialPage),
                 IntKey(initialFilter),
@@ -352,6 +362,11 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
         const val readingImageMaximize = "readingImageMaximize"
         const val readingImageHorizontalPadding = "readingImageHorizontalPadding"
         const val readingImageRoundedCorners = "readingImageRoundedCorners"
+        const val readingTextRoundness = "readingTextRoundness"
+        const val readingPalette = "readingPalette"
+        const val readingCustomBackground = "readingCustomBackground"
+        const val readingCustomText = "readingCustomText"
+        const val readingKeepScreenOn = "readingKeepScreenOn"
 
         // Interaction
         const val initialPage = "initialPage"
@@ -498,6 +513,11 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                     DataStoreKey(booleanPreferencesKey(readingImageMaximize), Boolean::class.java),
                 readingImageHorizontalPadding to
                     DataStoreKey(intPreferencesKey(readingImageHorizontalPadding), Int::class.java),
+                readingTextRoundness to DataStoreKey(intPreferencesKey(readingTextRoundness), Int::class.java),
+                readingPalette to DataStoreKey(intPreferencesKey(readingPalette), Int::class.java),
+                readingCustomBackground to DataStoreKey(stringPreferencesKey(readingCustomBackground), String::class.java),
+                readingCustomText to DataStoreKey(stringPreferencesKey(readingCustomText), String::class.java),
+                readingKeepScreenOn to DataStoreKey(booleanPreferencesKey(readingKeepScreenOn), Boolean::class.java),
                 readingImageRoundedCorners to
                     DataStoreKey(intPreferencesKey(readingImageRoundedCorners), Int::class.java),
                 // Interaction

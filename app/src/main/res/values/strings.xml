@@ -409,4 +409,23 @@
     <string name="unread_action">Unread</string>
     <string name="star_action">Star</string>
     <string name="unstar_action">Unstar</string>
+    <string name="reading_colors">Colors</string>
+    <string name="palette_theme">App theme</string>
+    <string name="palette_paper">Paper</string>
+    <string name="palette_sepia">Sepia</string>
+    <string name="palette_mint">Mint</string>
+    <string name="palette_slate">Slate</string>
+    <string name="palette_night">Night</string>
+    <string name="palette_black">Black</string>
+    <string name="palette_custom">Custom</string>
+    <string name="palette_background">Background color</string>
+    <string name="palette_text_color">Text color</string>
+    <string name="palette_low_contrast">Low contrast, text may be hard to read</string>
+    <string name="hex_color">Hex code, e.g. #F4ECD8</string>
+    <string name="roundness">Roundness</string>
+    <string name="roundness_google_sans_only">Google Sans only</string>
+    <string name="keep_screen_on">Keep screen on</string>
+    <string name="layout_style">Layout style</string>
+    <string name="reset_text">Reset text settings</string>
+    <string name="behavior">Behavior</string>
 </resources>

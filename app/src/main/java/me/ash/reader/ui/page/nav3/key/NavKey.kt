@@ -45,7 +45,6 @@ sealed interface Route : NavKey {
 
     @Serializable data object ReadingPageTitle : Route
 
-    @Serializable data object ReadingPageText : Route
 
     @Serializable data object ReadingPageImage : Route
 

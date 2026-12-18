@@ -75,6 +75,11 @@ fun Preferences.toSettings(): Settings {
         readingImageHorizontalPadding = ReadingImageHorizontalPaddingPreference.fromPreferences(this),
         readingImageRoundedCorners = ReadingImageRoundedCornersPreference.fromPreferences(this),
         readingImageMaximize = ReadingImageMaximizePreference.fromPreferences(this),
+        readingTextRoundness = ReadingTextRoundnessPreference.fromPreferences(this),
+        readingPalette = ReadingPalettePreference.fromPreferences(this),
+        readingCustomBackground = ReadingCustomBackgroundPreference.fromPreferences(this),
+        readingCustomText = ReadingCustomTextPreference.fromPreferences(this),
+        readingKeepScreenOn = ReadingKeepScreenOnPreference.fromPreferences(this),
 
         // Interaction
         initialPage = InitialPagePreference.fromPreferences(this),

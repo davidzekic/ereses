@@ -22,6 +22,7 @@ object WebViewStyle {
     fun get(
         fontSize: Int,
         fontPath: String? = null,
+        roundness: Int = 100,
         lineHeight: Float,
         letterSpacing: Float,
         textMargin: Int,
@@ -43,6 +44,7 @@ object WebViewStyle {
 ${applyFontFace(fontPath)}
 :root {
     ${applyFontFamily(fontPath)}
+    --roundness: $roundness;
     --font-size: ${fontSize}px;
     --line-height: ${lineHeight * 1.5f};
     --letter-spacing: ${letterSpacing}px;
@@ -89,6 +91,7 @@ article {
     margin-right: var(--text-margin) !important;
     line-height: var(--line-height) !important;
     font-family: var(--font-family) !important;
+    font-variation-settings: "ROND" var(--roundness);
     font-size: var(--font-size) !important;
     font-weight: var(--text-bold) !important;
     color: var(--text-color) !important;

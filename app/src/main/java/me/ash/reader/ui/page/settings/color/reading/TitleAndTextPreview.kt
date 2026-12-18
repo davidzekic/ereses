@@ -14,9 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.*
@@ -54,7 +52,7 @@ fun TitleAndTextPreview() {
             text = if (titleUpperCase.value) titleUpperCaseString else stringResource(id = R.string.title),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.headlineLarge.copy(
-                fontFamily = LocalReadingFonts.current.asFontFamily(context),
+                fontFamily = LocalReadingFonts.current.asFontFamily(context, LocalReadingTextRoundness.current),
                 fontWeight = if (titleBold.value) FontWeight.Bold else FontWeight.Medium,
             ),
             textAlign = titleAlign.toTextAlign(),
@@ -69,9 +67,10 @@ fun TitleAndTextPreview() {
         )
         Spacer(modifier = Modifier.height(20.dp))
         CompositionLocalProvider(
-            LocalTextStyle provides LocalTextStyle.current.run {
-                merge(lineHeight = if (lineHeight.isSpecified) (lineHeight.value * LocalReadingTextLineHeight.current).sp else TextUnit.Unspecified)
-            }) {
+            LocalTextStyle provides LocalTextStyle.current.merge(
+                lineHeight =
+                    (LocalReadingTextFontSize.current * 1.5f * LocalReadingTextLineHeight.current).sp
+            )) {
             Text(
                 text = stringResource(id = R.string.preview_article_desc),
                 style = bodyStyle(),

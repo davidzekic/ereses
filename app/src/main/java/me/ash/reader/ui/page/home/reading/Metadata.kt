@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import me.ash.reader.infrastructure.preference.LocalReadingFonts
+import me.ash.reader.infrastructure.preference.LocalReadingTextRoundness
 import me.ash.reader.infrastructure.preference.LocalReadingTitleAlign
 import me.ash.reader.infrastructure.preference.LocalReadingTitleBold
 import me.ash.reader.infrastructure.preference.LocalReadingTitleUpperCase
@@ -46,7 +47,7 @@ fun Metadata(
     val titleAlign = LocalReadingTitleAlign.current.toTextAlign()
     val dateString =
         remember(publishedDate) { publishedDate.formatAsString(context, atHourMinute = true) }
-    val fontFamily = LocalReadingFonts.current.asFontFamily(context)
+    val fontFamily = LocalReadingFonts.current.asFontFamily(context, LocalReadingTextRoundness.current)
 
     val titleUpperCaseString by remember { derivedStateOf { title.uppercase() } }
 

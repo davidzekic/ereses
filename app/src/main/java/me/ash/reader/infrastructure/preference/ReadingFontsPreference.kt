@@ -13,7 +13,7 @@ import me.ash.reader.ui.ext.ExternalFonts
 import me.ash.reader.ui.ext.dataStore
 import me.ash.reader.ui.ext.put
 import me.ash.reader.ui.ext.restart
-import me.ash.reader.ui.theme.GoogleSansFontFamily
+import me.ash.reader.ui.theme.readingGoogleSans
 
 val LocalReadingFonts =
     compositionLocalOf<ReadingFontsPreference> { ReadingFontsPreference.default }
@@ -53,9 +53,9 @@ sealed class ReadingFontsPreference(val value: Int) : Preference() {
             External -> context.getString(R.string.external_fonts)
         }
 
-    fun asFontFamily(context: Context): FontFamily =
+    fun asFontFamily(context: Context, round: Int = 100): FontFamily =
         when (this) {
-            GoogleSans -> GoogleSansFontFamily
+            GoogleSans -> readingGoogleSans(round)
             System -> FontFamily.Default
             Serif -> FontFamily.Serif
             SansSerif -> FontFamily.SansSerif

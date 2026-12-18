@@ -43,7 +43,6 @@ import me.ash.reader.ui.page.settings.color.flow.FlowPageStylePage
 import me.ash.reader.ui.page.settings.color.reading.BoldCharactersPage
 import me.ash.reader.ui.page.settings.color.reading.ReadingImagePage
 import me.ash.reader.ui.page.settings.color.reading.ReadingStylePage
-import me.ash.reader.ui.page.settings.color.reading.ReadingTextPage
 import me.ash.reader.ui.page.settings.color.reading.ReadingTitlePage
 import me.ash.reader.ui.page.settings.interaction.InteractionPage
 import me.ash.reader.ui.page.settings.languages.LanguagesPage
@@ -241,9 +240,6 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 navigateToReadingPageTitle = {
                                     backStack.add(Route.ReadingPageTitle)
                                 },
-                                navigateToReadingPageText = {
-                                    backStack.add(Route.ReadingPageText)
-                                },
                                 navigateToReadingPageImage = {
                                     backStack.add(Route.ReadingPageImage)
                                 },
@@ -252,7 +248,6 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                     Route.ReadingBoldCharacters ->
                         NavEntry(key) { BoldCharactersPage(onBack = onBack) }
                     Route.ReadingPageTitle -> NavEntry(key) { ReadingTitlePage(onBack = onBack) }
-                    Route.ReadingPageText -> NavEntry(key) { ReadingTextPage(onBack = onBack) }
                     Route.ReadingPageImage -> NavEntry(key) { ReadingImagePage(onBack = onBack) }
                     Route.Interaction -> NavEntry(key) { InteractionPage(onBack = onBack) }
                     Route.Languages -> NavEntry(key) { LanguagesPage(onBack = onBack) }

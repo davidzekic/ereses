@@ -1,5 +1,16 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.infrastructure.preference.LocalReadingTextFontSize
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import me.ash.reader.infrastructure.preference.LocalReadingKeepScreenOn
+import me.ash.reader.ui.component.reader.ReaderPaletteTheme
+import me.ash.reader.ui.component.reader.readerColors
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -36,8 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlinx.coroutines.launch
@@ -98,262 +107,290 @@ fun ReadingPage(
 
     var bringToTop by remember { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        content = { paddings ->
-            Box(modifier = Modifier.fillMaxSize()) {
-                if (readerState.articleId != null) {
-                    TopBar(
-                        isShow = isShowToolBar,
-                        isScrolled = showTopDivider,
-                        title = readerState.title,
-                        link = readerState.link,
-                        onClick = { bringToTop = true },
-                        navigationAction = navigationAction,
-                        onNavButtonClick = onNavAction,
-                        onNavigateToStylePage = onNavigateToStylePage,
-                    )
-                }
+    ReaderPaletteTheme {
+        ReaderWindowEffects()
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
+            content = { paddings ->
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (readerState.articleId != null) {
+                        TopBar(
+                            isShow = isShowToolBar,
+                            isScrolled = showTopDivider,
+                            title = readerState.title,
+                            link = readerState.link,
+                            onClick = { bringToTop = true },
+                            navigationAction = navigationAction,
+                            onNavButtonClick = onNavAction,
+                            onNavigateToStylePage = onNavigateToStylePage,
+                        )
+                    }
 
-                val isNextArticleAvailable = readerState.nextArticle != null
-                val isPreviousArticleAvailable = readerState.previousArticle != null
+                    val isNextArticleAvailable = readerState.nextArticle != null
+                    val isPreviousArticleAvailable = readerState.previousArticle != null
 
-                if (readerState.articleId != null) {
-                    // Content
-                    AnimatedContent(
-                        targetState = readerState,
-                        transitionSpec = {
-                            val direction =
-                                when {
-                                    initialState.nextArticle?.articleId == targetState.articleId ->
-                                        UPWARD
-                                    initialState.previousArticle?.articleId ==
-                                        targetState.articleId -> DOWNWARD
-                                    initialState.articleId == targetState.articleId -> {
-                                        when (targetState.content) {
-                                            is ReaderState.Description -> DOWNWARD
-                                            else -> UPWARD
+                    if (readerState.articleId != null) {
+                        // Content
+                        AnimatedContent(
+                            targetState = readerState,
+                            transitionSpec = {
+                                val direction =
+                                    when {
+                                        initialState.nextArticle?.articleId == targetState.articleId ->
+                                            UPWARD
+                                        initialState.previousArticle?.articleId ==
+                                            targetState.articleId -> DOWNWARD
+                                        initialState.articleId == targetState.articleId -> {
+                                            when (targetState.content) {
+                                                is ReaderState.Description -> DOWNWARD
+                                                else -> UPWARD
+                                            }
                                         }
-                                    }
 
-                                    else -> UPWARD
-                                }
-                            val exit = 100
-                            val enter = exit * 2
-                            (slideInVertically(
-                                initialOffsetY = { (it * 0.2f * direction).toInt() },
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = .9f,
-                                        stiffness = Spring.StiffnessLow,
-                                        visibilityThreshold = IntOffset.VisibilityThreshold,
-                                    ),
-                            ) +
-                                fadeIn(
-                                    tween(
-                                        delayMillis = exit,
-                                        durationMillis = enter,
-                                        easing = LinearOutSlowInEasing,
-                                    )
-                                )) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { (it * -0.2f * direction).toInt() },
+                                        else -> UPWARD
+                                    }
+                                val exit = 100
+                                val enter = exit * 2
+                                (slideInVertically(
+                                    initialOffsetY = { (it * 0.2f * direction).toInt() },
                                     animationSpec =
                                         spring(
-                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                            dampingRatio = .9f,
                                             stiffness = Spring.StiffnessLow,
                                             visibilityThreshold = IntOffset.VisibilityThreshold,
                                         ),
                                 ) +
-                                    fadeOut(
-                                        tween(durationMillis = exit, easing = FastOutLinearInEasing)
-                                    ))
-                        },
-                        label = "",
-                    ) {
-                        remember { it }
-                            .run {
-                                val state =
-                                    rememberPullToLoadState(
-                                        key = content,
-                                        onLoadNext =
-                                            if (isNextArticleAvailable) {
-                                                {
-                                                    val (id, index) = readerState.nextArticle
-                                                    onLoadArticle(id, index)
-                                                }
-                                            } else null,
-                                        onLoadPrevious =
-                                            if (isPreviousArticleAvailable) {
-                                                {
-                                                    val (id, index) = readerState.previousArticle
-                                                    onLoadArticle(id, index)
-                                                }
-                                            } else null,
-                                    )
+                                    fadeIn(
+                                        tween(
+                                            delayMillis = exit,
+                                            durationMillis = enter,
+                                            easing = LinearOutSlowInEasing,
+                                        )
+                                    )) togetherWith
+                                    (slideOutVertically(
+                                        targetOffsetY = { (it * -0.2f * direction).toInt() },
+                                        animationSpec =
+                                            spring(
+                                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                                stiffness = Spring.StiffnessLow,
+                                                visibilityThreshold = IntOffset.VisibilityThreshold,
+                                            ),
+                                    ) +
+                                        fadeOut(
+                                            tween(durationMillis = exit, easing = FastOutLinearInEasing)
+                                        ))
+                            },
+                            label = "",
+                        ) {
+                            remember { it }
+                                .run {
+                                    val state =
+                                        rememberPullToLoadState(
+                                            key = content,
+                                            onLoadNext =
+                                                if (isNextArticleAvailable) {
+                                                    {
+                                                        val (id, index) = readerState.nextArticle
+                                                        onLoadArticle(id, index)
+                                                    }
+                                                } else null,
+                                            onLoadPrevious =
+                                                if (isPreviousArticleAvailable) {
+                                                    {
+                                                        val (id, index) = readerState.previousArticle
+                                                        onLoadArticle(id, index)
+                                                    }
+                                                } else null,
+                                        )
 
-                                val listState =
-                                    rememberSaveable(
-                                        inputs = arrayOf(content),
-                                        saver = LazyListState.Saver,
-                                    ) {
-                                        LazyListState()
-                                    }
-
-                                val scrollState = rememberScrollState()
-
-                                val scope = rememberCoroutineScope()
-
-                                LaunchedEffect(bringToTop) {
-                                    if (bringToTop) {
-                                        scope
-                                            .launch {
-                                                if (scrollState.value != 0) {
-                                                    scrollState.animateScrollTo(0)
-                                                } else if (listState.firstVisibleItemIndex != 0) {
-                                                    listState.animateScrollToItem(0)
-                                                }
-                                            }
-                                            .invokeOnCompletion { bringToTop = false }
-                                    }
-                                }
-
-                                showTopDivider =
-                                    snapshotFlow {
-                                            scrollState.value >= 120 ||
-                                                listState.firstVisibleItemIndex != 0
+                                    val listState =
+                                        rememberSaveable(
+                                            inputs = arrayOf(content),
+                                            saver = LazyListState.Saver,
+                                        ) {
+                                            LazyListState()
                                         }
-                                        .collectAsStateValue(initial = false)
 
-                                CompositionLocalProvider(
-                                    LocalTextStyle provides
-                                        LocalTextStyle.current.run {
-                                            merge(
+                                    val scrollState = rememberScrollState()
+
+                                    val scope = rememberCoroutineScope()
+
+                                    LaunchedEffect(bringToTop) {
+                                        if (bringToTop) {
+                                            scope
+                                                .launch {
+                                                    if (scrollState.value != 0) {
+                                                        scrollState.animateScrollTo(0)
+                                                    } else if (listState.firstVisibleItemIndex != 0) {
+                                                        listState.animateScrollToItem(0)
+                                                    }
+                                                }
+                                                .invokeOnCompletion { bringToTop = false }
+                                        }
+                                    }
+
+                                    showTopDivider =
+                                        snapshotFlow {
+                                                scrollState.value >= 120 ||
+                                                    listState.firstVisibleItemIndex != 0
+                                            }
+                                            .collectAsStateValue(initial = false)
+
+                                    CompositionLocalProvider(
+                                        LocalTextStyle provides
+                                            LocalTextStyle.current.merge(
                                                 lineHeight =
-                                                    if (lineHeight.isSpecified)
-                                                        (lineHeight.value *
-                                                                LocalReadingTextLineHeight.current)
-                                                            .sp
-                                                    else TextUnit.Unspecified
+                                                    (LocalReadingTextFontSize.current *
+                                                            1.5f *
+                                                            LocalReadingTextLineHeight.current)
+                                                        .sp
+                                            )
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Content(
+                                                modifier =
+                                                    Modifier.pullToLoad(
+                                                        state = state,
+                                                        onScroll = { f ->
+                                                            if (abs(f) > 2f)
+                                                                isReaderScrollingDown = f < 0f
+                                                        },
+                                                        enabled = isPullToSwitchArticleEnabled,
+                                                    ),
+                                                contentPadding = paddings,
+                                                content = content.text ?: "",
+                                                feedName = feedName,
+                                                title = title.toString(),
+                                                author = author,
+                                                link = link,
+                                                publishedDate = publishedDate,
+                                                isLoading = content is ReaderState.Loading,
+                                                scrollState = scrollState,
+                                                listState = listState,
+                                                onImageClick = { imgUrl, altText ->
+                                                    currentImageData = ImageData(imgUrl, altText)
+                                                    showFullScreenImageViewer = true
+                                                },
+                                            )
+                                            PullToLoadIndicator(
+                                                state = state,
+                                                canLoadPrevious = isPreviousArticleAvailable,
+                                                canLoadNext = isNextArticleAvailable,
                                             )
                                         }
-                                ) {
-                                    Box(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Content(
-                                            modifier =
-                                                Modifier.pullToLoad(
-                                                    state = state,
-                                                    onScroll = { f ->
-                                                        if (abs(f) > 2f)
-                                                            isReaderScrollingDown = f < 0f
-                                                    },
-                                                    enabled = isPullToSwitchArticleEnabled,
-                                                ),
-                                            contentPadding = paddings,
-                                            content = content.text ?: "",
-                                            feedName = feedName,
-                                            title = title.toString(),
-                                            author = author,
-                                            link = link,
-                                            publishedDate = publishedDate,
-                                            isLoading = content is ReaderState.Loading,
-                                            scrollState = scrollState,
-                                            listState = listState,
-                                            onImageClick = { imgUrl, altText ->
-                                                currentImageData = ImageData(imgUrl, altText)
-                                                showFullScreenImageViewer = true
-                                            },
-                                        )
-                                        PullToLoadIndicator(
-                                            state = state,
-                                            canLoadPrevious = isPreviousArticleAvailable,
-                                            canLoadNext = isNextArticleAvailable,
-                                        )
                                     }
                                 }
-                            }
+                        }
+                    }
+                    // Bottom Bar
+                    if (readerState.articleId != null) {
+                        BottomBar(
+                            isShow = isShowToolBar,
+                            isUnread = readingUiState.isUnread,
+                            isStarred = readingUiState.isStarred,
+                            isNextArticleAvailable = isNextArticleAvailable,
+                            isFullContent =
+                                readerState.content is ReaderState.FullContent ||
+                                    readerState.content is ReaderState.Error,
+                            isBoldCharacters = boldCharacters.value,
+                            onUnread = { viewModel.updateReadStatus(it) },
+                            onStarred = { viewModel.updateStarredStatus(it) },
+                            onNextArticle = {
+                                readerState.nextArticle?.let {
+                                    val (id, index) = it
+                                    onLoadArticle(id, index)
+                                }
+                            },
+                            onFullContent = {
+                                if (it) viewModel.renderFullContent()
+                                else viewModel.renderDescriptionContent()
+                            },
+                            onBoldCharacters = { (!boldCharacters).put(context, coroutineScope) },
+                            onReadAloud = {
+                                viewModel.textToSpeechManager.readHtml(
+                                    readerState.content.text ?: return@BottomBar
+                                )
+                            },
+                            ttsButton = {
+                                TtsButton(
+                                    onClick = {
+                                        when (it) {
+                                            TextToSpeechManager.State.Error -> {
+                                                context.showToast("TextToSpeech initialization failed")
+                                            }
+
+                                            TextToSpeechManager.State.Idle -> {
+                                                viewModel.textToSpeechManager.readHtml(
+                                                    readerState.content.text ?: ""
+                                                )
+                                            }
+
+                                            is TextToSpeechManager.State.Reading -> {
+                                                viewModel.textToSpeechManager.stop()
+                                            }
+
+                                            TextToSpeechManager.State.Preparing -> {
+                                                /* no-op */
+                                            }
+                                        }
+                                    },
+                                    state =
+                                        viewModel.textToSpeechManager.stateFlow.collectAsStateValue(),
+                                )
+                            },
+                        )
                     }
                 }
-                // Bottom Bar
-                if (readerState.articleId != null) {
-                    BottomBar(
-                        isShow = isShowToolBar,
-                        isUnread = readingUiState.isUnread,
-                        isStarred = readingUiState.isStarred,
-                        isNextArticleAvailable = isNextArticleAvailable,
-                        isFullContent =
-                            readerState.content is ReaderState.FullContent ||
-                                readerState.content is ReaderState.Error,
-                        isBoldCharacters = boldCharacters.value,
-                        onUnread = { viewModel.updateReadStatus(it) },
-                        onStarred = { viewModel.updateStarredStatus(it) },
-                        onNextArticle = {
-                            readerState.nextArticle?.let {
-                                val (id, index) = it
-                                onLoadArticle(id, index)
-                            }
-                        },
-                        onFullContent = {
-                            if (it) viewModel.renderFullContent()
-                            else viewModel.renderDescriptionContent()
-                        },
-                        onBoldCharacters = { (!boldCharacters).put(context, coroutineScope) },
-                        onReadAloud = {
-                            viewModel.textToSpeechManager.readHtml(
-                                readerState.content.text ?: return@BottomBar
-                            )
-                        },
-                        ttsButton = {
-                            TtsButton(
-                                onClick = {
-                                    when (it) {
-                                        TextToSpeechManager.State.Error -> {
-                                            context.showToast("TextToSpeech initialization failed")
-                                        }
+            },
+        )
+        if (showFullScreenImageViewer) {
 
-                                        TextToSpeechManager.State.Idle -> {
-                                            viewModel.textToSpeechManager.readHtml(
-                                                readerState.content.text ?: ""
-                                            )
-                                        }
-
-                                        is TextToSpeechManager.State.Reading -> {
-                                            viewModel.textToSpeechManager.stop()
-                                        }
-
-                                        TextToSpeechManager.State.Preparing -> {
-                                            /* no-op */
-                                        }
-                                    }
-                                },
-                                state =
-                                    viewModel.textToSpeechManager.stateFlow.collectAsStateValue(),
-                            )
+            ReaderImageViewer(
+                imageData = currentImageData,
+                onDownloadImage = {
+                    viewModel.downloadImage(
+                        it,
+                        onSuccess = { context.showToast(context.getString(R.string.image_saved)) },
+                        onFailure = {
+                            // FIXME: crash the app for error report
+                            th ->
+                            throw th
                         },
                     )
-                }
-            }
-        },
-    )
-    if (showFullScreenImageViewer) {
-
-        ReaderImageViewer(
-            imageData = currentImageData,
-            onDownloadImage = {
-                viewModel.downloadImage(
-                    it,
-                    onSuccess = { context.showToast(context.getString(R.string.image_saved)) },
-                    onFailure = {
-                        // FIXME: crash the app for error report
-                        th ->
-                        throw th
-                    },
-                )
-            },
-            onDismissRequest = { showFullScreenImageViewer = false },
-        )
+                },
+                onDismissRequest = { showFullScreenImageViewer = false },
+            )
+        }
     }
 }
+
+/** Keeps the screen awake if asked to, and keeps status bar icons readable on the reader palette. */
+@Composable
+private fun ReaderWindowEffects() {
+    val view = LocalView.current
+    val keepScreenOn = LocalReadingKeepScreenOn.current
+    DisposableEffect(view, keepScreenOn) {
+        view.keepScreenOn = keepScreenOn
+        onDispose { view.keepScreenOn = false }
+    }
+
+    val background = readerColors()?.first ?: return
+    val light = background.luminance() > .4f
+    DisposableEffect(view, light) {
+        val window = view.context.findActivity()?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val before = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = light
+        onDispose { before?.let { controller.isAppearanceLightStatusBars = it } }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
