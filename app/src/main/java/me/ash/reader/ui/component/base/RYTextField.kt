@@ -1,5 +1,8 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -160,6 +163,7 @@ fun RYTextField2(
 
         SecureTextField(
             state = state,
+            shape = RYFieldShape,
             colors = textFieldColors(),
             label =
                 if (label.isEmpty()) null
@@ -188,8 +192,9 @@ fun RYTextField2(
     } else {
         TextField(
             state = state,
-            modifier = modifier.focusRequester(focusRequester),
+            shape = RYFieldShape,
             colors = textFieldColors(),
+            modifier = modifier.focusRequester(focusRequester),
             label =
                 if (label.isEmpty()) null
                 else {
@@ -245,6 +250,8 @@ fun RYOutlinedTextField2(
 
         OutlinedSecureTextField(
             state = state,
+            shape = RYFieldShape,
+            colors = outlinedFieldColors(),
             label =
                 if (label.isEmpty()) null
                 else {
@@ -272,6 +279,8 @@ fun RYOutlinedTextField2(
     } else {
         OutlinedTextField(
             state = state,
+            shape = RYFieldShape,
+            colors = outlinedFieldColors(),
             modifier = modifier.focusRequester(focusRequester),
             label =
                 if (label.isEmpty()) null
@@ -300,13 +309,29 @@ fun RYOutlinedTextField2(
     }
 }
 
+/** Filled, smooth-cornered fields without an underline, shared by every dialog. */
+val RYFieldShape = SmoothCornerShape(24.dp)
+
 @Composable
 private fun textFieldColors(): TextFieldColors =
     TextFieldDefaults.colors(
-        unfocusedContainerColor = Color.Transparent,
-        focusedContainerColor = Color.Transparent,
-        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .7f),
-        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .7f),
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        errorIndicatorColor = Color.Transparent,
+    )
+
+@Composable
+fun outlinedFieldColors(): TextFieldColors =
+    OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        unfocusedBorderColor = Color.Transparent,
+        disabledBorderColor = Color.Transparent,
     )
 
 @Composable

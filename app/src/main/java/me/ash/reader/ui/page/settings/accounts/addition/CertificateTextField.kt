@@ -29,6 +29,8 @@ fun CertificateSelector(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     OutlinedTextField(
+        shape = me.ash.reader.ui.component.base.RYFieldShape,
+        colors = me.ash.reader.ui.component.base.outlinedFieldColors(),
         value = value,
         onValueChange = {},
         readOnly = true,

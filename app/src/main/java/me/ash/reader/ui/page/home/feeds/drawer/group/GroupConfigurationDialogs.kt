@@ -1,5 +1,11 @@
 package me.ash.reader.ui.page.home.feeds.drawer.group
 
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.component.base.DialogButton
+import me.ash.reader.ui.component.base.RYDialog
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,11 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.OpenInBrowser
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,16 +51,32 @@ private fun SingleChoiceItem(
         modifier =
             modifier
                 .fillMaxWidth()
+                .clip(SmoothCornerShape(20.dp))
+                .background(
+                    if (selected) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainer
+                )
                 .alphaIndicationSelectable(selected = selected, onClick = onClick)
-                .padding(vertical = 8.dp, horizontal = 8.dp),
+                .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = null, interactionSource = interactionSource)
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            interactionSource = interactionSource,
+            colors =
+                RadioButtonDefaults.colors(
+                    selectedColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+        )
         Spacer(modifier = Modifier.width(12.dp))
         Column {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            val color =
+                if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurface
+            Text(title, style = MaterialTheme.typography.titleMedium, color = color)
             description?.let {
-                Text(it, modifier = Modifier, style = MaterialTheme.typography.bodySmall)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = color)
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -75,11 +94,8 @@ fun AllAllowNotificationDialog(
     if (groupOptionUiState.allAllowNotificationDialogVisible) {
         var enabled by remember { mutableStateOf(true) }
 
-        AlertDialog(
-
-            shape = me.ash.reader.ui.theme.Shape32,
-
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
+        RYDialog(
+            visible = true,
             onDismissRequest = { groupOptionViewModel.hideAllAllowNotificationDialog() },
             confirmButton = {
                 ApplyButton(
@@ -112,6 +128,7 @@ fun AllAllowNotificationDialog(
                     ) {
                         enabled = false
                     }
+                    Spacer(modifier = Modifier.height(4.dp))
                     SingleChoiceItem(
                         title = stringResource(R.string.enable),
                         description = stringResource(R.string.notifications_desc),
@@ -136,11 +153,8 @@ fun AllOpenInBrowserDialog(
     if (groupOptionUiState.allOpenInBrowserDialogVisible) {
         var enabled by remember { mutableStateOf(true) }
 
-        AlertDialog(
-
-            shape = me.ash.reader.ui.theme.Shape32,
-
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
+        RYDialog(
+            visible = true,
             onDismissRequest = { groupOptionViewModel.hideAllOpenInBrowserDialog() },
             confirmButton = {
                 ApplyButton(
@@ -173,6 +187,7 @@ fun AllOpenInBrowserDialog(
                     ) {
                         enabled = false
                     }
+                    Spacer(modifier = Modifier.height(4.dp))
                     SingleChoiceItem(
                         title = stringResource(R.string.enable),
                         description = stringResource(R.string.open_in_browser_desc),
@@ -197,11 +212,8 @@ fun AllParseFullContentDialog(
     if (groupOptionUiState.allParseFullContentDialogVisible) {
         var enabled by remember { mutableStateOf(true) }
 
-        AlertDialog(
-
-            shape = me.ash.reader.ui.theme.Shape32,
-
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
+        RYDialog(
+            visible = true,
             onDismissRequest = { groupOptionViewModel.hideAllParseFullContentDialog() },
             confirmButton = {
                 ApplyButton(
@@ -236,6 +248,7 @@ fun AllParseFullContentDialog(
                     ) {
                         enabled = false
                     }
+                    Spacer(modifier = Modifier.height(4.dp))
                     SingleChoiceItem(
                         title = stringResource(R.string.enable),
                         description = stringResource(R.string.parse_full_content_desc),
@@ -250,11 +263,11 @@ fun AllParseFullContentDialog(
 }
 
 @Composable
-private fun ApplyButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick = onClick, modifier = modifier) { Text(stringResource(R.string.apply)) }
+private fun ApplyButton(onClick: () -> Unit) {
+    DialogButton(onClick = onClick) { Text(stringResource(R.string.apply)) }
 }
 
 @Composable
-private fun CancelButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(onClick = onClick, modifier = modifier) { Text(stringResource(R.string.cancel)) }
+private fun CancelButton(onClick: () -> Unit) {
+    DialogButton(onClick = onClick) { Text(stringResource(R.string.cancel)) }
 }

@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -73,13 +74,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
-import me.ash.reader.ui.component.topProgressiveBlur
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -344,7 +341,7 @@ fun FlowPage(
         }
     }
 
-    val isHeaderScrolledAway by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val isHeaderScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val titleAlpha by
         animateFloatAsState(
             targetValue = if (isHeaderScrolledAway) 1f else 0f,
@@ -361,22 +358,6 @@ fun FlowPage(
             contentBehindTopBar = true,
             topBar = {
               Box {
-                // Gradient scrim; the content behind it is progressively blurred.
-                repeat(2) {
-                    Box(
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .height(topInset)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            MaterialTheme.colorScheme.surface,
-                                            MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                        )
-                                    )
-                                )
-                    )
-                }
                 MaterialTheme(
                     // Lavender round buttons (FilledTonalIconButton uses secondaryContainer).
                     colorScheme =
@@ -691,7 +672,13 @@ fun FlowPage(
                             )
                             .also { currentPullToLoadState = it }
 
-                    Box(modifier = Modifier.fillMaxSize().topProgressiveBlur(topInset)) {
+                    Box(
+                        modifier =
+                            Modifier.fillMaxSize()
+                                // The search / mark-as-read bars already sit below the top bar.
+                                .padding(top = if (onSearch || markAsRead) 0.dp else topInset)
+                                .clip(ScrollWindowShape)
+                    ) {
                         LazyColumn(
                             modifier =
                                 Modifier.pullToLoad(
@@ -718,19 +705,31 @@ fun FlowPage(
                                     .fillMaxSize()
                                     .drawVerticalScrollIndicator(listState),
                             state = listState,
-                            // The search / mark-as-read bars already sit below the top bar.
-                            contentPadding =
-                                PaddingValues(top = if (onSearch || markAsRead) 0.dp else topInset),
                         ) {
                             if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
                                 Column {
-                                    FlowHeroHeader(
-                                        title = titleText,
-                                        subtitle =
-                                            if (filterState.group != null || filterState.feed != null) {
-                                                filterState.filter.toName()
-                                            } else null,
-                                    )
+                                    // Fades as it leaves, so the title is never sliced.
+                                    Box(
+                                        Modifier.graphicsLayer {
+                                            alpha =
+                                                if (listState.firstVisibleItemIndex > 0) 0f
+                                                else
+                                                    1f -
+                                                        listState.firstVisibleItemScrollOffset /
+                                                            96.dp.toPx()
+                                        }
+                                    ) {
+                                        FlowHeroHeader(
+                                            title = titleText,
+                                            subtitle =
+                                                if (
+                                                    filterState.group != null ||
+                                                        filterState.feed != null
+                                                ) {
+                                                    filterState.filter.toName()
+                                                } else null,
+                                        )
+                                    }
                                     if (chipFeeds.isNotEmpty()) {
                                         FeedChips(
                                             feeds = chipFeeds,
