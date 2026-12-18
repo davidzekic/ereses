@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.motion.popOnSelect
 import me.ash.reader.ui.theme.SmoothCornerShape
 import android.view.SoundEffectConstants
 import androidx.compose.animation.AnimatedVisibility
@@ -142,6 +143,7 @@ fun FlowToolbar(
                 Icon(
                     imageVector = if (checked) item.iconFilled else item.iconOutline,
                     contentDescription = item.toName(),
+                    modifier = Modifier.popOnSelect(checked),
                 )
                 AnimatedVisibility(
                     visible = checked,

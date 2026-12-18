@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.runtime.getValue
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -85,7 +88,7 @@ fun FeedChips(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun FeedChip(
     selected: Boolean,
@@ -95,16 +98,28 @@ internal fun FeedChip(
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = rememberPressShape(interactionSource, rest = 18.dp, pressed = 12.dp)
+    val shape =
+        rememberPressShape(interactionSource, rest = if (selected) 14.dp else 18.dp, pressed = 12.dp)
+    val motion = MaterialTheme.motionScheme
+    val container by
+        animateColorAsState(
+            if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.secondaryContainer,
+            motion.defaultEffectsSpec(),
+            label = "chipContainer",
+        )
+    val contentColor by
+        animateColorAsState(
+            if (selected) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSecondaryContainer,
+            motion.defaultEffectsSpec(),
+            label = "chipContent",
+        )
     Surface(
         modifier = Modifier.semantics { this.selected = selected },
         shape = shape,
-        color =
-            if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor =
-            if (selected) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onSecondaryContainer,
+        color = container,
+        contentColor = contentColor,
     ) {
         Row(
             modifier =

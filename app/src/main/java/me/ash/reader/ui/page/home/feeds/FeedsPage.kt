@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.motion.enterOnChange
 import me.ash.reader.ui.component.base.hideOnScroll
 import me.ash.reader.ui.component.base.rememberHideOnScrollState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -304,6 +305,7 @@ fun FeedsPage(
                         }
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             HomeSectionHeader(
+                                modifier = Modifier.enterOnChange(filterState.filter.index),
                                 text = stringResource(R.string.groups),
                                 count = totalCount,
                             ) {
@@ -327,7 +329,9 @@ fun FeedsPage(
                             },
                         ) { index, (group, feeds) ->
                             GroupTile(
-                                modifier = Modifier.animateItem(),
+                                modifier =
+                                    Modifier.animateItem()
+                                        .enterOnChange(filterState.filter.index),
                                 name = group.name,
                                 count = feeds.sumOf { it.important },
                                 feedCount = feeds.size,

@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import me.ash.reader.ui.motion.popOnSelect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
 import android.view.SoundEffectConstants
@@ -271,6 +275,7 @@ fun GroupTile(
 }
 
 /** The filters as a row of equal chips under the account row. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifier = Modifier) {
     val view = LocalView.current
@@ -282,15 +287,38 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
         Filter.values.forEach { item ->
             val selected = item == filter
             val interaction = remember { MutableInteractionSource() }
-            val content = if (selected) colors.onPrimary else colors.onSecondaryContainer
+            val motion = MaterialTheme.motionScheme
+            val content by
+                animateColorAsState(
+                    if (selected) colors.onPrimary else colors.onSecondaryContainer,
+                    motion.defaultEffectsSpec(),
+                    label = "chipContent",
+                )
+            val container by
+                animateColorAsState(
+                    if (selected) colors.primary else colors.secondaryContainer,
+                    motion.defaultEffectsSpec(),
+                    label = "chipContainer",
+                )
+            // The chosen tile takes room from its neighbours and rounds off a little more.
+            val weight by
+                animateFloatAsState(
+                    if (selected) 1.3f else 1f,
+                    motion.fastSpatialSpec(),
+                    label = "chipWeight",
+                )
             Column(
                 modifier =
-                    Modifier.weight(1f)
+                    Modifier.weight(weight)
                         .height(68.dp)
-                        .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
-                        .background(
-                            if (selected) colors.primary else colors.secondaryContainer
+                        .clip(
+                            rememberPressShape(
+                                interaction,
+                                rest = if (selected) 24.dp else 20.dp,
+                                pressed = 12.dp,
+                            )
                         )
+                        .background(container)
                         .selectable(
                             selected = selected,
                             interactionSource = interaction,
@@ -307,7 +335,7 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
                     imageVector = if (selected) item.iconFilled else item.iconOutline,
                     contentDescription = null,
                     tint = content,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(22.dp).popOnSelect(selected),
                 )
                 Text(
                     text = item.toName(),
