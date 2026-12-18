@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.nav3
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.navigation3.scene.Scene
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldDestinationItem
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -53,6 +56,19 @@ import me.ash.reader.ui.page.startup.StartupPage
 
 private const val INITIAL_OFFSET_FACTOR = 0.25f
 
+/**
+ * Pages open from the right and close to the right. The direction comes from how deep the two pages
+ * sit, because NavDisplay takes a page closed while it is still opening for another push.
+ */
+private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageTransition(): ContentTransform {
+    val closing = targetState.previousEntries.size < initialState.previousEntries.size
+    val sign = if (closing) -1 else 1
+    return materialSharedAxisXIn(
+        initialOffsetX = { sign * (it * INITIAL_OFFSET_FACTOR).toInt() }
+    ) togetherWith
+        materialSharedAxisXOut(targetOffsetX = { -sign * (it * INITIAL_OFFSET_FACTOR).toInt() })
+}
+
 @OptIn(
     ExperimentalSharedTransitionApi::class,
     ExperimentalMaterial3AdaptiveApi::class,
@@ -83,26 +99,9 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
-            transitionSpec = {
-                materialSharedAxisXIn(
-                    initialOffsetX = { (it * INITIAL_OFFSET_FACTOR).toInt() }
-                ) togetherWith
-                    materialSharedAxisXOut(
-                        targetOffsetX = { -(it * INITIAL_OFFSET_FACTOR).toInt() }
-                    )
-            },
-            popTransitionSpec = {
-                materialSharedAxisXIn(
-                    initialOffsetX = { -(it * INITIAL_OFFSET_FACTOR).toInt() }
-                ) togetherWith
-                    materialSharedAxisXOut(targetOffsetX = { (it * INITIAL_OFFSET_FACTOR).toInt() })
-            },
-            predictivePopTransitionSpec = {
-                materialSharedAxisXIn(
-                    initialOffsetX = { -(it * INITIAL_OFFSET_FACTOR).toInt() }
-                ) togetherWith
-                    materialSharedAxisXOut(targetOffsetX = { (it * INITIAL_OFFSET_FACTOR).toInt() })
-            },
+            transitionSpec = { pageTransition() },
+            popTransitionSpec = { pageTransition() },
+            predictivePopTransitionSpec = { pageTransition() },
             onBack = { backStack.removeLastOrNull() },
             entryProvider = { key ->
                 when (key) {
@@ -226,7 +225,16 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                         it.initData(key.accountId)
                                     },
                                 onBack = onBack,
-                                navigateToFeeds = { backStack.add(Route.Feeds) },
+                                // Done closes everything above home rather than opening another one.
+                                navigateToFeeds = {
+                                    val home = backStack.indexOf(Route.Feeds)
+                                    if (home < 0) backStack.add(Route.Feeds)
+                                    else {
+                                        while (backStack.size > home + 1) {
+                                            backStack.removeLastOrNull()
+                                        }
+                                    }
+                                },
                             )
                         }
                     Route.AddAccounts ->

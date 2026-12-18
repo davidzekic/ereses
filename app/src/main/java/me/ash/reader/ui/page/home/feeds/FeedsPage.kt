@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.animation.EnterExitState
 import me.ash.reader.domain.model.article.ArticleWithFeed
 import me.ash.reader.infrastructure.android.TextToSpeechManager
 import androidx.compose.runtime.produceState
@@ -224,7 +225,9 @@ fun FeedsPage(
         rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
     val feedDrawerState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
 
-    BackHandler(true) { context.findActivity()?.moveTaskToBack(false) }
+    // Not while another page is sliding over this one, or back would leave the app instead.
+    val isLeaving = animatedVisibilityScope.transition.targetState != EnterExitState.Visible
+    BackHandler(!isLeaving) { context.findActivity()?.moveTaskToBack(false) }
 
     val totalCount: Int? =
         if (importantSum.isEmpty()) null

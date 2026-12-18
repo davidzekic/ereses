@@ -1,7 +1,7 @@
 package me.ash.reader.ui.page.home.feeds
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -270,31 +270,52 @@ fun GroupTile(
     }
 }
 
-/** The starred / unread / all filter, as chips under the account row. */
+/** The filters as a row of equal chips under the account row. */
 @Composable
 fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifier = Modifier) {
     val view = LocalView.current
+    val colors = MaterialTheme.colorScheme
     Row(
-        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Filter.values.forEach { item ->
             val selected = item == filter
-            FeedChip(
-                selected = selected,
-                horizontalPadding = 10.dp,
-                contentSpacing = 4.dp,
-                onClick = {
-                    view.playSoundEffect(SoundEffectConstants.CLICK)
-                    onFilter(item)
-                },
+            val interaction = remember { MutableInteractionSource() }
+            val content = if (selected) colors.onPrimary else colors.onSecondaryContainer
+            Column(
+                modifier =
+                    Modifier.weight(1f)
+                        .height(68.dp)
+                        .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
+                        .background(
+                            if (selected) colors.primary else colors.secondaryContainer
+                        )
+                        .selectable(
+                            selected = selected,
+                            interactionSource = interaction,
+                            indication = ripple(),
+                            role = Role.Tab,
+                        ) {
+                            view.playSoundEffect(SoundEffectConstants.CLICK)
+                            onFilter(item)
+                        },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             ) {
                 Icon(
                     imageVector = if (selected) item.iconFilled else item.iconOutline,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    tint = content,
+                    modifier = Modifier.size(22.dp),
                 )
-                Text(text = item.toName(), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = item.toName(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
