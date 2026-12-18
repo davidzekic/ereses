@@ -1,53 +1,37 @@
 package me.ash.reader.ui.page.settings.color
 
-import me.ash.reader.infrastructure.preference.LocalColorfulBackground
-import me.ash.reader.infrastructure.preference.ColorfulBackgroundPreference
-import me.ash.reader.ui.theme.SmoothCornerShape
-import me.ash.reader.ui.theme.CardRadius
-import me.ash.reader.infrastructure.preference.LocalPaletteStyle
-import me.ash.reader.infrastructure.preference.PaletteStylePreference
-import me.ash.reader.ui.component.base.ConnectedChoice
-import me.ash.reader.ui.theme.palette.dynamic.extraTonalPalettes
-import me.ash.reader.ui.theme.palette.dynamic.EXTRA_THEME_OFFSET
-import androidx.compose.foundation.layout.Column
-import android.content.Context
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandIn
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,66 +40,52 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
-import me.ash.reader.infrastructure.preference.BasicFontsPreference
-import me.ash.reader.infrastructure.preference.CustomPrimaryColorPreference
-import me.ash.reader.infrastructure.preference.LocalBasicFonts
-import me.ash.reader.infrastructure.preference.LocalCustomPrimaryColor
-import me.ash.reader.infrastructure.preference.LocalDarkTheme
-import me.ash.reader.infrastructure.preference.LocalThemeIndex
-import me.ash.reader.infrastructure.preference.ThemeIndexPreference
-import me.ash.reader.infrastructure.preference.not
-import me.ash.reader.ui.component.base.BlockRadioButton
-import me.ash.reader.ui.component.base.BlockRadioGroupButtonItem
+import me.ash.reader.infrastructure.preference.*
+import me.ash.reader.ui.component.base.ColorWheelDialog
+import me.ash.reader.ui.component.base.ConnectedChoice
 import me.ash.reader.ui.component.base.DisplayText
-import me.ash.reader.ui.component.base.DynamicSVGImage
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.base.RYSwitch
 import me.ash.reader.ui.component.base.RadioDialog
 import me.ash.reader.ui.component.base.RadioDialogOption
 import me.ash.reader.ui.component.base.Subtitle
-import me.ash.reader.ui.component.base.TextFieldDialog
 import me.ash.reader.ui.ext.ExternalFonts
 import me.ash.reader.ui.ext.MimeType
 import me.ash.reader.ui.ext.showToast
 import me.ash.reader.ui.page.settings.SettingItem
 import me.ash.reader.ui.page.settings.SettingsGroup
-import me.ash.reader.ui.svg.PALETTE
-import me.ash.reader.ui.svg.SVGString
-import me.ash.reader.ui.theme.palette.TonalPalettes
-import me.ash.reader.ui.theme.palette.TonalPalettes.Companion.toTonalPalettes
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.ui.theme.SmoothCornerShape
 import me.ash.reader.ui.theme.palette.checkColorHex
+import me.ash.reader.ui.theme.palette.dynamic.EXTRA_THEME_OFFSET
+import me.ash.reader.ui.theme.palette.dynamic.extraTonalPalettes
 import me.ash.reader.ui.theme.palette.dynamic.extractTonalPalettesFromUserWallpaper
-import me.ash.reader.ui.theme.palette.onDark
-import me.ash.reader.ui.theme.palette.onLight
 import me.ash.reader.ui.theme.palette.safeHexToColor
 
 @Composable
 fun ColorAndStylePage(
     onBack: () -> Unit,
-    navigateToDarkTheme: () -> Unit,
     navigateToFlowPageStyle: () -> Unit,
     navigateToReadingPageStyle: () -> Unit,
 ) {
     val context = LocalContext.current
-    val darkTheme = LocalDarkTheme.current
-    val darkThemeNot = !darkTheme
-    val themeIndex = LocalThemeIndex.current
-    val customPrimaryColor = LocalCustomPrimaryColor.current
-    val fonts = LocalBasicFonts.current
     val scope = rememberCoroutineScope()
-
-    val wallpaperTonalPalettes = extractTonalPalettesFromUserWallpaper()
-    var radioButtonSelected by remember {
-        mutableStateOf(if (themeIndex in 5 until EXTRA_THEME_OFFSET) 0 else 1)
-    }
-    val paletteStyle = LocalPaletteStyle.current
+    val darkTheme = LocalDarkTheme.current
+    val isDark = darkTheme.isDarkTheme()
+    val amoled = LocalAmoledDarkTheme.current
     val colorfulBackground = LocalColorfulBackground.current
+    val bouncyMotion = LocalBouncyMotion.current
+    val fonts = LocalBasicFonts.current
     var fontsDialogVisible by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -124,6 +94,9 @@ fun ColorAndStylePage(
             BasicFontsPreference.External.put(context, scope)
         } ?: context.showToast("Cannot get activity result with launcher")
     }
+
+    val themeModes =
+        listOf(DarkThemePreference.UseDeviceTheme, DarkThemePreference.OFF, DarkThemePreference.ON)
 
     RYScaffold(
         navigationIcon = {
@@ -140,114 +113,57 @@ fun ColorAndStylePage(
                     DisplayText(text = stringResource(R.string.color_and_style), desc = "")
                 }
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .aspectRatio(1.38f)
-                            .clip(SmoothCornerShape(CardRadius))
-                            .background(
-                                MaterialTheme.colorScheme.surfaceContainerLow
-                            )
-                            .clickable { },
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        DynamicSVGImage(
-                            modifier = Modifier.padding(60.dp),
-                            svgImageString = SVGString.PALETTE,
-                            contentDescription = stringResource(R.string.color_and_style),
-                        )
-                    }
+                    AppPreview()
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {
-                    BlockRadioButton(
-                        selected = radioButtonSelected,
-                        onSelected = { radioButtonSelected = it },
-                        itemRadioGroups = listOf(
-                            BlockRadioGroupButtonItem(
-                                text = stringResource(R.string.wallpaper_colors),
-                                onClick = {},
-                            ) {
-                                Palettes(
-                                    context = context,
-                                    palettes = wallpaperTonalPalettes.run {
-                                        if (this.size > 5) {
-                                            this.subList(5, wallpaperTonalPalettes.size)
-                                        } else {
-                                            emptyList()
-                                        }
-                                    },
-                                    themeIndex = themeIndex,
-                                    themeIndexPrefix = 5,
-                                    customPrimaryColor = customPrimaryColor,
-                                )
-                            },
-                            BlockRadioGroupButtonItem(
-                                text = stringResource(R.string.basic_colors),
-                                onClick = {},
-                            ) {
-                                Column {
-                                    Palettes(
-                                        context = context,
-                                        themeIndex = themeIndex,
-                                        palettes = wallpaperTonalPalettes.subList(0, 5),
-                                        customPrimaryColor = customPrimaryColor,
-                                    )
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Subtitle(
-                                        modifier = Modifier.padding(horizontal = 24.dp),
-                                        text = stringResource(R.string.more_colors),
-                                    )
-                                    Palettes(
-                                        context = context,
-                                        themeIndex = themeIndex,
-                                        themeIndexPrefix = EXTRA_THEME_OFFSET,
-                                        palettes = extraTonalPalettes(),
-                                        customPrimaryColor = customPrimaryColor,
-                                    )
-                                }
-                            },
-                        ),
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Subtitle(
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                        text = stringResource(R.string.palette_style),
-                    )
+                    SectionTitle(R.string.colors)
+                    val style = LocalPaletteStyle.current
+                    val mono = style == PaletteStylePreference.mono
+                    // Swatches keep their hues in mono, so there is still something to choose from.
+                    CompositionLocalProvider(
+                        LocalPaletteStyle provides
+                            if (mono) PaletteStylePreference.default else style
+                    ) {
+                        ThemeColorPicker {
+                            if (mono) {
+                                PaletteStylePreference.put(
+                                    context, scope, PaletteStylePreference.default)
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
                     ConnectedChoice(
-                        modifier = Modifier.padding(horizontal = 24.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
                         options =
                             listOf(
                                 stringResource(R.string.style_calm),
                                 stringResource(R.string.style_vibrant),
                                 stringResource(R.string.style_expressive),
+                                stringResource(R.string.style_mono),
                             ),
-                        selected = paletteStyle,
+                        selected = LocalPaletteStyle.current,
                     ) {
                         PaletteStylePreference.put(context, scope, it)
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {
-                    Subtitle(
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                        text = stringResource(R.string.appearance),
-                    )
+                    SectionTitle(R.string.theme)
+                    ConnectedChoice(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        options =
+                            listOf(
+                                stringResource(R.string.theme_system),
+                                stringResource(R.string.theme_light),
+                                stringResource(R.string.theme_dark),
+                            ),
+                        selected = themeModes.indexOf(darkTheme),
+                    ) {
+                        themeModes[it].put(context, scope)
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
                     SettingsGroup {
-                        SettingItem(
-                            title = stringResource(R.string.dark_theme),
-                            desc = darkTheme.toDesc(context),
-                            separatedActions = true,
-                            onClick = navigateToDarkTheme,
-                        ) {
-                            RYSwitch(
-                                activated = darkTheme.isDarkTheme()
-                            ) {
-                                darkThemeNot.put(context, scope)
-                            }
-                        }
                         SettingItem(
                             title = stringResource(R.string.colorful_background),
                             onClick = {
@@ -259,25 +175,49 @@ fun ColorAndStylePage(
                             }
                         }
                         SettingItem(
-                            title = stringResource(R.string.basic_fonts),
-                            desc = fonts.toDesc(context),
-                            onClick = { fontsDialogVisible = true },
-                        ) {}
+                            title = stringResource(R.string.amoled_dark_theme),
+                            enabled = isDark,
+                            onClick = { (!amoled).put(context, scope) },
+                        ) {
+                            RYSwitch(activated = amoled.value, enable = isDark) {
+                                (!amoled).put(context, scope)
+                            }
+                        }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
                 item {
-                    Subtitle(
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                        text = stringResource(R.string.style)
-                    )
+                    SectionTitle(R.string.type_and_motion)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.basic_fonts),
+                            desc = fonts.toDesc(context),
+                            onClick = { fontsDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            title = stringResource(R.string.bouncy_animations),
+                            onClick = {
+                                BouncyMotionPreference.put(context, scope, !bouncyMotion)
+                            },
+                        ) {
+                            RYSwitch(activated = bouncyMotion) {
+                                BouncyMotionPreference.put(context, scope, !bouncyMotion)
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+                item {
+                    SectionTitle(R.string.pages)
                     SettingsGroup {
                         SettingItem(
                             title = stringResource(R.string.flow_page),
+                            icon = Icons.AutoMirrored.Rounded.ViewList,
                             onClick = navigateToFlowPageStyle,
                         ) {}
                         SettingItem(
                             title = stringResource(R.string.reading_page),
+                            icon = Icons.AutoMirrored.Rounded.Article,
                             onClick = navigateToReadingPageStyle,
                         ) {}
                     }
@@ -312,148 +252,191 @@ fun ColorAndStylePage(
 }
 
 @Composable
-fun Palettes(
-    context: Context,
-    palettes: List<TonalPalettes>,
-    themeIndex: Int = 0,
-    themeIndexPrefix: Int = 0,
-    customPrimaryColor: String = "",
-) {
-    val scope = rememberCoroutineScope()
-    val tonalPalettes = customPrimaryColor.safeHexToColor().toTonalPalettes()
-    var addDialogVisible by remember { mutableStateOf(false) }
-    var customColorValue by remember { mutableStateOf(customPrimaryColor) }
+private fun SectionTitle(text: Int) {
+    Subtitle(modifier = Modifier.padding(horizontal = 24.dp), text = stringResource(text))
+}
 
-    if (palettes.isEmpty()) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .fillMaxWidth()
-                .height(80.dp)
-                .clip(SmoothCornerShape(16.dp))
-                .background(
-                    MaterialTheme.colorScheme.inverseOnSurface
-                            onLight MaterialTheme.colorScheme.surfaceContainer,
+/** A miniature home screen, so color and theme changes can be judged at a glance. */
+@Composable
+private fun AppPreview() {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier =
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .clip(SmoothCornerShape(CardRadius))
+                .background(colors.surfaceContainerLow)
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .clip(SmoothCornerShape(CardRadius - 8.dp))
+                    .background(colors.primaryContainer)
+                    .padding(16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.preview),
+                style = MaterialTheme.typography.headlineSmall,
+                color = colors.onPrimaryContainer,
+            )
+            Spacer(Modifier.height(8.dp))
+            PreviewLine(colors.onPrimaryContainer, 180)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                    colors.secondaryContainer to colors.onSecondaryContainer,
+                    colors.tertiary to colors.onTertiary,
                 )
-                .clickable {},
+                .forEach { (container, content) ->
+                    Column(
+                        modifier =
+                            Modifier.weight(1f)
+                                .clip(SmoothCornerShape(CardRadius - 8.dp))
+                                .background(container)
+                                .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(Modifier.size(24.dp).clip(CircleShape).background(content))
+                        PreviewLine(content, 72)
+                    }
+                }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1)
-                    stringResource(R.string.no_palettes)
-                else stringResource(R.string.only_android_8_1_plus),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.inverseSurface,
-            )
-        }
-    } else {
-        Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            palettes.forEachIndexed { index, palette ->
-                val isCustom = index == palettes.lastIndex && themeIndexPrefix == 0
-                val i = themeIndex - themeIndexPrefix
-                SelectableMiniPalette(
-                    selected = i == index,
-                    isCustom = isCustom,
-                    onClick = {
-                        if (isCustom) {
-                            customColorValue = customPrimaryColor
-                            addDialogVisible = true
-                        } else {
-                            ThemeIndexPreference.put(context, scope, themeIndexPrefix + index)
-                        }
-                    },
-                    palette = if (isCustom) tonalPalettes else palette
-                )
+            Row(
+                modifier =
+                    Modifier.clip(CircleShape).background(colors.surfaceContainerHigh).padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                repeat(3) {
+                    Box(Modifier.size(16.dp).clip(CircleShape).background(colors.onSurfaceVariant))
+                }
             }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(40.dp).clip(SmoothCornerShape(14.dp)).background(colors.primary))
         }
     }
-
-    TextFieldDialog(
-        visible = addDialogVisible,
-        title = stringResource(R.string.primary_color),
-        icon = Icons.Outlined.Palette,
-        value = customColorValue,
-        placeholder = stringResource(R.string.primary_color_hint),
-        onValueChange = {
-            customColorValue = it
-        },
-        onDismissRequest = {
-            addDialogVisible = false
-        },
-        onConfirm = {
-            it.checkColorHex()?.let {
-                CustomPrimaryColorPreference.put(context, scope, it)
-                ThemeIndexPreference.put(context, scope, 4)
-                addDialogVisible = false
-            }
-        }
-    )
 }
 
 @Composable
-fun SelectableMiniPalette(
-    modifier: Modifier = Modifier,
-    selected: Boolean,
-    isCustom: Boolean = false,
-    onClick: () -> Unit,
-    palette: TonalPalettes,
-) {
-    Surface(
-        modifier = modifier,
-        shape = SmoothCornerShape(16.dp),
-        color = if (isCustom) {
-            MaterialTheme.colorScheme.primaryContainer
-                .copy(0.5f) onDark MaterialTheme.colorScheme.onPrimaryContainer.copy(0.3f)
-        } else {
-            MaterialTheme.colorScheme
-                .inverseOnSurface onLight MaterialTheme.colorScheme.surfaceContainer
-        },
+private fun PreviewLine(color: Color, width: Int) {
+    Box(Modifier.size(width.dp, 8.dp).clip(CircleShape).background(color.copy(alpha = .6f)))
+}
+
+/** Every seed color in one grid: presets, wallpaper colors and the user's own. */
+@Composable
+private fun ThemeColorPicker(onColorChosen: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val themeIndex = LocalThemeIndex.current
+    val custom = LocalCustomPrimaryColor.current
+    val palettes = extractTonalPalettesFromUserWallpaper()
+    val extras = extraTonalPalettes()
+    var wheelVisible by remember { mutableStateOf(false) }
+
+    // Mirrors AppTheme's fallback for an index the wallpaper no longer provides.
+    val selected =
+        when {
+            themeIndex - EXTRA_THEME_OFFSET in extras.indices -> themeIndex
+            themeIndex < palettes.size -> themeIndex
+            palettes.size > CUSTOM_INDEX + 1 -> CUSTOM_INDEX + 1
+            else -> 0
+        }
+    val options =
+        palettes.mapIndexed { index, palette -> index to palette }.filter { it.first != CUSTOM_INDEX } +
+            extras.mapIndexed { index, palette -> EXTRA_THEME_OFFSET + index to palette }
+
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        maxItemsInEachRow = 6,
     ) {
-        Surface(
-            modifier = Modifier
-                .clickable { onClick() }
-                .padding(16.dp)
-                .size(48.dp),
-            shape = CircleShape,
-            color = palette primary 90,
+        ColorDot(
+            selected = selected == CUSTOM_INDEX,
+            brush = Brush.sweepGradient((0..6).map { Color.hsv(it * 60f, .7f, 1f) }),
+            icon = Icons.Outlined.Palette,
+            description = stringResource(R.string.custom_color),
         ) {
-            Box {
-                Surface(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .offset((-24).dp, 24.dp),
-                    color = palette tertiary 90,
-                ) {}
-                Surface(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .offset(24.dp, 24.dp),
-                    color = palette secondary 60,
-                ) {}
-                AnimatedVisibility(
-                    visible = selected,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                    enter = fadeIn() + expandIn(expandFrom = Alignment.Center),
-                    exit = shrinkOut(shrinkTowards = Alignment.Center) + fadeOut()
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Check,
-                        contentDescription = "Checked",
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .size(16.dp),
-                        tint = MaterialTheme.colorScheme.surface
-                    )
-                }
+            wheelVisible = true
+        }
+        options.forEach { (index, palette) ->
+            ColorDot(
+                selected = index == selected,
+                brush =
+                    Brush.verticalGradient(
+                        0f to (palette primary 70),
+                        .5f to (palette primary 70),
+                        .5f to (palette tertiary 80),
+                        1f to (palette tertiary 80),
+                    ),
+            ) {
+                ThemeIndexPreference.put(context, scope, index)
+                onColorChosen()
+            }
+        }
+        // Keeps a short last row aligned with the columns above.
+        repeat((6 - (options.size + 1) % 6) % 6) { Spacer(Modifier.size(52.dp)) }
+    }
+
+    if (wheelVisible) {
+        ColorWheelDialog(
+            title = stringResource(R.string.custom_color),
+            initial = custom.checkColorHex()?.safeHexToColor()?.copy(alpha = 1f) ?: Color(0xFF6750FF),
+            onDismissRequest = { wheelVisible = false },
+        ) {
+            CustomPrimaryColorPreference.put(context, scope, "%06X".format(0xFFFFFF and it.toArgb()))
+            ThemeIndexPreference.put(context, scope, CUSTOM_INDEX)
+            onColorChosen()
+            wheelVisible = false
+        }
+    }
+}
+
+/** Position of the user's own color among the wallpaper palettes. */
+private const val CUSTOM_INDEX = 4
+
+@Composable
+private fun ColorDot(
+    selected: Boolean,
+    brush: Brush,
+    icon: ImageVector? = null,
+    description: String? = null,
+    onClick: () -> Unit,
+) {
+    val shape = if (selected) SmoothCornerShape(18.dp) else CircleShape
+    Box(
+        modifier =
+            Modifier.size(52.dp)
+                .clip(shape)
+                .background(brush)
+                .border(
+                    width = if (selected) 4.dp else 1.dp,
+                    color =
+                        if (selected) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.outlineVariant,
+                    shape = shape,
+                )
+                .selectable(selected = selected, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        val shown = if (selected) Icons.Outlined.Check else icon
+        if (shown != null) {
+            Box(
+                Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = shown,
+                    contentDescription = description,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }

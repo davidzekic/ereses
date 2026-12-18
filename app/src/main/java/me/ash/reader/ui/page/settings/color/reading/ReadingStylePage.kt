@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.component.base.ColorWheelDialog
+import me.ash.reader.ui.component.reader.toHex
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -158,7 +160,6 @@ fun ReadingStylePage(
                         SettingsGroup {
                             SettingItem(
                                 title = stringResource(R.string.palette_background),
-                                desc = customBackground,
                                 onClick = { backgroundDialogVisible = true },
                             ) {
                                 ColorDot(customBackgroundColor)
@@ -168,7 +169,7 @@ fun ReadingStylePage(
                                 desc =
                                     if (contrast(customBackgroundColor, customTextColor) < 4.5f)
                                         stringResource(R.string.palette_low_contrast)
-                                    else customText,
+                                    else null,
                                 onClick = { textColorDialogVisible = true },
                             ) {
                                 ColorDot(customTextColor)
@@ -384,75 +385,25 @@ fun ReadingStylePage(
     }
 
     if (backgroundDialogVisible) {
-        ColorPickerDialog(
+        ColorWheelDialog(
             title = stringResource(R.string.palette_background),
-            initial = customBackground,
+            initial = customBackgroundColor,
             onDismissRequest = { backgroundDialogVisible = false },
         ) {
-            ReadingCustomBackgroundPreference.put(context, scope, it)
+            ReadingCustomBackgroundPreference.put(context, scope, it.toHex())
             backgroundDialogVisible = false
         }
     }
 
     if (textColorDialogVisible) {
-        ColorPickerDialog(
+        ColorWheelDialog(
             title = stringResource(R.string.palette_text_color),
-            initial = customText,
+            initial = customTextColor,
             onDismissRequest = { textColorDialogVisible = false },
         ) {
-            ReadingCustomTextPreference.put(context, scope, it)
+            ReadingCustomTextPreference.put(context, scope, it.toHex())
             textColorDialogVisible = false
         }
-    }
-
-    RadioDialog(
-        visible = tonalElevationDialogVisible,
-        title = stringResource(R.string.tonal_elevation),
-        options = ReadingPageTonalElevationPreference.values.map {
-            RadioDialogOption(
-                text = it.toDesc(context),
-                selected = it == tonalElevation,
-            ) {
-                it.put(context, scope)
-            }
-        }
-    ) {
-        tonalElevationDialogVisible = false
-    }
-
-    RadioDialog(
-        visible = rendererDialogVisible,
-        title = stringResource(R.string.content_renderer),
-        options = ReadingRendererPreference.values.map {
-            RadioDialogOption(
-                text = it.toDesc(context),
-                selected = it == renderer,
-            ) {
-                it.put(context, scope)
-            }
-        }
-    ) {
-        rendererDialogVisible = false
-    }
-
-    RadioDialog(
-        visible = fontsDialogVisible,
-        title = stringResource(R.string.reading_fonts),
-        options = ReadingFontsPreference.values.map {
-            RadioDialogOption(
-                text = it.toDesc(context),
-                style = TextStyle(fontFamily = it.asFontFamily(context)),
-                selected = it == fonts,
-            ) {
-                if (it.value == ReadingFontsPreference.External.value) {
-                    launcher.launch(arrayOf(MimeType.FONT))
-                } else {
-                    it.put(context, scope)
-                }
-            }
-        }
-    ) {
-        fontsDialogVisible = false
     }
 }
 

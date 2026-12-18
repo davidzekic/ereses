@@ -421,11 +421,21 @@
     <string name="palette_background">Background color</string>
     <string name="palette_text_color">Text color</string>
     <string name="palette_low_contrast">Low contrast, text may be hard to read</string>
-    <string name="hex_color">Hex code, e.g. #F4ECD8</string>
     <string name="roundness">Roundness</string>
     <string name="roundness_google_sans_only">Google Sans only</string>
     <string name="keep_screen_on">Keep screen on</string>
     <string name="layout_style">Layout style</string>
     <string name="reset_text">Reset text settings</string>
     <string name="behavior">Behavior</string>
+    <string name="brightness">Brightness</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="style_mono">Mono</string>
+    <string name="colors">Colors</string>
+    <string name="custom_color">Custom color</string>
+    <string name="type_and_motion">Type and motion</string>
+    <string name="bouncy_animations">Bouncy animations</string>
+    <string name="pages">Pages</string>
+    <string name="preview">Preview</string>
 </resources>

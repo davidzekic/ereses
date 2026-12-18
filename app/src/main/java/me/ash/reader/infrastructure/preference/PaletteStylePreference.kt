@@ -19,6 +19,7 @@ object PaletteStylePreference {
     const val calm = 0
     const val vibrant = 1
     const val expressive = 2
+    const val mono = 3
     const val default = expressive
 
     fun put(context: Context, scope: CoroutineScope, value: Int) {

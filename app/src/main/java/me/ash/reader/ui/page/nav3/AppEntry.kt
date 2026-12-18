@@ -38,7 +38,6 @@ import me.ash.reader.ui.page.settings.accounts.AccountViewModel
 import me.ash.reader.ui.page.settings.accounts.AccountsPage
 import me.ash.reader.ui.page.settings.accounts.AddAccountsPage
 import me.ash.reader.ui.page.settings.color.ColorAndStylePage
-import me.ash.reader.ui.page.settings.color.DarkThemePage
 import me.ash.reader.ui.page.settings.color.flow.FlowPageStylePage
 import me.ash.reader.ui.page.settings.color.reading.BoldCharactersPage
 import me.ash.reader.ui.page.settings.color.reading.ReadingImagePage
@@ -221,14 +220,12 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                         NavEntry(key) {
                             ColorAndStylePage(
                                 onBack = onBack,
-                                navigateToDarkTheme = { backStack.add(Route.DarkTheme) },
                                 navigateToFlowPageStyle = { backStack.add(Route.FlowPageStyle) },
                                 navigateToReadingPageStyle = {
                                     backStack.add(Route.ReadingPageStyle)
                                 },
                             )
                         }
-                    Route.DarkTheme -> NavEntry(key) { DarkThemePage(onBack = onBack) }
                     Route.FlowPageStyle -> NavEntry(key) { FlowPageStylePage(onBack = onBack) }
                     Route.ReadingPageStyle ->
                         NavEntry(key) {

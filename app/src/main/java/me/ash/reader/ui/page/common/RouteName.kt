@@ -20,7 +20,6 @@ object RouteName {
 
     // Color & Style
     const val COLOR_AND_STYLE = "color_and_style"
-    const val DARK_THEME = "dark_theme"
     const val FEEDS_PAGE_STYLE = "feeds_page_style"
     const val FLOW_PAGE_STYLE = "flow_page_style"
     const val READING_PAGE_STYLE = "reading_page_style"

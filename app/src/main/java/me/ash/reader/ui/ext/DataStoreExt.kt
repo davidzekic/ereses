@@ -140,6 +140,7 @@ sealed interface PreferencesKey {
         const val basicFonts = "basicFonts"
         const val paletteStyle = "paletteStyle"
         const val colorfulBackground = "colorfulBackground"
+        const val bouncyMotion = "bouncyMotion"
 
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
@@ -227,6 +228,7 @@ sealed interface PreferencesKey {
                 IntKey(basicFonts),
                 IntKey(paletteStyle),
                 BooleanKey(colorfulBackground),
+                BooleanKey(bouncyMotion),
                 // Feeds page
                 IntKey(feedsFilterBarStyle),
                 IntKey(feedsFilterBarPadding),
@@ -316,6 +318,7 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
         const val basicFonts = "basicFonts"
         const val paletteStyle = "paletteStyle"
         const val colorfulBackground = "colorfulBackground"
+        const val bouncyMotion = "bouncyMotion"
 
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
@@ -414,6 +417,8 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                 basicFonts to DataStoreKey(intPreferencesKey(basicFonts), Int::class.java),
                 paletteStyle to
                     DataStoreKey(intPreferencesKey(paletteStyle), Int::class.java),
+                bouncyMotion to
+                    DataStoreKey(booleanPreferencesKey(bouncyMotion), Boolean::class.java),
                 colorfulBackground to
                     DataStoreKey(booleanPreferencesKey(colorfulBackground), Boolean::class.java),
                 // Feeds page

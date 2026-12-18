@@ -1,5 +1,6 @@
 package me.ash.reader.ui.theme
 
+import me.ash.reader.infrastructure.preference.LocalBouncyMotion
 import me.ash.reader.infrastructure.preference.LocalColorfulBackground
 import me.ash.reader.infrastructure.preference.LocalAmoledDarkTheme
 import me.ash.reader.ui.theme.palette.vividColorScheme
@@ -76,7 +77,9 @@ fun AppTheme(
                 LocalColorfulBackground.current &&
                     !(useDarkTheme && LocalAmoledDarkTheme.current.value)
             MaterialExpressiveTheme(
-                motionScheme = MotionScheme.expressive(),
+                motionScheme =
+                    if (LocalBouncyMotion.current) MotionScheme.expressive()
+                    else MotionScheme.standard(),
                 colorScheme =
                     when {
                         colorful -> vividColorScheme(useDarkTheme)

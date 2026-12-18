@@ -34,7 +34,6 @@ sealed interface Route : NavKey {
     // Color & Style
     @Serializable data object ColorAndStyle : Route
 
-    @Serializable data object DarkTheme : Route
 
 
     @Serializable data object FlowPageStyle : Route
