@@ -17,6 +17,7 @@
         <item quantity="other">%1$d starred items</item>
     </plurals>
     <string name="feeds">Feeds</string>
+    <string name="groups">Categories</string>
     <string name="syncing">Syncing…</string>
     <string name="loading">Loading…</string>
     <string name="expand_less">Shrink</string>
@@ -45,31 +46,31 @@
     <string name="preset">Preset</string>
     <string name="selected">Selected</string>
     <string name="allow_notification">Allow notifications</string>
-    <string name="all_allow_notification_tips">Allow all feeds in the \"%1$s\" group to send notifications</string>
-    <string name="all_allow_notification_toast">Notifications from the \"%1$s\" group are allowed</string>
-    <string name="all_deny_notification_toast">Notifications from the \"%1$s\" group are denied</string>
+    <string name="all_allow_notification_tips">Allow all feeds in the \"%1$s\" category to send notifications</string>
+    <string name="all_allow_notification_toast">Notifications from the \"%1$s\" category are allowed</string>
+    <string name="all_deny_notification_toast">Notifications from the \"%1$s\" category are denied</string>
     <string name="parse_full_content">Parse full content</string>
-    <string name="all_parse_full_content_tips">Full content parsing of all articles in the \"%1$s\" group</string>
-    <string name="all_parse_full_content_toast">Full content parsing of all articles in the \"%1$s\" group is allowed</string>
-    <string name="all_deny_parse_full_content_toast">Full content parsing of all articles in the \"%1$s\" group is denied</string>
+    <string name="all_parse_full_content_tips">Full content parsing of all articles in the \"%1$s\" category</string>
+    <string name="all_parse_full_content_toast">Full content parsing of all articles in the \"%1$s\" category is allowed</string>
+    <string name="all_deny_parse_full_content_toast">Full content parsing of all articles in the \"%1$s\" category is denied</string>
     <string name="open_in_browser">Open in browser</string>
-    <string name="all_open_in_browser_tips">Open all articles in the \"%1$s\" group using the default browser</string>
-    <string name="all_open_in_browser_toast">Opening all articles in the \"%1$s\" group in the default browser is allowed</string>
-    <string name="all_deny_open_in_browser_toast">Opening all articles in the \"%1$s\" group in the default browser is denied</string>
+    <string name="all_open_in_browser_tips">Open all articles in the \"%1$s\" category using the default browser</string>
+    <string name="all_open_in_browser_toast">Opening all articles in the \"%1$s\" category in the default browser is allowed</string>
+    <string name="all_deny_open_in_browser_toast">Opening all articles in the \"%1$s\" category in the default browser is denied</string>
     <string name="clear_articles">Clear articles</string>
     <string name="clear_articles_in_feed_toast">Cleared all archived articles in the \"%1$s\" feed</string>
-    <string name="clear_articles_in_group_toast">Cleared all archived articles in the \"%1$s\" group</string>
+    <string name="clear_articles_in_group_toast">Cleared all archived articles in the \"%1$s\" category</string>
     <string name="clear_articles_feed_tips">Clear all archived articles in the \"%1$s\" feed</string>
-    <string name="clear_articles_group_tips">Clear all archived articles in \"%1$s\" group</string>
-    <string name="add_to_group">Add to group</string>
-    <string name="move_to_group">Move to group</string>
-    <string name="all_move_to_group_tips">Move all feeds in the \"%1$s\" group to the \"%2$s\" group</string>
-    <string name="all_move_to_group_toast">Moved all feeds to the \"%1$s\" group</string>
+    <string name="clear_articles_group_tips">Clear all archived articles in \"%1$s\" category</string>
+    <string name="add_to_group">Add to category</string>
+    <string name="move_to_group">Move to category</string>
+    <string name="all_move_to_group_tips">Move all feeds in the \"%1$s\" category to the \"%2$s\" category</string>
+    <string name="all_move_to_group_toast">Moved all feeds to the \"%1$s\" category</string>
     <string name="rename">Rename</string>
     <string name="change_url">Change URL</string>
     <string name="feed_url_placeholder" translatable="false">http://example.com/feed.rss</string>
     <string name="rename_toast">Renamed to \"%1$s\"</string>
-    <string name="create_new_group">Create new group</string>
+    <string name="create_new_group">Create new category</string>
     <string name="name">Name</string>
     <string name="open_with">Open %1$s</string>
     <string name="options">Options</string>
@@ -77,9 +78,9 @@
     <string name="delete_toast">Deleted \"%1$s\"</string>
     <string name="unsubscribe">Unsubscribe</string>
     <string name="unsubscribe_tips">Unsubscribe from \"%1$s\" and delete all archived articles in it</string>
-    <string name="delete_group">Delete group</string>
-    <string name="delete_group_tips">Delete the \"%1$s\" group and all of the feeds and archived articles it contains</string>
-    <string name="group_option_tips">The following options apply to all feeds in this group</string>
+    <string name="delete_group">Delete category</string>
+    <string name="delete_group_tips">Delete the \"%1$s\" category and all of the feeds and archived articles it contains</string>
+    <string name="group_option_tips">The following options apply to all feeds in this category</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
     <string name="date_at_time">%1$s at %2$s</string>
@@ -185,7 +186,7 @@
     <string name="feed_favicons">Feed favicons</string>
     <string name="article_date_sticky_header">Sticky publication date header</string>
     <string name="article_list">Article list</string>
-    <string name="group_list">Group list</string>
+    <string name="group_list">Category list</string>
     <string name="always_expand">Always expand</string>
     <string name="top">Top</string>
     <string name="mark_as_read_button_position">\"Mark as read\" button position</string>
@@ -197,7 +198,7 @@
     <string name="icons_and_label_only_selected">Icons and label (only active)</string>
     <string name="tips_top_bar_tonal_elevation">Tonal elevation for the top bar list is only available when scrolling</string>
     <string name="tips_article_list_tonal_elevation">Tonal elevation for the article list is only available in the light theme</string>
-    <string name="tips_group_list_tonal_elevation">Tonal elevation for the group list is only available in the light theme</string>
+    <string name="tips_group_list_tonal_elevation">Tonal elevation for the category list is only available in the light theme</string>
     <string name="share">Share</string>
     <string name="touch_to_play_video">Tap to play a video</string>
     <string name="text">Text</string>
@@ -347,7 +348,7 @@
     <string name="only_available_on_webview">Only available when using the WebView content renderer</string>
     <string name="about">About</string>
     <string name="mark_as_read_on_scroll">Mark as read on scroll</string>
-    <string name="hide_empty_groups">Hide empty groups</string>
+    <string name="hide_empty_groups">Hide empty categories</string>
     <string name="become_a_sponsor">Become a sponsor</string>
     <string name="sponsor_desc">We build and maintain this free, open source app in our free time. If you enjoy it, please consider supporting us with a small donation! ☕️</string>
     <string name="toolbars">Toolbars</string>
@@ -386,4 +387,67 @@
     <string name="parse_full_content_desc">Fetch full articles from webpages</string>
     <string name="enable">Enable</string>
     <string name="disable">Disable</string>
+    <string name="font_rounded" translatable="false">Google Sans Rounded</string>
+    <string name="font_wide" translatable="false">Google Sans Wide</string>
+    <string name="font_condensed" translatable="false">Google Sans Condensed</string>
+    <string name="font_serif" translatable="false">Serif</string>
+    <string name="font_mono" translatable="false">Monospace</string>
+    <string name="palette_style" translatable="false">Color intensity</string>
+    <string name="style_calm" translatable="false">Calm</string>
+    <string name="style_vibrant" translatable="false">Vibrant</string>
+    <string name="style_expressive" translatable="false">Expressive</string>
+    <string name="more_colors" translatable="false">More colors</string>
+    <string name="colorful_background" translatable="false">Colorful background</string>
+    <string name="mark_read">Mark read</string>
+    <string name="copy_link">Copy link</string>
+    <string name="link_copied">Link copied</string>
+    <string name="open_feed_link">Open link</string>
+    <string name="reload_icon">Reload icon</string>
+    <string name="apply_to_all_feeds">Apply to all feeds</string>
+    <string name="move_all_feeds">Move all feeds to</string>
+    <string name="read_action">Read</string>
+    <string name="unread_action">Unread</string>
+    <string name="star_action">Star</string>
+    <string name="unstar_action">Unstar</string>
+    <string name="reading_colors">Colors</string>
+    <string name="palette_theme">App theme</string>
+    <string name="palette_paper">Paper</string>
+    <string name="palette_sepia">Sepia</string>
+    <string name="palette_mint">Mint</string>
+    <string name="palette_slate">Slate</string>
+    <string name="palette_night">Night</string>
+    <string name="palette_black">Black</string>
+    <string name="palette_custom">Custom</string>
+    <string name="palette_background">Background color</string>
+    <string name="palette_text_color">Text color</string>
+    <string name="palette_low_contrast">Low contrast, text may be hard to read</string>
+    <string name="roundness">Roundness</string>
+    <string name="roundness_google_sans_only">Google Sans only</string>
+    <string name="keep_screen_on">Keep screen on</string>
+    <string name="layout_style">Layout style</string>
+    <string name="reset_text">Reset text settings</string>
+    <string name="behavior">Behavior</string>
+    <string name="brightness">Brightness</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="style_mono">Mono</string>
+    <string name="colors">Colors</string>
+    <string name="custom_color">Custom color</string>
+    <string name="type_and_motion">Type and motion</string>
+    <string name="bouncy_animations">Bouncy animations</string>
+    <string name="pages">Pages</string>
+    <string name="preview">Preview</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="listening">Listening</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
+    <string name="view_all">View all</string>
+    <string name="read_later">Read later</string>
+    <string name="remove_from_read_later">Remove from read later</string>
+    <string name="manage">Manage</string>
+    <string name="account_local_hint">Feeds are kept on this device. No sign-in needed.</string>
+    <string name="account_server_hint">Sign in with the address and account of your server.</string>
+    <string name="advanced_options">Advanced</string>
 </resources>

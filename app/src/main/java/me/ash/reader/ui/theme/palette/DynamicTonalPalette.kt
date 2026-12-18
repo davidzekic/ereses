@@ -122,6 +122,86 @@ fun dynamicDarkColorScheme(): ColorScheme {
     }
 }
 
+/** Screen backgrounds in the accent colour; only tones present in every palette are used. */
+@Composable
+fun vividColorScheme(dark: Boolean): ColorScheme = if (dark) vividDark() else vividLight()
+
+@Composable
+private fun vividLight(): ColorScheme {
+    val palettes = LocalTonalPalettes.current
+    return lightColorScheme(
+        primary = palettes primary 20,
+        onPrimary = palettes primary 95,
+        primaryContainer = palettes primary 95,
+        onPrimaryContainer = palettes primary 10,
+        inversePrimary = palettes primary 80,
+        secondary = palettes secondary 20,
+        onSecondary = palettes secondary 95,
+        secondaryContainer = palettes primary 90,
+        onSecondaryContainer = palettes primary 10,
+        tertiary = palettes tertiary 20,
+        onTertiary = palettes tertiary 95,
+        tertiaryContainer = palettes tertiary 90,
+        onTertiaryContainer = palettes tertiary 10,
+        background = palettes primary 70,
+        onBackground = palettes primary 10,
+        surface = palettes primary 70,
+        onSurface = palettes primary 10,
+        surfaceVariant = palettes primary 80,
+        onSurfaceVariant = palettes primary 10,
+        surfaceTint = palettes primary 20,
+        inverseSurface = palettes primary 10,
+        inverseOnSurface = palettes primary 95,
+        outline = palettes primary 20,
+        outlineVariant = palettes primary 50,
+        surfaceBright = palettes primary 80,
+        surfaceDim = palettes primary 60,
+        surfaceContainerLowest = palettes primary 95,
+        surfaceContainerLow = palettes primary 80,
+        surfaceContainer = palettes primary 80,
+        surfaceContainerHigh = palettes primary 90,
+        surfaceContainerHighest = palettes primary 95,
+    )
+}
+
+@Composable
+private fun vividDark(): ColorScheme {
+    val palettes = LocalTonalPalettes.current
+    return darkColorScheme(
+        primary = palettes tertiary 90,
+        onPrimary = palettes tertiary 10,
+        primaryContainer = palettes primary 90,
+        onPrimaryContainer = palettes primary 10,
+        inversePrimary = palettes primary 30,
+        secondary = palettes secondary 90,
+        onSecondary = palettes secondary 10,
+        secondaryContainer = palettes primary 20,
+        onSecondaryContainer = palettes primary 95,
+        tertiary = palettes tertiary 90,
+        onTertiary = palettes tertiary 10,
+        tertiaryContainer = palettes primary 30,
+        onTertiaryContainer = palettes primary 95,
+        background = palettes primary 40,
+        onBackground = palettes primary 99,
+        surface = palettes primary 40,
+        onSurface = palettes primary 99,
+        surfaceVariant = palettes primary 30,
+        onSurfaceVariant = palettes primary 95,
+        surfaceTint = palettes tertiary 90,
+        inverseSurface = palettes primary 95,
+        inverseOnSurface = palettes primary 20,
+        outline = palettes primary 90,
+        outlineVariant = palettes primary 60,
+        surfaceBright = palettes primary 50,
+        surfaceDim = palettes primary 30,
+        surfaceContainerLowest = palettes primary 30,
+        surfaceContainerLow = palettes primary 30,
+        surfaceContainer = palettes primary 30,
+        surfaceContainerHigh = palettes primary 20,
+        surfaceContainerHighest = palettes primary 20,
+    )
+}
+
 @Composable
 infix fun Color.onLight(lightColor: Color): Color =
     if (!LocalDarkTheme.current.isDarkTheme()) lightColor else this

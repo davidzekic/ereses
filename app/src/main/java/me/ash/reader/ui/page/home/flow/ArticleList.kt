@@ -1,9 +1,11 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
@@ -20,70 +22,42 @@ fun LazyListScope.ArticleList(
     diffMap: Map<String, Diff>,
     isShowFeedIcon: Boolean,
     isShowStickyHeader: Boolean,
-    articleListTonalElevation: Int,
     isSwipeEnabled: () -> Boolean = { false },
     isMenuEnabled: Boolean = true,
     onClick: (ArticleWithFeed, Int) -> Unit = { _, _ -> },
     onToggleStarred: (ArticleWithFeed) -> Unit = {},
+    onToggleReadLater: (ArticleWithFeed) -> Unit = {},
     onToggleRead: (ArticleWithFeed) -> Unit = {},
     onMarkAboveAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onMarkBelowAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onShare: ((ArticleWithFeed) -> Unit)? = null,
+    collapsedDates: Set<String> = emptySet(),
+    onToggleDate: (String) -> Unit = {},
 ) {
     // https://issuetracker.google.com/issues/193785330
     // FIXME: Using sticky header with paging-compose need to iterate through the entire list
     //  to figure out where to add sticky headers, which significantly impacts the performance
-    if (!isShowStickyHeader) {
+    // Collapsed days are left out of the list altogether, which also needs the full iteration.
+    if (!isShowStickyHeader && collapsedDates.isEmpty()) {
         items(
             count = pagingItems.itemCount,
             key = pagingItems.itemKey(::key),
             contentType = pagingItems.itemContentType(::contentType),
         ) { index ->
+            val featured = index == 1 && pagingItems.peek(0) is ArticleFlowItem.Date
             when (val item = pagingItems[index]) {
                 is ArticleFlowItem.Article -> {
                     val article = item.articleWithFeed.article
-                    SwipeableArticleItem(
-                        articleWithFeed = item.articleWithFeed,
-                        isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
-                        articleListTonalElevation = articleListTonalElevation,
-                        onClick = { onClick(it, index) },
-                        isSwipeEnabled = isSwipeEnabled,
-                        isMenuEnabled = isMenuEnabled,
-                        onToggleStarred = onToggleStarred,
-                        onToggleRead = onToggleRead,
-                        onMarkAboveAsRead =
-                            if (index == 1) null
-                            else onMarkAboveAsRead, // index == 0 -> ArticleFlowItem.Date
-                        onMarkBelowAsRead =
-                            if (index == pagingItems.itemCount - 1) null else onMarkBelowAsRead,
-                        onShare = onShare,
-                    )
-                }
-
-                is ArticleFlowItem.Date -> {
-                    if (item.showSpacer) {
-                        Spacer(modifier = Modifier.height(32.dp))
-                    }
-                    StickyHeader(item.date, isShowFeedIcon, articleListTonalElevation)
-                }
-
-                else -> {}
-            }
-        }
-    } else {
-        for (index in 0 until pagingItems.itemCount) {
-            when (val item = pagingItems.peek(index)) {
-                is ArticleFlowItem.Article -> {
-                    item(key = key(item), contentType = contentType(item)) {
-                        val article = item.articleWithFeed.article
+                    Box(Modifier.animateItem()) {
                         SwipeableArticleItem(
                             articleWithFeed = item.articleWithFeed,
                             isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
-                            articleListTonalElevation = articleListTonalElevation,
+                            featured = featured,
                             onClick = { onClick(it, index) },
                             isSwipeEnabled = isSwipeEnabled,
                             isMenuEnabled = isMenuEnabled,
                             onToggleStarred = onToggleStarred,
+                            onToggleReadLater = onToggleReadLater,
                             onToggleRead = onToggleRead,
                             onMarkAboveAsRead =
                                 if (index == 1) null
@@ -97,10 +71,59 @@ fun LazyListScope.ArticleList(
 
                 is ArticleFlowItem.Date -> {
                     if (item.showSpacer) {
+                        Spacer(modifier = Modifier.height(32.dp))
+                    }
+                    StickyHeader(item.date, collapsed = false) { onToggleDate(item.date) }
+                }
+
+                else -> {}
+            }
+        }
+    } else {
+        var collapsed = false
+        for (index in 0 until pagingItems.itemCount) {
+            val featured = index == 1 && pagingItems.peek(0) is ArticleFlowItem.Date
+            when (val item = pagingItems.peek(index)) {
+                is ArticleFlowItem.Article -> {
+                    if (collapsed) continue
+                    item(key = key(item), contentType = contentType(item)) {
+                        val article = item.articleWithFeed.article
+                        Box(Modifier.animateItem()) {
+                            SwipeableArticleItem(
+                                articleWithFeed = item.articleWithFeed,
+                                isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
+                            featured = featured,
+                                onClick = { onClick(it, index) },
+                                isSwipeEnabled = isSwipeEnabled,
+                                isMenuEnabled = isMenuEnabled,
+                                onToggleStarred = onToggleStarred,
+                                onToggleReadLater = onToggleReadLater,
+                                onToggleRead = onToggleRead,
+                                onMarkAboveAsRead =
+                                    if (index == 1) null
+                                    else onMarkAboveAsRead, // index == 0 -> ArticleFlowItem.Date
+                                onMarkBelowAsRead =
+                                    if (index == pagingItems.itemCount - 1) null else onMarkBelowAsRead,
+                                onShare = onShare,
+                            )
+                        }
+                    }
+                }
+
+                is ArticleFlowItem.Date -> {
+                    // Collapsed days sit close together.
+                    if (item.showSpacer && !collapsed) {
                         item { Spacer(modifier = Modifier.height(32.dp)) }
                     }
-                    stickyHeader(key = key(item), contentType = contentType(item)) {
-                        StickyHeader(item.date, isShowFeedIcon, articleListTonalElevation)
+                    val isCollapsed = item.date in collapsedDates
+                    collapsed = isCollapsed
+                    val header: @Composable () -> Unit = {
+                        StickyHeader(item.date, isCollapsed) { onToggleDate(item.date) }
+                    }
+                    if (isShowStickyHeader) {
+                        stickyHeader(key = key(item), contentType = contentType(item)) { header() }
+                    } else {
+                        item(key = key(item), contentType = contentType(item)) { header() }
                     }
                 }
 

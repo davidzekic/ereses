@@ -75,6 +75,9 @@ class SettingsProvider @Inject constructor(
 
             // Theme
             LocalThemeIndex provides settings.themeIndex,
+            LocalPaletteStyle provides settings.paletteStyle,
+            LocalColorfulBackground provides settings.colorfulBackground,
+            LocalBouncyMotion provides settings.bouncyMotion,
             LocalCustomPrimaryColor provides settings.customPrimaryColor,
             LocalDarkTheme provides settings.darkTheme,
             LocalAmoledDarkTheme provides settings.amoledDarkTheme,
@@ -125,6 +128,11 @@ class SettingsProvider @Inject constructor(
             LocalReadingImageHorizontalPadding provides settings.readingImageHorizontalPadding,
             LocalReadingImageRoundedCorners provides settings.readingImageRoundedCorners,
             LocalReadingImageMaximize provides settings.readingImageMaximize,
+            LocalReadingTextRoundness provides settings.readingTextRoundness,
+            LocalReadingPalette provides settings.readingPalette,
+            LocalReadingCustomBackground provides settings.readingCustomBackground,
+            LocalReadingCustomText provides settings.readingCustomText,
+            LocalReadingKeepScreenOn provides settings.readingKeepScreenOn,
 
             // Interaction
             LocalInitialPage provides settings.initialPage,

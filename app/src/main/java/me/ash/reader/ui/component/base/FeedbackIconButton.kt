@@ -1,5 +1,8 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.layout.size
@@ -8,7 +11,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -19,7 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FeedbackIconButton(
     modifier: Modifier = Modifier,
@@ -47,20 +49,32 @@ fun FeedbackIconButton(
             }
         }
     ) {
-        IconButton(
-            enabled = enabled,
-            onClick = {
-                if (isHaptic == true) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                if (isSound == true) view.playSoundEffect(SoundEffectConstants.CLICK)
-                onClick()
-            },
-        ) {
-            Icon(
-                modifier = modifier,
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = tint,
-            )
+        val press = {
+            if (isHaptic == true) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            if (isSound == true) view.playSoundEffect(SoundEffectConstants.CLICK)
+            onClick()
+        }
+        if (LocalInTopBar.current) {
+            BarButton(onClick = press, enabled = enabled) {
+                Icon(
+                    modifier = modifier,
+                    imageVector = imageVector,
+                    contentDescription = contentDescription,
+                )
+            }
+        } else {
+            FilledTonalIconButton(
+                shapes = IconButtonDefaults.shapes(),
+                enabled = enabled,
+                onClick = press,
+            ) {
+                Icon(
+                    modifier = modifier,
+                    imageVector = imageVector,
+                    contentDescription = contentDescription,
+                    tint = tint,
+                )
+            }
         }
     }
 }

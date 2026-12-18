@@ -3,7 +3,7 @@ package me.ash.reader.ui.component.base
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.ModalBottomSheetDefaults
 import androidx.compose.material.ModalBottomSheetState
@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 
@@ -25,11 +26,12 @@ fun BottomDrawer(
         ModalBottomSheetValue.Hidden
     ),
     sheetContent: @Composable ColumnScope.() -> Unit = {},
+    horizontalPadding: Dp = 28.dp,
     content: @Composable () -> Unit = {},
 ) {
     androidx.compose.material.ModalBottomSheetLayout(
         modifier = modifier,
-        sheetShape = RoundedCornerShape(
+        sheetShape = SmoothCornerShape(
             topStart = 28.0.dp,
             topEnd = 28.0.dp,
             bottomEnd = 0.0.dp,
@@ -45,7 +47,7 @@ fun BottomDrawer(
                 tonalElevation = 6.dp,
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 28.dp)
+                    modifier = Modifier.padding(horizontal = horizontalPadding)
                 ) {
                     Box {
                         Row(

@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.domain.model.article.ArticleWithFeed
+import me.ash.reader.infrastructure.android.LastArticleStore
+import me.ash.reader.infrastructure.android.TextToSpeechManager
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -57,7 +61,28 @@ class FeedsViewModel @Inject constructor(
     private val diffMapHolder: DiffMapHolder,
     private val filterStateUseCase: FilterStateUseCase,
     private val groupWithFeedsListUseCase: GroupWithFeedsListUseCase,
+    private val lastArticleStore: LastArticleStore,
+    private val textToSpeechManager: TextToSpeechManager,
 ) : ViewModel() {
+
+    val lastArticleIdFlow = lastArticleStore.articleId
+    val speakingArticleIdFlow = textToSpeechManager.articleIdFlow
+    val speechStateFlow = textToSpeechManager.stateFlow
+
+    /** The article, unless it is gone or belongs to an account that is not the current one. */
+    suspend fun findArticle(articleId: String): ArticleWithFeed? =
+        withContext(ioDispatcher) {
+            rssService
+                .get()
+                .findArticleById(articleId)
+                ?.takeIf { it.article.accountId == accountService.getCurrentAccountId() }
+        }
+
+    fun pauseSpeech() = textToSpeechManager.pause()
+
+    fun resumeSpeech() = textToSpeechManager.resume()
+
+    fun stopSpeech() = textToSpeechManager.stop()
 
     private val _feedsUiState =
         MutableStateFlow(FeedsUiState())
@@ -100,6 +125,7 @@ class FeedsViewModel @Inject constructor(
                     currentJob = when (it) {
                         Filter.Unread -> pullUnreadFeeds()
                         Filter.Starred -> pullStarredFeeds()
+                        Filter.ReadLater -> pullStarredFeeds(readLater = true)
                         else -> pullAllFeeds()
                     }
                 }
@@ -122,8 +148,13 @@ class FeedsViewModel @Inject constructor(
         }
     }
 
-    private fun pullStarredFeeds(): Job {
-        val starredCountMap = rssService.get().pullImportant(isStarred = true, isUnread = false)
+    // Starred and read later both count marked articles.
+    private fun pullStarredFeeds(readLater: Boolean = false): Job {
+        val starredCountMap = rssService.get().pullImportant(
+                isStarred = !readLater,
+                isUnread = false,
+                isReadLater = readLater,
+            )
 
         return viewModelScope.launch {
             starredCountMap.mapLatest {

@@ -18,6 +18,9 @@ import me.ash.reader.R
 
 // TODO: Rename file to Typography.kt and add @Stable
 
+/** Google Sans Flex "ROND" axis: 100 gives fully rounded terminals. */
+private val RoundedAxis = FontVariation.Setting("ROND", 100f)
+
 private val LabelSmallEmphasizedFont = FontFamily.SansSerif
 private val LabelSmallEmphasizedLineHeight = 16.0.sp
 private val LabelSmallEmphasizedSize = 11.sp
@@ -44,28 +47,36 @@ private val GoogleSansRegular =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W400,
-        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(400)),
     )
 
 private val GoogleSansMedium =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W500,
-        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(500)),
     )
 
 private val GoogleSansSemiBold =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W600,
-        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(600)),
     )
 
 private val GoogleSansBold =
     Font(
         R.font.google_sans_flex,
         weight = FontWeight.W700,
-        variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+        variationSettings = FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(700)),
     )
 
 private val GoogleSansItalic =
@@ -74,7 +85,9 @@ private val GoogleSansItalic =
         weight = FontWeight.W400,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(400), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(400), FontVariation.italic(.5f)),
     )
 private val GoogleSansMediumItalic =
     Font(
@@ -82,7 +95,9 @@ private val GoogleSansMediumItalic =
         weight = FontWeight.W500,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(500), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(500), FontVariation.italic(.5f)),
     )
 private val GoogleSansSemiBoldItalic =
     Font(
@@ -90,7 +105,9 @@ private val GoogleSansSemiBoldItalic =
         weight = FontWeight.W600,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(600), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(600), FontVariation.italic(.5f)),
     )
 private val GoogleSansBoldItalic =
     Font(
@@ -98,7 +115,9 @@ private val GoogleSansBoldItalic =
         weight = FontWeight.W700,
         style = FontStyle.Italic,
         variationSettings =
-            FontVariation.Settings(FontVariation.weight(700), FontVariation.italic(.5f)),
+            FontVariation.Settings(
+            RoundedAxis,
+            FontVariation.weight(700), FontVariation.italic(.5f)),
     )
 val GoogleSansFontFamily =
     FontFamily(
@@ -195,4 +214,107 @@ internal fun Typography.applyFontFamily(fontFamily: FontFamily) =
         labelLargeEmphasized = labelLargeEmphasized.applyFontFamily(fontFamily),
         labelMediumEmphasized = labelMediumEmphasized.applyFontFamily(fontFamily),
         labelSmallEmphasized = labelSmallEmphasized.applyFontFamily(fontFamily),
+    )
+
+private fun flex(weight: Int, width: Float, round: Float) =
+    Font(
+        R.font.google_sans_flex,
+        weight = FontWeight(weight),
+        variationSettings =
+            FontVariation.Settings(
+                FontVariation.weight(weight),
+                FontVariation.width(width),
+                FontVariation.Setting("ROND", round),
+            ),
+    )
+
+/** A cut of the bundled variable font with its own width and roundness. */
+private fun flexFamily(width: Float = 100f, round: Float = 0f) =
+    FontFamily(listOf(400, 500, 600, 700, 800).map { flex(it, width, round) })
+
+val RoundedFontFamily = flexFamily(round = 100f)
+
+private val readingFamilies = mutableMapOf<Int, FontFamily>()
+
+/** Google Sans for article text, with the "ROND" axis the reader picked (0..100). */
+fun readingGoogleSans(round: Int): FontFamily =
+    readingFamilies.getOrPut(round) {
+        FontFamily(
+            listOf(400, 500, 600, 700, 800).flatMap { weight ->
+                listOf(FontStyle.Normal, FontStyle.Italic).map { style ->
+                    Font(
+                        R.font.google_sans_flex,
+                        weight = FontWeight(weight),
+                        style = style,
+                        variationSettings =
+                            FontVariation.Settings(
+                                FontVariation.weight(weight),
+                                FontVariation.Setting("ROND", round.toFloat()),
+                                FontVariation.Setting(
+                                    "slnt",
+                                    if (style == FontStyle.Italic) -10f else 0f,
+                                ),
+                            ),
+                    )
+                }
+            }
+        )
+    }
+val WideFontFamily = flexFamily(width = 135f, round = 100f)
+val CondensedFontFamily = flexFamily(width = 55f)
+val SemiCondensedFontFamily = flexFamily(width = 85f)
+
+/** Bolder headings for Material 3 Expressive, optionally in their own [family]. */
+internal fun Typography.expressive(family: FontFamily?): Typography {
+    fun TextStyle.heading(weight: FontWeight = FontWeight.W700) =
+        copy(fontWeight = weight, fontFamily = family ?: fontFamily)
+    return copy(
+        displayLarge = displayLarge.heading(FontWeight.W800),
+        displayMedium = displayMedium.heading(FontWeight.W800),
+        displaySmall = displaySmall.heading(FontWeight.W800),
+        headlineLarge = headlineLarge.heading(),
+        headlineMedium = headlineMedium.heading(),
+        headlineSmall = headlineSmall.heading(),
+        titleLarge = titleLarge.heading(),
+        titleMedium = titleMedium.heading(FontWeight.W600),
+    )
+}
+
+/**
+ * Heavy, condensed italic used for oversized titles. It is the same variable font as the rest of the
+ * app, pushed to its narrow width and heavy weight axes.
+ */
+val HeroFontFamily =
+    FontFamily(
+        Font(
+            R.font.google_sans_flex,
+            weight = FontWeight.W500,
+            style = FontStyle.Italic,
+            variationSettings =
+                FontVariation.Settings(
+                    FontVariation.weight(480),
+                    FontVariation.width(25f),
+                    // Optical size follows the rendered size in Figma; pin it near the title size.
+                    FontVariation.Setting("opsz", 48f),
+                    FontVariation.Setting("ROND", 70f),
+                    FontVariation.slant(-10f),
+                ),
+        )
+    )
+
+/** Light italic for small captions under hero titles (e.g. "14 unread items"). */
+val HeroCaptionFontFamily =
+    FontFamily(
+        Font(
+            R.font.google_sans_flex,
+            weight = FontWeight.W300,
+            style = FontStyle.Italic,
+            variationSettings =
+                FontVariation.Settings(
+            RoundedAxis,
+            
+                    FontVariation.weight(300),
+                    FontVariation.slant(-10f),
+                ),
+        )
     )

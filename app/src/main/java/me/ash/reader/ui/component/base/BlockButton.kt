@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,7 @@ fun BlockButton(
     Column(
         modifier = modifier
             .height(56.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(SmoothCornerShape(12.dp))
             .background(if (selected) selectedContainerColor else containerColor)
             .clickable(onClick = onClick)
             .padding(horizontal = 5.dp),

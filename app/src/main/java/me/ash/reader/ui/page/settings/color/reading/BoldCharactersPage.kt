@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +51,6 @@ fun BoldCharactersPage(
     val boldCharacters = LocalReadingBoldCharacters.current
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -72,7 +73,7 @@ fun BoldCharactersPage(
                             .padding(horizontal = 24.dp, vertical = 24.dp)
                             .background(
                                 MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(24.dp)
+                                shape = SmoothCornerShape(CardRadius)
                             )
                             .padding(vertical = 48.dp),
                         horizontalArrangement = Arrangement.Center,

@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.tips
 
+import me.ash.reader.ui.component.base.DialogButton
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -105,7 +105,7 @@ fun UpdateDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     context.openURL("${context.getString(R.string.github_link)}/releases/latest", OpenLinkPreference.AutoPreferCustomTabs)
                     // Disable automatic updates in F-Droid
@@ -140,7 +140,7 @@ fun UpdateDialog(
         },
         dismissButton = {
             if (downloadState !is Download.Progress) {
-                TextButton(
+                DialogButton(
                     onClick = {
                         SkipVersionNumberPreference.put(context, scope, newVersionNumber.toString())
                         updateViewModel.hideDialog()

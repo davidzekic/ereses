@@ -20,6 +20,7 @@
 
 package me.ash.reader.ui.component.reader
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -148,7 +149,7 @@ private fun LazyListScope.formatCodeBlock(
             Spacer(modifier = Modifier.height(8.dp))
             Surface(
                 color = codeBlockBackground(),
-                shape = RoundedCornerShape(8.dp),
+                shape = SmoothCornerShape(8.dp),
                 modifier = Modifier.padding(horizontal = textHorizontalPadding().dp),
             ) {
                 Box(

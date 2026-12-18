@@ -1,5 +1,13 @@
 package me.ash.reader.ui.page.home.reading
 
+import androidx.compose.material.icons.outlined.WatchLater
+import androidx.compose.material.icons.rounded.WatchLater
+import me.ash.reader.ui.theme.SmoothCornerShape
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -23,7 +31,17 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.alpha
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -35,33 +53,30 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import me.ash.reader.R
-import me.ash.reader.infrastructure.preference.LocalReadingPageTonalElevation
 import me.ash.reader.infrastructure.preference.LocalReadingRenderer
-import me.ash.reader.infrastructure.preference.ReadingPageTonalElevationPreference
 import me.ash.reader.infrastructure.preference.ReadingRendererPreference
 import me.ash.reader.ui.component.base.CanBeDisabledIconButton
 import me.ash.reader.ui.component.webview.BoldCharactersIcon
 
-private val sizeSpec = spring<IntSize>(stiffness = 700f)
-
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BottomBar(
     isShow: Boolean,
     isUnread: Boolean,
     isStarred: Boolean,
+    isReadLater: Boolean,
     isNextArticleAvailable: Boolean,
     isFullContent: Boolean,
     isBoldCharacters: Boolean,
     ttsButton: @Composable () -> Unit,
     onUnread: (isUnread: Boolean) -> Unit = {},
     onStarred: (isStarred: Boolean) -> Unit = {},
+    onReadLater: (isReadLater: Boolean) -> Unit = {},
     onNextArticle: () -> Unit = {},
     onFullContent: (isFullContent: Boolean) -> Unit = {},
     onBoldCharacters: () -> Unit = {},
     onReadAloud: () -> Unit = {},
 ) {
-    val tonalElevation = LocalReadingPageTonalElevation.current
-    val isOutlined = tonalElevation == ReadingPageTonalElevationPreference.Outlined
     val renderer = LocalReadingRenderer.current
 
     Box(
@@ -72,97 +87,116 @@ fun BottomBar(
     ) {
         AnimatedVisibility(
             visible = isShow,
-            enter = expandVertically(expandFrom = Alignment.Top, animationSpec = sizeSpec),
-            exit = shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = sizeSpec)
+            enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it },
+            exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
         ) {
             val view = LocalView.current
-            Column {
-                if (isOutlined) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        thickness = 0.5f.dp
-                    )
-                }
-                Surface(
-                    color = MaterialTheme.colorScheme.run { if (isOutlined) surface else surfaceContainer }
+            Box(
+                modifier = Modifier.navigationBarsPadding().padding(bottom = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                    floatingActionButton = {
+                        FloatingToolbarDefaults.VibrantFloatingActionButton(
+                            shape = SmoothCornerShape(16.dp),
+                            modifier = Modifier.alpha(if (isNextArticleAvailable) 1f else 0.4f),
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            onClick = {
+                                if (isNextArticleAvailable) {
+                                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                    onNextArticle()
+                                }
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ArrowDownward,
+                                contentDescription = "Next Article",
+                            )
+                        }
+                    },
                 ) {
-                    // TODO: Component styles await refactoring
-                    Row(
-                        modifier = Modifier
-                            .navigationBarsPadding()
-                            .fillMaxWidth()
-                            .height(60.dp),
-                        horizontalArrangement = Arrangement.SpaceAround,
-                        verticalAlignment = Alignment.CenterVertically,
+                    ToolbarToggle(
+                        checked = isUnread,
+                        onIcon = Icons.Filled.FiberManualRecord,
+                        offIcon = Icons.Outlined.FiberManualRecord,
+                        contentDescription =
+                            stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
                     ) {
-                        CanBeDisabledIconButton(
-                            modifier = Modifier.size(40.dp),
-                            disabled = false,
-                            imageVector = if (isUnread) {
-                                Icons.Filled.FiberManualRecord
-                            } else {
-                                Icons.Outlined.FiberManualRecord
-                            },
-                            contentDescription = stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
-                            tint = if (isUnread) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.outline
-                            },
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onUnread(!isUnread)
-                        }
-                        CanBeDisabledIconButton(
-                            modifier = Modifier.size(40.dp),
-                            disabled = false,
-                            imageVector = if (isStarred) {
-                                Icons.Rounded.Star
-                            } else {
-                                Icons.Rounded.StarOutline
-                            },
-                            contentDescription = stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
-                            tint = if (isStarred) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.outline
-                            },
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onStarred(!isStarred)
-                        }
-                        CanBeDisabledIconButton(
-                            disabled = !isNextArticleAvailable,
-                            modifier = Modifier.size(40.dp),
-                            imageVector = Icons.Rounded.ExpandMore,
-                            contentDescription = "Next Article",
-                            tint = MaterialTheme.colorScheme.outline,
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onNextArticle()
-                        }
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onUnread(!isUnread)
+                    }
+                    ToolbarToggle(
+                        checked = isStarred,
+                        onIcon = Icons.Rounded.Star,
+                        offIcon = Icons.Rounded.StarOutline,
+                        contentDescription =
+                            stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
+                    ) {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onStarred(!isStarred)
+                    }
+                    ToolbarToggle(
+                        checked = isReadLater,
+                        onIcon = Icons.Rounded.WatchLater,
+                        offIcon = Icons.Outlined.WatchLater,
+                        contentDescription =
+                            stringResource(
+                                if (isReadLater) R.string.remove_from_read_later
+                                else R.string.read_later
+                            ),
+                    ) {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onReadLater(!isReadLater)
+                    }
+                    CompositionLocalProvider(
+                        LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
                         ttsButton()
-                        CanBeDisabledIconButton(
-                            disabled = false,
-                            modifier = Modifier.size(40.dp),
-                            imageVector = if (isFullContent) {
-                                Icons.AutoMirrored.Rounded.Article
-                            } else {
-                                Icons.AutoMirrored.Outlined.Article
-                            },
-                            contentDescription = stringResource(R.string.parse_full_content),
-                            tint = if (isFullContent) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.outline
-                            },
-                        ) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onFullContent(!isFullContent)
-                        }
+                    }
+                    ToolbarToggle(
+                        checked = isFullContent,
+                        onIcon = Icons.AutoMirrored.Rounded.Article,
+                        offIcon = Icons.AutoMirrored.Outlined.Article,
+                        contentDescription = stringResource(R.string.parse_full_content),
+                    ) {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onFullContent(!isFullContent)
                     }
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ToolbarToggle(
+    checked: Boolean,
+    onIcon: ImageVector,
+    offIcon: ImageVector,
+    contentDescription: String,
+    onToggle: () -> Unit,
+) {
+    FilledIconToggleButton(
+        modifier = Modifier.size(48.dp),
+        checked = checked,
+        onCheckedChange = { onToggle() },
+        shapes = IconButtonDefaults.toggleableShapes(),
+        colors =
+            IconButtonDefaults.filledIconToggleButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                checkedContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                checkedContentColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
+    ) {
+        Icon(
+            imageVector = if (checked) onIcon else offIcon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }

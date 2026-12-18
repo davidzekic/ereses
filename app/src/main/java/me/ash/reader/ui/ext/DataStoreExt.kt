@@ -138,6 +138,9 @@ sealed interface PreferencesKey {
         const val darkTheme = "darkTheme"
         const val amoledDarkTheme = "amoledDarkTheme"
         const val basicFonts = "basicFonts"
+        const val paletteStyle = "paletteStyle"
+        const val colorfulBackground = "colorfulBackground"
+        const val bouncyMotion = "bouncyMotion"
 
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
@@ -184,6 +187,11 @@ sealed interface PreferencesKey {
         const val readingImageMaximize = "readingImageMaximize"
         const val readingImageHorizontalPadding = "readingImageHorizontalPadding"
         const val readingImageRoundedCorners = "readingImageRoundedCorners"
+        const val readingTextRoundness = "readingTextRoundness"
+        const val readingPalette = "readingPalette"
+        const val readingCustomBackground = "readingCustomBackground"
+        const val readingCustomText = "readingCustomText"
+        const val readingKeepScreenOn = "readingKeepScreenOn"
 
         // Interaction
         const val initialPage = "initialPage"
@@ -218,6 +226,9 @@ sealed interface PreferencesKey {
                 IntKey(darkTheme),
                 BooleanKey(amoledDarkTheme),
                 IntKey(basicFonts),
+                IntKey(paletteStyle),
+                BooleanKey(colorfulBackground),
+                BooleanKey(bouncyMotion),
                 // Feeds page
                 IntKey(feedsFilterBarStyle),
                 IntKey(feedsFilterBarPadding),
@@ -261,6 +272,11 @@ sealed interface PreferencesKey {
                 BooleanKey(readingImageMaximize),
                 IntKey(readingImageHorizontalPadding),
                 IntKey(readingImageRoundedCorners),
+                IntKey(readingTextRoundness),
+                IntKey(readingPalette),
+                StringKey(readingCustomBackground),
+                StringKey(readingCustomText),
+                BooleanKey(readingKeepScreenOn),
                 // Interaction
                 IntKey(initialPage),
                 IntKey(initialFilter),
@@ -300,6 +316,9 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
         const val darkTheme = "darkTheme"
         const val amoledDarkTheme = "amoledDarkTheme"
         const val basicFonts = "basicFonts"
+        const val paletteStyle = "paletteStyle"
+        const val colorfulBackground = "colorfulBackground"
+        const val bouncyMotion = "bouncyMotion"
 
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
@@ -346,6 +365,11 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
         const val readingImageMaximize = "readingImageMaximize"
         const val readingImageHorizontalPadding = "readingImageHorizontalPadding"
         const val readingImageRoundedCorners = "readingImageRoundedCorners"
+        const val readingTextRoundness = "readingTextRoundness"
+        const val readingPalette = "readingPalette"
+        const val readingCustomBackground = "readingCustomBackground"
+        const val readingCustomText = "readingCustomText"
+        const val readingKeepScreenOn = "readingKeepScreenOn"
 
         // Interaction
         const val initialPage = "initialPage"
@@ -391,6 +415,12 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                 amoledDarkTheme to
                     DataStoreKey(booleanPreferencesKey(amoledDarkTheme), Boolean::class.java),
                 basicFonts to DataStoreKey(intPreferencesKey(basicFonts), Int::class.java),
+                paletteStyle to
+                    DataStoreKey(intPreferencesKey(paletteStyle), Int::class.java),
+                bouncyMotion to
+                    DataStoreKey(booleanPreferencesKey(bouncyMotion), Boolean::class.java),
+                colorfulBackground to
+                    DataStoreKey(booleanPreferencesKey(colorfulBackground), Boolean::class.java),
                 // Feeds page
                 feedsFilterBarStyle to
                     DataStoreKey(intPreferencesKey(feedsFilterBarStyle), Int::class.java),
@@ -488,6 +518,11 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                     DataStoreKey(booleanPreferencesKey(readingImageMaximize), Boolean::class.java),
                 readingImageHorizontalPadding to
                     DataStoreKey(intPreferencesKey(readingImageHorizontalPadding), Int::class.java),
+                readingTextRoundness to DataStoreKey(intPreferencesKey(readingTextRoundness), Int::class.java),
+                readingPalette to DataStoreKey(intPreferencesKey(readingPalette), Int::class.java),
+                readingCustomBackground to DataStoreKey(stringPreferencesKey(readingCustomBackground), String::class.java),
+                readingCustomText to DataStoreKey(stringPreferencesKey(readingCustomText), String::class.java),
+                readingKeepScreenOn to DataStoreKey(booleanPreferencesKey(readingKeepScreenOn), Boolean::class.java),
                 readingImageRoundedCorners to
                     DataStoreKey(intPreferencesKey(readingImageRoundedCorners), Int::class.java),
                 // Interaction

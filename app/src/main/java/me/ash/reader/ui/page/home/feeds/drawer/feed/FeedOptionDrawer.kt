@@ -1,13 +1,10 @@
 package me.ash.reader.ui.page.home.feeds.drawer.feed
 
-import android.view.HapticFeedbackConstants
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.ModalBottomSheetState
@@ -15,16 +12,11 @@ import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.rememberModalBottomSheetState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.coroutines.launch
@@ -32,25 +24,21 @@ import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.LocalOpenLink
 import me.ash.reader.infrastructure.preference.LocalOpenLinkSpecificBrowser
 import me.ash.reader.ui.component.ChangeUrlDialog
-import me.ash.reader.ui.component.FeedIcon
 import me.ash.reader.ui.component.RenameDialog
 import me.ash.reader.ui.component.base.BottomDrawer
 import me.ash.reader.ui.component.base.TextFieldDialog
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.openURL
-import me.ash.reader.ui.ext.roundClick
 import me.ash.reader.ui.ext.showToast
-import me.ash.reader.ui.interaction.alphaIndicationClickable
-import me.ash.reader.ui.page.home.feeds.FeedOptionView
 
 @Composable
 fun FeedOptionDrawer(
     drawerState: ModalBottomSheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden),
     feedOptionViewModel: FeedOptionViewModel = hiltViewModel(),
+    onFeedDeleted: (feedId: String) -> Unit = {},
     content: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val view = LocalView.current
     val openLink = LocalOpenLink.current
     val openLinkSpecificBrowser = LocalOpenLinkSpecificBrowser.current
     val scope = rememberCoroutineScope()
@@ -65,76 +53,67 @@ fun FeedOptionDrawer(
         }
     }
 
+    val service = feedOptionViewModel.rssService.get()
+    val copiedToast = stringResource(R.string.link_copied)
+    val syncingToast = stringResource(R.string.syncing)
+    val readToast = stringResource(R.string.mark_all_as_read)
+
     BottomDrawer(
         drawerState = drawerState,
+        horizontalPadding = 0.dp,
         sheetContent = {
-            Column(modifier = Modifier.navigationBarsPadding()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    FeedIcon(modifier = Modifier.clickable {
-                        feedOptionViewModel.reloadIcon()
-                    }, feedName = feed?.name, iconUrl = feed?.icon, size = 24.dp)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        modifier = Modifier.alphaIndicationClickable {
-                            if (feedOptionViewModel.rssService.get().updateSubscription) {
-                                feedOptionViewModel.showRenameDialog()
-                            }
-                        },
-                        text = feed?.name ?: stringResource(R.string.unknown),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+            if (feed != null) {
+                Column(modifier = Modifier.navigationBarsPadding()) {
+                    FeedOptionSheet(
+                        feed = feed,
+                        groups = feedOptionUiState.groups,
+                        capabilities =
+                            FeedCapabilities(
+                                edit = service.updateSubscription,
+                                move = service.moveSubscription,
+                                delete = service.deleteSubscription,
+                            ),
+                        actions =
+                            FeedActions(
+                                refresh = {
+                                    feedOptionViewModel.refresh()
+                                    context.showToast(syncingToast)
+                                },
+                                markRead = {
+                                    feedOptionViewModel.markFeedAsRead()
+                                    context.showToast(readToast)
+                                },
+                                copyLink = {
+                                    context
+                                        .getSystemService(ClipboardManager::class.java)
+                                        .setPrimaryClip(ClipData.newPlainText(feed.name, feed.url))
+                                    context.showToast(copiedToast)
+                                },
+                                share = {
+                                    val send =
+                                        Intent(Intent.ACTION_SEND)
+                                            .setType("text/plain")
+                                            .putExtra(Intent.EXTRA_TEXT, feed.url)
+                                    context.startActivity(Intent.createChooser(send, feed.name))
+                                },
+                                openLink = {
+                                    context.openURL(feed.url, openLink, openLinkSpecificBrowser)
+                                },
+                                rename = feedOptionViewModel::showRenameDialog,
+                                changeUrl = feedOptionViewModel::showFeedUrlDialog,
+                                reloadIcon = feedOptionViewModel::reloadIcon,
+                                toggleFullContent =
+                                    feedOptionViewModel::changeParseFullContentPreset,
+                                toggleBrowser = feedOptionViewModel::changeOpenInBrowserPreset,
+                                toggleNotification =
+                                    feedOptionViewModel::changeAllowNotificationPreset,
+                                moveToGroup = feedOptionViewModel::selectedGroup,
+                                newGroup = feedOptionViewModel::showNewGroupDialog,
+                                clearArticles = feedOptionViewModel::showClearDialog,
+                                unsubscribe = feedOptionViewModel::showDeleteDialog,
+                            ),
                     )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-                FeedOptionView(
-                    link = feed?.url ?: stringResource(R.string.unknown),
-                    groups = feedOptionUiState.groups,
-                    selectedAllowNotificationPreset = feedOptionUiState.feed?.isNotification
-                        ?: false,
-                    selectedParseFullContentPreset = feedOptionUiState.feed?.isFullContent ?: false,
-                    selectedOpenInBrowserPreset = feedOptionUiState.feed?.isBrowser ?: false,
-                    isMoveToGroup = true,
-                    showGroup = feedOptionViewModel.rssService.get().moveSubscription,
-                    showUnsubscribe = feedOptionViewModel.rssService.get().deleteSubscription,
-                    notSubscribeMode = true,
-                    selectedGroupId = feedOptionUiState.feed?.groupId ?: "",
-                    allowNotificationPresetOnClick = {
-                        feedOptionViewModel.changeAllowNotificationPreset()
-                    },
-                    parseFullContentPresetOnClick = {
-                        feedOptionViewModel.changeParseFullContentPreset()
-                    },
-                    openInBrowserPresetOnClick = {
-                        feedOptionViewModel.changeOpenInBrowserPreset()
-                    },
-                    clearArticlesOnClick = {
-                        feedOptionViewModel.showClearDialog()
-                    },
-                    unsubscribeOnClick = {
-                        feedOptionViewModel.showDeleteDialog()
-                    },
-                    onGroupClick = {
-                        feedOptionViewModel.selectedGroup(it)
-                    },
-                    onAddNewGroup = {
-                        feedOptionViewModel.showNewGroupDialog()
-                    },
-                    onFeedUrlClick = {
-                        context.openURL(feed?.url, openLink, openLinkSpecificBrowser)
-                    },
-                    onFeedUrlLongClick = {
-                        if (feedOptionViewModel.rssService.get().updateSubscription) {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            feedOptionViewModel.showFeedUrlDialog()
-                        }
-                    }
-                )
             }
         }
     ) {
@@ -143,7 +122,10 @@ fun FeedOptionDrawer(
 
     DeleteFeedDialog(
         feedName = feed?.name ?: "",
-        onConfirm = { scope.launch { drawerState.hide() } })
+        onConfirm = {
+            feed?.id?.let(onFeedDeleted)
+            scope.launch { drawerState.hide() }
+        })
 
     ClearFeedDialog(
         feedName = feed?.name ?: "",
@@ -177,7 +159,6 @@ fun FeedOptionDrawer(
         },
         onConfirm = {
             feedOptionViewModel.renameFeed()
-            scope.launch { drawerState.hide() }
             context.showToast(toastString)
         }
     )
@@ -193,7 +174,6 @@ fun FeedOptionDrawer(
         },
         onConfirm = {
             feedOptionViewModel.changeFeedUrl()
-            scope.launch { drawerState.hide() }
         }
     )
 }

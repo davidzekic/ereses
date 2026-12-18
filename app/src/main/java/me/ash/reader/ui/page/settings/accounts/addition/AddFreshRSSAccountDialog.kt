@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.settings.accounts.addition
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.LocalContentColor
+import me.ash.reader.ui.component.base.DialogButton
 import android.app.Activity
 import android.security.KeyChain
 import androidx.compose.foundation.clickable
@@ -17,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,9 +71,11 @@ fun AddFreshRSSAccountDialog(
     var freshRSSClientCertificateAlias by rememberSaveable { mutableStateOf("") }
 
     RYDialog(
-        modifier = Modifier.padding(horizontal = 44.dp),
+        // The form scrolls inside whatever the keyboard leaves free.
+        modifier = Modifier.systemBarsPadding().imePadding().padding(16.dp),
         visible = uiState.addFreshRSSAccountDialogVisible,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         onDismissRequest = {
             focusManager.clearFocus()
             accountViewModel.cancelAdd()
@@ -81,7 +86,7 @@ fun AddFreshRSSAccountDialog(
                 CircularProgressIndicator(
                     modifier = Modifier
                         .size(24.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalContentColor.current,
                 )
             } else {
                 Icon(
@@ -102,6 +107,8 @@ fun AddFreshRSSAccountDialog(
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState())
             ) {
+                Text(stringResource(R.string.account_server_hint))
+                Spacer(modifier = Modifier.height(6.dp))
                 Spacer(modifier = Modifier.height(10.dp))
                 RYOutlineTextField(
                     modifier = Modifier.fillMaxWidth(),
@@ -109,7 +116,7 @@ fun AddFreshRSSAccountDialog(
                     value = freshRSSServerUrl,
                     onValueChange = { freshRSSServerUrl = it },
                     label = stringResource(R.string.server_url),
-                    placeholder = "https://demo.freshrss.org/api/greader.php",
+                    placeholder = "https://…/api/greader.php",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -136,17 +143,14 @@ fun AddFreshRSSAccountDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                CertificateSelector(
-                    value = freshRSSClientCertificateAlias,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    freshRSSClientCertificateAlias = it
+                AdvancedSection {
+                    CertificateSelector(value = freshRSSClientCertificateAlias) { freshRSSClientCertificateAlias = it }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = !accountUiState.isLoading
                         && freshRSSServerUrl.isNotBlank()
                         && freshRSSUsername.isNotEmpty()
@@ -182,7 +186,7 @@ fun AddFreshRSSAccountDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     accountViewModel.cancelAdd()
                     focusManager.clearFocus()

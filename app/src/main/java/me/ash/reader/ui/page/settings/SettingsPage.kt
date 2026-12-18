@@ -7,7 +7,35 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
-import androidx.compose.foundation.lazy.LazyColumn
+import android.view.SoundEffectConstants
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.material3.toShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import me.ash.reader.ui.interaction.rememberPressShape
+import me.ash.reader.ui.theme.HeroFontFamily
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -60,8 +88,18 @@ fun SettingsPage(
     val skipVersion = LocalSkipVersionNumber.current
     val currentVersion by remember { mutableStateOf(context.getCurrentVersion()) }
 
+    data class Entry(val title: String, val desc: String, val icon: ImageVector, val onClick: () -> Unit)
+    val entries =
+        listOf(
+            Entry(stringResource(R.string.accounts), stringResource(R.string.accounts_desc), Icons.Outlined.AccountCircle, navigateToAccounts),
+            Entry(stringResource(R.string.color_and_style), stringResource(R.string.color_and_style_desc), Icons.Outlined.Palette, navigateToColorAndStyle),
+            Entry(stringResource(R.string.interaction), stringResource(R.string.interaction_desc), Icons.Outlined.TouchApp, navigateToInteraction),
+            Entry(stringResource(R.string.languages), Locale.getDefault().toDisplayName(), Icons.Outlined.Language, navigateToLanguages),
+            Entry(stringResource(R.string.troubleshooting), stringResource(R.string.troubleshooting_desc), Icons.Outlined.BugReport, navigateToTroubleshooting),
+            Entry(stringResource(R.string.tips_and_support), stringResource(R.string.tips_and_support_desc), Icons.Outlined.TipsAndUpdates, navigateToTipsAndSupport),
+        )
+
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -71,94 +109,120 @@ fun SettingsPage(
             )
         },
         content = {
-            LazyColumn {
-                item {
-                    DisplayText(text = stringResource(R.string.settings), desc = "")
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    DisplayText(
+                        modifier = Modifier.offset(x = (-16).dp),
+                        text = stringResource(R.string.settings),
+                        desc = "",
+                    )
                 }
-                item {
-                    Box {
-                        if (UPDATE_CHECK_ENABLED && newVersion.whetherNeedUpdate(currentVersion, skipVersion)) {
-                            Banner(
-                                modifier = Modifier.zIndex(1f),
-                                title = stringResource(R.string.get_new_updates),
-                                desc = stringResource(
-                                    R.string.get_new_updates_desc,
-                                    newVersion.toString(),
-                                ),
-                                icon = Icons.Outlined.Lightbulb,
-                                action = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Close,
-                                        contentDescription = stringResource(R.string.close),
-                                    )
-                                },
-                            ) {
-                                updateViewModel.showDialog()
-                            }
-                            Spacer(modifier = Modifier.height(16.dp))
+                if (UPDATE_CHECK_ENABLED && newVersion.whetherNeedUpdate(currentVersion, skipVersion)) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Banner(
+                            modifier = Modifier.zIndex(1f),
+                            title = stringResource(R.string.get_new_updates),
+                            desc = stringResource(R.string.get_new_updates_desc, newVersion.toString()),
+                            icon = Icons.Outlined.Lightbulb,
+                            action = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.close),
+                                )
+                            },
+                        ) {
+                            updateViewModel.showDialog()
                         }
-                        // Banner(
-                        //     title = stringResource(R.string.in_coding),
-                        //     desc = stringResource(R.string.coming_soon),
-                        //     icon = Icons.Outlined.Lightbulb,
-                        // )
                     }
                 }
-                item {
-                    SelectableSettingGroupItem(
-                        title = stringResource(R.string.accounts),
-                        desc = stringResource(R.string.accounts_desc),
-                        icon = Icons.Outlined.AccountCircle,
-                        onClick = navigateToAccounts
+                itemsIndexed(entries) { index, entry ->
+                    SettingsCategoryTile(
+                        index = index,
+                        title = entry.title,
+                        desc = entry.desc,
+                        icon = entry.icon,
+                        onClick = entry.onClick,
                     )
                 }
-                item {
-                    SelectableSettingGroupItem(
-                        title = stringResource(R.string.color_and_style),
-                        desc = stringResource(R.string.color_and_style_desc),
-                        icon = Icons.Outlined.Palette,
-                        onClick = navigateToColorAndStyle
-                    )
-                }
-                item {
-                    SelectableSettingGroupItem(
-                        title = stringResource(R.string.interaction),
-                        desc = stringResource(R.string.interaction_desc),
-                        icon = Icons.Outlined.TouchApp,
-                        onClick = navigateToInteraction
-                    )
-                }
-                item {
-                    SelectableSettingGroupItem(
-                        title = stringResource(R.string.languages),
-                        desc = Locale.getDefault().toDisplayName(),
-                        icon = Icons.Outlined.Language,
-                        onClick = navigateToLanguages
-                    )
-                }
-                item {
-                    SelectableSettingGroupItem(
-                        title = stringResource(R.string.troubleshooting),
-                        desc = stringResource(R.string.troubleshooting_desc),
-                        icon = Icons.Outlined.BugReport,
-                        onClick = navigateToTroubleshooting
-                    )
-                }
-                item {
-                    SelectableSettingGroupItem(
-                        title = stringResource(R.string.tips_and_support),
-                        desc = stringResource(R.string.tips_and_support_desc),
-                        icon = Icons.Outlined.TipsAndUpdates,
-                        onClick = navigateToTipsAndSupport
-                    )
-                }
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                    }
                 }
             }
         }
     )
 
     UpdateDialog()
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SettingsCategoryTile(
+    index: Int,
+    title: String,
+    desc: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    val c = MaterialTheme.colorScheme
+    val (container, content) =
+        when (index.mod(3)) {
+            0 -> c.primaryContainer to c.onPrimaryContainer
+            1 -> c.primary to c.onPrimary
+            else -> c.secondary to c.onSecondary
+        }
+    val shape =
+        listOf(
+                MaterialShapes.Cookie9Sided,
+                MaterialShapes.Clover4Leaf,
+                MaterialShapes.Sunny,
+                MaterialShapes.Pentagon,
+                MaterialShapes.Cookie6Sided,
+                MaterialShapes.Gem,
+            )[index.mod(6)]
+            .toShape()
+    val interaction = remember { MutableInteractionSource() }
+    Column(
+        modifier =
+            Modifier.fillMaxWidth()
+                .aspectRatio(0.92f)
+                .clip(rememberPressShape(interaction, rest = 32.dp, pressed = 18.dp))
+                .background(container)
+                .clickable(interactionSource = interaction, indication = ripple()) {
+                    view.playSoundEffect(SoundEffectConstants.CLICK)
+                    onClick()
+                }
+                .padding(18.dp)
+    ) {
+        Box(
+            modifier = Modifier.size(56.dp).background(content, shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(imageVector = icon, contentDescription = null, tint = container)
+        }
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge.copy(fontFamily = HeroFontFamily, fontSize = 28.sp, lineHeight = 30.sp),
+            color = content,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = desc,
+            style = MaterialTheme.typography.bodySmall,
+            color = content.copy(alpha = 0.8f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }

@@ -3,16 +3,12 @@ package me.ash.reader.ui.component.base
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -70,7 +66,7 @@ fun TextFieldDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = value.isNotBlank(),
                 onClick = {
                     focusManager.clearFocus()
@@ -79,16 +75,10 @@ fun TextFieldDialog(
             ) {
                 Text(
                     text = confirmText,
-                    color =
-                        if (value.isNotBlank()) {
-                            Color.Unspecified
-                        } else {
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
-                        },
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(text = dismissText) } },
+        dismissButton = { DialogButton(onClick = onDismissRequest) { Text(text = dismissText) } },
     )
 }
 
@@ -134,7 +124,7 @@ fun TextFieldDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = textFieldState.text.isNotBlank(),
                 onClick = {
                     focusManager.clearFocus()
@@ -143,16 +133,10 @@ fun TextFieldDialog(
             ) {
                 Text(
                     text = confirmText,
-                    color =
-                        if (textFieldState.text.isNotBlank()) {
-                            Color.Unspecified
-                        } else {
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
-                        },
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(text = dismissText) } },
+        dismissButton = { DialogButton(onClick = onDismissRequest) { Text(text = dismissText) } },
     )
 }
 
@@ -176,7 +160,8 @@ fun TextFieldDialog(
 ) {
     val focusManager = LocalFocusManager.current
 
-    AlertDialog(
+    RYDialog(
+        visible = true,
         modifier = modifier,
         properties = properties,
         onDismissRequest = onDismissRequest,
@@ -196,7 +181,7 @@ fun TextFieldDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = textFieldState.text.isNotBlank(),
                 onClick = {
                     focusManager.clearFocus()
@@ -205,15 +190,9 @@ fun TextFieldDialog(
             ) {
                 Text(
                     text = confirmText,
-                    color =
-                        if (textFieldState.text.isNotBlank()) {
-                            Color.Unspecified
-                        } else {
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
-                        },
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismissRequest) { Text(text = dismissText) } },
+        dismissButton = { DialogButton(onClick = onDismissRequest) { Text(text = dismissText) } },
     )
 }

@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.accounts.addition
 
+import androidx.compose.material3.LocalContentColor
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +18,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -71,7 +72,7 @@ fun AddLocalAccountDialog(
     }
 
     RYDialog(
-        modifier = Modifier.padding(horizontal = 44.dp),
+        modifier = Modifier.padding(horizontal = 16.dp),
         visible = uiState.addLocalAccountDialogVisible,
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = {
@@ -83,7 +84,7 @@ fun AddLocalAccountDialog(
             if (accountUiState.isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalContentColor.current,
                 )
             } else {
                 Icon(
@@ -102,6 +103,8 @@ fun AddLocalAccountDialog(
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.account_local_hint))
+                Spacer(modifier = Modifier.height(6.dp))
                 Spacer(modifier = Modifier.height(10.dp))
                 RYOutlinedTextField2(
                     modifier = Modifier.fillMaxWidth(),
@@ -115,7 +118,7 @@ fun AddLocalAccountDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled = !accountUiState.isLoading && nameState.text.isNotBlank(),
                 onClick = {
                     focusManager.clearFocus()
@@ -126,7 +129,7 @@ fun AddLocalAccountDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     focusManager.clearFocus()
                     accountViewModel.cancelAdd()

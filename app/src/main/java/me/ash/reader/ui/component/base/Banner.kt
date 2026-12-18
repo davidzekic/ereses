@@ -8,6 +8,8 @@
 
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,7 +89,7 @@ fun Banner(
             .padding(horizontal = 16.dp)
             .fillMaxWidth(),
         color = backgroundColor,
-        shape = RoundedCornerShape(32.dp),
+        shape = SmoothCornerShape(CardRadius),
         contentColor = contentColor,
         onClick = {
             view.playSoundEffect(SoundEffectConstants.CLICK)

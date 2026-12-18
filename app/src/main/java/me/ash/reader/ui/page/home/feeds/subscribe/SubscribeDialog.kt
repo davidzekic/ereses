@@ -1,5 +1,15 @@
 package me.ash.reader.ui.page.home.feeds.subscribe
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -13,34 +23,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.rounded.RssFeed
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import me.ash.reader.R
-import me.ash.reader.ui.component.FeedIcon
 import me.ash.reader.ui.component.RenameDialog
-import me.ash.reader.ui.component.base.ClipboardTextField
 import me.ash.reader.ui.component.base.TextFieldDialog
 import me.ash.reader.ui.ext.MimeType
 import me.ash.reader.ui.ext.collectAsStateValue
-import me.ash.reader.ui.ext.roundClick
-import me.ash.reader.ui.page.home.feeds.FeedOptionView
 
 @OptIn(
     androidx.compose.ui.ExperimentalComposeUiApi::class,
-    ExperimentalAnimationApi::class
+    ExperimentalAnimationApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
 )
 @Composable
 fun SubscribeDialog(
@@ -67,155 +68,89 @@ fun SubscribeDialog(
             }
         }
 
-        AlertDialog(
-            modifier = Modifier.padding(horizontal = 44.dp),
-            properties = DialogProperties(
-                usePlatformDefaultWidth = false,
-                dismissOnClickOutside = false
-            ),
-            onDismissRequest = {
-                focusManager.clearFocus()
-                subscribeViewModel.hideDrawer()
-            },
-            icon = {
-                val iconUrl = when (subscribeState) {
-                    is SubscribeState.Configure -> subscribeState.searchedFeed.icon.url
-                    else -> null
-                }
-                FeedIcon(
-                    feedName = null,
-                    iconUrl = iconUrl,
-                    placeholderIcon = Icons.Rounded.RssFeed,
-                )
-            },
-            title = {
-                Text(
-                    modifier = Modifier.roundClick {
-                        if (subscribeState is SubscribeState.Configure) {
-                            subscribeViewModel.showRenameDialog()
-                        }
-                    },
-                    text = when (subscribeState) {
-                        is SubscribeState.Configure -> subscribeState.searchedFeed.title
-                        is SubscribeState.Fetching -> stringResource(R.string.searching)
-                        is SubscribeState.Idle -> stringResource(R.string.subscribe)
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            text = {
-                AnimatedContent(
-                    targetState = subscribeState,
-                    transitionSpec = {
-                        (slideInHorizontally { width -> width } + fadeIn()).togetherWith(
-                            slideOutHorizontally { width -> -width } + fadeOut()) using null
-                    },
-                    contentKey = { it is SubscribeState.Configure }
-                ) { state ->
-                    when (state) {
-                        is SubscribeState.Input -> {
-                            val errorText = when (state) {
-                                is SubscribeState.Fetching -> ""
-                                is SubscribeState.Idle -> state.errorMessage ?: ""
-                            }
+        val dismiss = {
+            focusManager.clearFocus()
+            subscribeViewModel.hideDrawer()
+        }
 
-                            ClipboardTextField(
-                                state = state.linkState,
-                                modifier = Modifier.fillMaxWidth(),
-                                readOnly = state is SubscribeState.Fetching,
-                                placeholder = stringResource(R.string.feed_or_site_url),
-                                errorText = errorText,
-                                imeAction = ImeAction.Search,
-                                onConfirm = {
-                                    subscribeViewModel.searchFeed()
-                                },
-                            )
-                        }
+        BasicAlertDialog(
+            onDismissRequest = dismiss,
+            properties =
+                DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+        ) {
+            Surface(
+                modifier = Modifier.padding(20.dp).widthIn(max = 480.dp).fillMaxWidth(),
+                shape = SmoothCornerShape(36.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column(
+                    modifier =
+                        Modifier.verticalScroll(rememberScrollState()).padding(vertical = 20.dp)
+                ) {
+                    val configure = subscribeState as? SubscribeState.Configure
+                    SubscribeHeader(
+                        title =
+                            when (subscribeState) {
+                                is SubscribeState.Configure -> subscribeState.searchedFeed.title
+                                is SubscribeState.Fetching -> stringResource(R.string.searching)
+                                is SubscribeState.Idle -> stringResource(R.string.subscribe)
+                            },
+                        subtitle = configure?.feedLink,
+                        iconUrl = configure?.searchedFeed?.icon?.url,
+                        onClose = dismiss,
+                        onRename =
+                            if (configure != null) subscribeViewModel::showRenameDialog else null,
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    AnimatedContent(
+                        targetState = subscribeState,
+                        transitionSpec = {
+                            (slideInHorizontally { width -> width } + fadeIn()).togetherWith(
+                                slideOutHorizontally { width -> -width } + fadeOut()) using null
+                        },
+                        contentKey = { it is SubscribeState.Configure },
+                        label = "subscribeStep",
+                    ) { state ->
+                        when (state) {
+                            is SubscribeState.Input ->
+                                SubscribeInput(
+                                    state = state.linkState,
+                                    searching = state is SubscribeState.Fetching,
+                                    errorMessage = (state as? SubscribeState.Idle)?.errorMessage,
+                                    showImport =
+                                        state is SubscribeState.Idle && state.importFromOpmlEnabled,
+                                    onSearch = subscribeViewModel::searchFeed,
+                                    onImport = {
+                                        focusManager.clearFocus()
+                                        launcher.launch(arrayOf(MimeType.ANY))
+                                        subscribeViewModel.hideDrawer()
+                                    },
+                                )
 
-                        is SubscribeState.Configure -> {
-                            FeedOptionView(
-                                link = state.feedLink,
-                                groups = state.groups,
-                                selectedAllowNotificationPreset = state.notification,
-                                selectedParseFullContentPreset = state.fullContent,
-                                selectedOpenInBrowserPreset = state.browser,
-                                selectedGroupId = state.selectedGroupId,
-                                allowNotificationPresetOnClick = {
-                                    subscribeViewModel.toggleAllowNotificationPreset()
-                                },
-                                parseFullContentPresetOnClick = {
-                                    subscribeViewModel.toggleParseFullContentPreset()
-                                },
-                                openInBrowserPresetOnClick = {
-                                    subscribeViewModel.toggleOpenInBrowserPreset()
-                                },
-                                onGroupClick = {
-                                    subscribeViewModel.selectedGroup(it)
-                                },
-                                onAddNewGroup = {
-                                    subscribeViewModel.showNewGroupDialog()
-                                },
-                            )
-                        }
+                            is SubscribeState.Configure ->
+                                SubscribeConfigure(
+                                    state = state,
+                                    groups = state.groups,
+                                    onToggleFullContent =
+                                        subscribeViewModel::toggleParseFullContentPreset,
+                                    onToggleBrowser =
+                                        subscribeViewModel::toggleOpenInBrowserPreset,
+                                    onToggleNotification =
+                                        subscribeViewModel::toggleAllowNotificationPreset,
+                                    onGroupClick = subscribeViewModel::selectedGroup,
+                                    onNewGroup = subscribeViewModel::showNewGroupDialog,
+                                    onSubscribe = {
+                                        focusManager.clearFocus()
+                                        subscribeViewModel.subscribe()
+                                    },
+                                )
 
-                        SubscribeState.Hidden -> {}
-                    }
-                }
-            },
-            confirmButton = {
-                when (subscribeState) {
-                    is SubscribeState.Configure -> {
-                        TextButton(
-                            onClick = {
-                                focusManager.clearFocus()
-                                subscribeViewModel.subscribe()
-                            }
-                        ) {
-                            Text(stringResource(R.string.subscribe))
-                        }
-                    }
-
-                    is SubscribeState.Input -> {
-                        val enabled =
-                            subscribeState is SubscribeState.Idle && subscribeState.linkState.text.isNotBlank()
-                        TextButton(
-                            enabled = enabled,
-                            onClick = {
-                                focusManager.clearFocus()
-                                subscribeViewModel.searchFeed()
-                            }
-                        ) {
-                            Text(
-                                text = stringResource(R.string.search),
-                            )
+                            SubscribeState.Hidden -> {}
                         }
                     }
                 }
-            },
-            dismissButton = {
-                if (subscribeState is SubscribeState.Idle && subscribeState.importFromOpmlEnabled) {
-                    TextButton(
-                        onClick = {
-                            focusManager.clearFocus()
-                            launcher.launch(arrayOf(MimeType.ANY))
-                            subscribeViewModel.hideDrawer()
-                        }
-                    ) {
-                        Text(text = stringResource(R.string.import_from_opml))
-                    }
-                } else {
-                    TextButton(
-                        onClick = {
-                            focusManager.clearFocus()
-                            subscribeViewModel.hideDrawer()
-                        }
-                    ) {
-                        Text(text = stringResource(R.string.cancel))
-                    }
-                }
-            },
-        )
+            }
+        }
 
         RenameDialog(
             visible = subscribeUiState.renameDialogVisible,

@@ -19,6 +19,7 @@ import me.ash.reader.domain.model.account.security.FeverSecurityKey
 import me.ash.reader.ui.component.base.TextFieldDialog
 import me.ash.reader.ui.ext.mask
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.page.settings.accounts.AccountViewModel
 
 @Composable
@@ -39,38 +40,40 @@ fun LazyItemScope.FeverConnection(account: Account, viewModel: AccountViewModel 
 
     LaunchedEffect(securityKey.password) { passwordMask = securityKey.password?.mask() }
 
-    SettingItem(
-        title = stringResource(R.string.server_url),
-        desc = securityKey.serverUrl ?: "",
-        onClick = { serverUrlDialogVisible = true },
-    ) {}
-    SettingItem(
-        title = stringResource(R.string.username),
-        desc = securityKey.username ?: "",
-        onClick = { usernameDialogVisible = true },
-    ) {}
-    SettingItem(
-        title = stringResource(R.string.password),
-        desc = passwordMask,
-        onClick = { passwordDialogVisible = true },
-    ) {}
-    SettingItem(
-        title = stringResource(R.string.client_certificate),
-        desc = securityKey.clientCertificateAlias,
-        onClick = {
-            KeyChain.choosePrivateKeyAlias(
-                context as Activity,
-                { alias ->
-                    securityKey.clientCertificateAlias = alias
-                    save(account, viewModel, securityKey)
-                },
-                null,
-                null,
-                null,
-                null,
-            )
-        },
-    ) {}
+    SettingsGroup {
+        SettingItem(
+            title = stringResource(R.string.server_url),
+            desc = securityKey.serverUrl ?: "",
+            onClick = { serverUrlDialogVisible = true },
+        ) {}
+        SettingItem(
+            title = stringResource(R.string.username),
+            desc = securityKey.username ?: "",
+            onClick = { usernameDialogVisible = true },
+        ) {}
+        SettingItem(
+            title = stringResource(R.string.password),
+            desc = passwordMask,
+            onClick = { passwordDialogVisible = true },
+        ) {}
+        SettingItem(
+            title = stringResource(R.string.client_certificate),
+            desc = securityKey.clientCertificateAlias,
+            onClick = {
+                KeyChain.choosePrivateKeyAlias(
+                    context as Activity,
+                    { alias ->
+                        securityKey.clientCertificateAlias = alias
+                        save(account, viewModel, securityKey)
+                    },
+                    null,
+                    null,
+                    null,
+                    null,
+                )
+            },
+        ) {}
+    }
 
     TextFieldDialog(
         visible = serverUrlDialogVisible,

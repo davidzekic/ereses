@@ -1,5 +1,15 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.material.icons.outlined.WatchLater
+import androidx.compose.material.icons.rounded.WatchLater
+import androidx.compose.foundation.layout.heightIn
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.page.home.feeds.drawer.feed.QuickAction
+import me.ash.reader.ui.theme.CardInset
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.ui.interaction.rememberPressShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -15,6 +25,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Circle
@@ -26,8 +41,6 @@ import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -47,8 +60,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -77,11 +90,8 @@ import me.ash.reader.ui.component.menu.AnimatedDropdownMenu
 import me.ash.reader.ui.component.swipe.SwipeAction
 import me.ash.reader.ui.component.swipe.SwipeableActionsBox
 import me.ash.reader.ui.ext.requiresBidi
-import me.ash.reader.ui.ext.surfaceColorAtElevation
-import me.ash.reader.ui.page.settings.color.flow.generateArticleWithFeedPreview
 import me.ash.reader.ui.theme.Shape20
 import me.ash.reader.ui.theme.applyTextDirection
-import me.ash.reader.ui.theme.palette.onDark
 
 private const val TAG = "ArticleItem"
 
@@ -90,6 +100,7 @@ fun ArticleItem(
     modifier: Modifier = Modifier,
     articleWithFeed: ArticleWithFeed,
     isUnread: Boolean = articleWithFeed.article.isUnread,
+    featured: Boolean = false,
     onClick: (ArticleWithFeed) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -105,13 +116,15 @@ fun ArticleItem(
         timeString = article.dateString,
         imgData = article.img,
         isStarred = article.isStarred,
+        isReadLater = article.isReadLater,
         isUnread = isUnread,
+        featured = featured,
         onClick = { onClick(articleWithFeed) },
         onLongClick = onLongClick,
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ArticleItem(
     modifier: Modifier = Modifier,
@@ -122,7 +135,9 @@ fun ArticleItem(
     timeString: String? = null,
     imgData: Any? = null,
     isStarred: Boolean = false,
+    isReadLater: Boolean = false,
     isUnread: Boolean = false,
+    featured: Boolean = false,
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -132,158 +147,188 @@ fun ArticleItem(
     val articleListDesc = LocalFlowArticleListDesc.current
     val articleListDate = LocalFlowArticleListTime.current
     val articleListReadIndicator = LocalFlowArticleListReadIndicator.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val colors = MaterialTheme.colorScheme
+    val showImage = imgData != null && articleListImage.value
+    val isFeatured = featured && showImage
 
     Column(
         modifier =
             modifier
-                .padding(horizontal = 12.dp)
-                .clip(Shape20)
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = 12.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .clip(rememberPressShape(interactionSource, rest = CardRadius, pressed = 16.dp))
+                .background(if (isFeatured) colors.primaryContainer else colors.surfaceContainerHigh)
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(),
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                )
                 .alpha(
                     when (articleListReadIndicator) {
                         FlowArticleReadIndicatorPreference.None -> 1f
-
-                        FlowArticleReadIndicatorPreference.AllRead -> {
-                            if (isUnread) 1f else 0.5f
-                        }
-
-                        FlowArticleReadIndicatorPreference.ExcludingStarred -> {
-                            if (isUnread || isStarred) 1f else 0.5f
-                        }
+                        FlowArticleReadIndicatorPreference.AllRead -> if (isUnread) 1f else 0.55f
+                        FlowArticleReadIndicatorPreference.ExcludingStarred ->
+                            if (isUnread || isStarred) 1f else 0.55f
                     }
                 )
     ) {
-        // Top
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Feed name
-            if (articleListFeedName.value) {
-                Text(
-                    modifier =
-                        Modifier.weight(1f)
-                            .padding(
-                                start = if (articleListFeedIcon.value) 30.dp else 0.dp,
-                                end = 10.dp,
-                            ),
-                    text = feedName,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        val contentColor = if (isFeatured) colors.onPrimaryContainer else colors.onSurface
+        val subColor = if (isFeatured) colors.onPrimaryContainer.copy(alpha = 0.75f) else colors.onSurfaceVariant
 
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier) {
-                    // Starred
-                    if (isStarred) {
-                        StarredIcon()
-                    }
-
-                    if (articleListDate.value) {
-                        // Time
-                        Text(
-                            modifier = Modifier,
-                            text = timeString ?: "",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.width(if (articleListFeedIcon.value) 30.dp else 0.dp))
-
-                    if (articleListDate.value) {
-                        // Time
-                        Text(
-                            modifier = Modifier.weight(1f),
-                            text = timeString ?: "",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                        // Starred
-                        if (isStarred) {
-                            StarredIcon()
-                        }
-                    }
-                }
-            }
-
-            // Right
-
+        // Featured: the image leads, inset so its smooth corners stay concentric with the card.
+        if (isFeatured) {
+            RYAsyncImage(
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .height(196.dp)
+                        .padding(8.dp)
+                        // Concentric with the card: its radius minus this inset.
+                        .clip(
+                            rememberPressShape(
+                                interactionSource,
+                                rest = CardRadius - 8.dp,
+                                pressed = 16.dp - 8.dp,
+                            )
+                        ),
+                data = imgData,
+                scale = Scale.FILL,
+                precision = Precision.INEXACT,
+                size = SIZE_1000,
+                contentScale = ContentScale.Crop,
+            )
         }
 
-        // Bottom
-        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            // Feed icon
-            if (articleListFeedIcon.value) {
-                FeedIcon(feedName = feedName, iconUrl = feedIconUrl)
-                Spacer(modifier = Modifier.width(10.dp))
-            }
-
-            // Article
-            Column(modifier = Modifier.weight(1f)) {
-
-                // Title
-                Row {
-                    Text(
-                        text = title,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style =
-                            MaterialTheme.typography.titleMedium
-                                .applyTextDirection(title.requiresBidi())
-                                .merge(lineHeight = 22.sp),
-                        maxLines =
-                            if (articleListDesc != FlowArticleListDescPreference.NONE) 2 else 4,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+        Column(
+            modifier =
+                Modifier.padding(
+                    start = CardInset,
+                    end = CardInset,
+                    top = if (isFeatured) 4.dp else CardInset,
+                    bottom = CardInset,
+                )
+        ) {
+            // Meta row: feed chip on the left, star and time on the right.
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (isUnread) {
+                    Box(
+                        Modifier.padding(end = 8.dp)
+                            .size(8.dp)
+                            .background(
+                                if (isFeatured) colors.onPrimaryContainer else colors.primary,
+                                CircleShape,
+                            )
                     )
-                    if (!articleListFeedName.value && !articleListDate.value) {
-                        if (isStarred) {
-                            StarredIcon()
-                        } else {
-                            Spacer(modifier = Modifier.width(16.dp))
+                }
+                // All the space the markers and time leave over goes to the feed name.
+                Box(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                if (articleListFeedName.value || articleListFeedIcon.value) {
+                    Row(
+                        modifier =
+                            Modifier.clip(CircleShape)
+                                .background(
+                                    if (isFeatured) colors.onPrimaryContainer.copy(alpha = 0.1f)
+                                    else colors.surfaceContainer
+                                )
+                                .padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (articleListFeedIcon.value) {
+                            FeedIcon(feedName = feedName, iconUrl = feedIconUrl, size = 20.dp)
+                        }
+                        if (articleListFeedName.value) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = feedName,
+                                color = contentColor,
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
-
-                // Description
-                if (
-                    articleListDesc != FlowArticleListDescPreference.NONE &&
-                        shortDescription.isNotBlank()
-                ) {
+                }
+                if (isReadLater) {
+                    Icon(
+                        modifier = Modifier.padding(end = 4.dp).size(18.dp),
+                        imageVector = Icons.Rounded.WatchLater,
+                        contentDescription = stringResource(R.string.read_later),
+                        tint = if (isFeatured) colors.onPrimaryContainer else colors.primary,
+                    )
+                }
+                if (isStarred) {
+                    Icon(
+                        modifier = Modifier.padding(end = 4.dp).size(18.dp),
+                        imageVector = Icons.Rounded.Star,
+                        contentDescription = stringResource(R.string.starred),
+                        tint = if (isFeatured) colors.onPrimaryContainer else colors.primary,
+                    )
+                }
+                if (articleListDate.value) {
                     Text(
-                        modifier = Modifier.padding(top = 4.dp),
-                        text = shortDescription,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style =
-                            MaterialTheme.typography.bodySmall.applyTextDirection(
-                                shortDescription.requiresBidi()
-                            ),
-                        maxLines =
-                            when (articleListDesc) {
-                                FlowArticleListDescPreference.LONG -> 4
-                                FlowArticleListDescPreference.SHORT -> 2
-                                else -> throw IllegalStateException()
-                            },
-                        overflow = TextOverflow.Ellipsis,
+                        text = timeString ?: "",
+                        color = subColor,
+                        style = MaterialTheme.typography.labelMedium,
                     )
                 }
             }
 
-            // Image
-            if (imgData != null && articleListImage.value) {
-                RYAsyncImage(
-                    modifier = Modifier.padding(start = 10.dp).size(80.dp).clip(Shape20),
-                    data = imgData,
-                    scale = Scale.FILL,
-                    precision = Precision.INEXACT,
-                    size = SIZE_1000,
-                    contentScale = ContentScale.Crop,
-                )
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        color = contentColor,
+                        style =
+                            (if (isFeatured) MaterialTheme.typography.headlineSmall
+                                else MaterialTheme.typography.titleLarge)
+                                .applyTextDirection(title.requiresBidi())
+                                .merge(fontWeight = FontWeight.Medium),
+                        maxLines =
+                            if (articleListDesc != FlowArticleListDescPreference.NONE) 3 else 4,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (
+                        articleListDesc != FlowArticleListDescPreference.NONE &&
+                            shortDescription.isNotBlank()
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(top = 6.dp),
+                            text = shortDescription,
+                            color = subColor,
+                            style =
+                                MaterialTheme.typography.bodyMedium.applyTextDirection(
+                                    shortDescription.requiresBidi()
+                                ),
+                            maxLines =
+                                when (articleListDesc) {
+                                    FlowArticleListDescPreference.LONG -> 4
+                                    else -> 2
+                                },
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                // Thumbnail clipped to one of the expressive shapes, picked per article.
+                if (showImage && !isFeatured) {
+                    val thumbShape =
+                        listOf(
+                                MaterialShapes.Cookie7Sided,
+                                MaterialShapes.Square,
+                                MaterialShapes.Arch,
+                                MaterialShapes.Pentagon,
+                            )[title.hashCode().mod(4)]
+                            .toShape()
+                    RYAsyncImage(
+                        modifier = Modifier.padding(start = 12.dp).size(88.dp).clip(thumbShape),
+                        data = imgData,
+                        scale = Scale.FILL,
+                        precision = Precision.INEXACT,
+                        size = SIZE_1000,
+                        contentScale = ContentScale.Crop,
+                    )
+                }
             }
         }
     }
@@ -311,11 +356,12 @@ private const val SwipeActionDelay = 300L
 fun SwipeableArticleItem(
     articleWithFeed: ArticleWithFeed,
     isUnread: Boolean = articleWithFeed.article.isUnread,
-    articleListTonalElevation: Int = 0,
+    featured: Boolean = false,
     onClick: (ArticleWithFeed) -> Unit = {},
     isSwipeEnabled: () -> Boolean = { false },
     isMenuEnabled: Boolean = true,
     onToggleStarred: (ArticleWithFeed) -> Unit = {},
+    onToggleReadLater: (ArticleWithFeed) -> Unit = {},
     onToggleRead: (ArticleWithFeed) -> Unit = {},
     onMarkAboveAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onMarkBelowAsRead: ((ArticleWithFeed) -> Unit)? = null,
@@ -352,15 +398,14 @@ fun SwipeableArticleItem(
                         }
                     }
                     .background(
-                        MaterialTheme.colorScheme.surfaceColorAtElevation(
-                            articleListTonalElevation.dp
-                        ) onDark MaterialTheme.colorScheme.surface
+                        MaterialTheme.colorScheme.surface
                     )
                     .wrapContentSize()
         ) {
             ArticleItem(
                 articleWithFeed = articleWithFeed,
                 isUnread = isUnread,
+                featured = featured,
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
@@ -377,6 +422,7 @@ fun SwipeableArticleItem(
                             isStarred = isStarred,
                             isRead = !isUnread,
                             onToggleStarred = onToggleStarred,
+                            onToggleReadLater = onToggleReadLater,
                             onToggleRead = onToggleRead,
                             onMarkAboveAsRead = onMarkAboveAsRead,
                             onMarkBelowAsRead = onMarkBelowAsRead,
@@ -567,6 +613,7 @@ fun ArticleItemMenuContent(
     isStarred: Boolean = false,
     isRead: Boolean = false,
     onToggleStarred: (ArticleWithFeed) -> Unit = {},
+    onToggleReadLater: (ArticleWithFeed) -> Unit = {},
     onToggleRead: (ArticleWithFeed) -> Unit = {},
     onMarkAboveAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onMarkBelowAsRead: ((ArticleWithFeed) -> Unit)? = null,
@@ -584,103 +631,77 @@ fun ArticleItemMenuContent(
     val starText =
         stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred)
 
+    val isReadLater = articleWithFeed.article.isReadLater
+
     val readText = stringResource(if (isRead) R.string.mark_as_unread else R.string.mark_as_read)
 
-    DropdownMenuItem(
-        text = { Text(text = readText) },
-        onClick = {
-            onToggleRead(articleWithFeed)
-            onItemClick?.invoke()
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = readImageVector,
-                contentDescription = null,
-                modifier = Modifier.size(iconSize),
-            )
-        },
-    )
-    DropdownMenuItem(
-        text = { Text(text = starText) },
-        onClick = {
-            onToggleStarred(articleWithFeed)
-            onItemClick?.invoke()
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = starImageVector,
-                contentDescription = null,
-                modifier = Modifier.size(iconSize),
-            )
-        },
-    )
+    // Quick actions as tiles, list-wide ones as a segmented group underneath.
+    Column(modifier = Modifier.width(264.dp).padding(horizontal = 8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            QuickAction(
+                readImageVector,
+                stringResource(if (isRead) R.string.unread_action else R.string.read_action),
+            ) {
+                onToggleRead(articleWithFeed)
+                onItemClick?.invoke()
+            }
+            QuickAction(
+                starImageVector,
+                stringResource(if (isStarred) R.string.unstar_action else R.string.star_action),
+            ) {
+                onToggleStarred(articleWithFeed)
+                onItemClick?.invoke()
+            }
+            onShare?.let {
+                QuickAction(Icons.Rounded.Share, stringResource(R.string.share)) {
+                    it(articleWithFeed)
+                    onItemClick?.invoke()
+                }
+            }
+        }
 
-    if (onMarkAboveAsRead != null || onMarkBelowAsRead != null) {
-        HorizontalDivider()
-    }
-    onMarkAboveAsRead?.let {
-        DropdownMenuItem(
-            text = { Text(text = stringResource(id = R.string.mark_above_as_read)) },
-            onClick = {
-                onMarkAboveAsRead(articleWithFeed)
-                onItemClick?.invoke()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.ArrowUpward,
-                    contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                )
-            },
-        )
-    }
-    onMarkBelowAsRead?.let {
-        DropdownMenuItem(
-            text = { Text(text = stringResource(id = R.string.mark_below_as_read)) },
-            onClick = {
-                onMarkBelowAsRead(articleWithFeed)
-                onItemClick?.invoke()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.ArrowDownward,
-                    contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                )
-            },
-        )
-    }
-    onShare?.let {
-        HorizontalDivider()
-        DropdownMenuItem(
-            text = { Text(text = stringResource(id = R.string.share)) },
-            onClick = {
-                onShare(articleWithFeed)
-                onItemClick?.invoke()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.Share,
-                    contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                )
-            },
-        )
-    }
-}
-
-@Preview
-@Composable
-fun MenuContentPreview() {
-    MaterialTheme {
-        Surface() {
-            Column(modifier = Modifier.padding()) {
-                ArticleItemMenuContent(
-                    articleWithFeed = generateArticleWithFeedPreview(),
-                    onMarkBelowAsRead = {},
-                    onMarkAboveAsRead = {},
-                    onShare = {},
-                )
+        val rows =
+            listOfNotNull(
+                Triple(
+                    if (isReadLater) Icons.Rounded.WatchLater else Icons.Outlined.WatchLater,
+                    if (isReadLater) R.string.remove_from_read_later else R.string.read_later,
+                    onToggleReadLater,
+                ),
+                onMarkAboveAsRead?.let {
+                    Triple(Icons.Rounded.ArrowUpward, R.string.mark_above_as_read, it)
+                },
+                onMarkBelowAsRead?.let {
+                    Triple(Icons.Rounded.ArrowDownward, R.string.mark_below_as_read, it)
+                },
+            )
+        if (rows.isNotEmpty()) {
+            Column(
+                modifier = Modifier.padding(top = 8.dp).clip(SmoothCornerShape(20.dp)),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                rows.forEach { (icon, label, action) ->
+                    Surface(
+                        onClick = {
+                            action(articleWithFeed)
+                            onItemClick?.invoke()
+                        },
+                        shape = SmoothCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
+                        Row(
+                            modifier =
+                                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
+                            Text(
+                                text = stringResource(label),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

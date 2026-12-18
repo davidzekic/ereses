@@ -40,6 +40,13 @@ class GroupWithFeedsListUseCase @Inject constructor(
     private var currentJob: Job? = null
     private val accountFlow = accountService.currentAccountFlow.mapNotNull { it }
 
+    // Declared before init: the coroutines started there may run before construction finishes.
+    private val _groupWithFeedsListFlow: MutableStateFlow<List<GroupWithFeed>> =
+        MutableStateFlow<List<GroupWithFeed>>(emptyList())
+    val groupWithFeedListFlow: StateFlow<List<GroupWithFeed>> = _groupWithFeedsListFlow
+
+    private val feedsFlow: MutableStateFlow<List<GroupWithFeed>> = MutableStateFlow(emptyList())
+
     init {
         applicationScope.launch {
             accountFlow.collectLatest {
@@ -55,17 +62,12 @@ class GroupWithFeedsListUseCase @Inject constructor(
                     currentJob = when (it) {
                         Filter.Unread -> pullUnreadFeeds()
                         Filter.Starred -> pullStarredFeeds()
+                        Filter.ReadLater -> pullStarredFeeds(readLater = true)
                         else -> pullAllFeeds()
                     }
                 }
         }
     }
-
-    private val _groupWithFeedsListFlow: MutableStateFlow<List<GroupWithFeed>> =
-        MutableStateFlow<List<GroupWithFeed>>(emptyList())
-    val groupWithFeedListFlow: StateFlow<List<GroupWithFeed>> = _groupWithFeedsListFlow
-
-    private val feedsFlow: MutableStateFlow<List<GroupWithFeed>> = MutableStateFlow(emptyList())
 
     private val defaultGroupId get() = accountService.getCurrentAccountId().getDefaultGroupId()
 
@@ -91,8 +93,13 @@ class GroupWithFeedsListUseCase @Inject constructor(
         }
     }
 
-    private fun pullStarredFeeds(): Job {
-        val starredCountMap = rssService.get().pullImportant(isStarred = true, isUnread = false)
+    // Starred and read later both count marked articles.
+    private fun pullStarredFeeds(readLater: Boolean = false): Job {
+        val starredCountMap = rssService.get().pullImportant(
+                isStarred = !readLater,
+                isUnread = false,
+                isReadLater = readLater,
+            )
 
         return applicationScope.launch {
 

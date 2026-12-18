@@ -1,5 +1,16 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.component.base.hideOnScroll
+import me.ash.reader.ui.component.base.rememberHideOnScrollState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.material.rememberModalBottomSheetState
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.foundation.layout.Column
+import me.ash.reader.domain.model.feed.Feed
+import me.ash.reader.ui.page.home.feeds.drawer.feed.FeedOptionDrawer
+import me.ash.reader.ui.page.home.feeds.drawer.feed.FeedOptionViewModel
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -11,9 +22,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,47 +37,38 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import me.ash.reader.R
 import me.ash.reader.domain.data.PagerData
@@ -76,11 +76,6 @@ import me.ash.reader.domain.model.article.ArticleFlowItem
 import me.ash.reader.domain.model.article.ArticleWithFeed
 import me.ash.reader.infrastructure.preference.LocalFlowArticleListDateStickyHeader
 import me.ash.reader.infrastructure.preference.LocalFlowArticleListFeedIcon
-import me.ash.reader.infrastructure.preference.LocalFlowArticleListTonalElevation
-import me.ash.reader.infrastructure.preference.LocalFlowFilterBarPadding
-import me.ash.reader.infrastructure.preference.LocalFlowFilterBarStyle
-import me.ash.reader.infrastructure.preference.LocalFlowFilterBarTonalElevation
-import me.ash.reader.infrastructure.preference.LocalFlowTopBarTonalElevation
 import me.ash.reader.infrastructure.preference.LocalMarkAsReadOnScroll
 import me.ash.reader.infrastructure.preference.LocalOpenLink
 import me.ash.reader.infrastructure.preference.LocalOpenLinkSpecificBrowser
@@ -89,10 +84,10 @@ import me.ash.reader.infrastructure.preference.LocalSharedContent
 import me.ash.reader.infrastructure.preference.LocalSortUnreadArticles
 import me.ash.reader.infrastructure.preference.PullToLoadNextFeedPreference
 import me.ash.reader.infrastructure.preference.SortUnreadArticlesPreference
-import me.ash.reader.ui.component.FilterBar
-import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYExtensibleVisibility
 import me.ash.reader.ui.component.base.RYScaffold
+import me.ash.reader.ui.component.base.ScrollWindow
+import me.ash.reader.ui.component.base.fadeAtTop
 import me.ash.reader.ui.component.scrollbar.VerticalScrollIndicatorFactory
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
 import me.ash.reader.ui.component.scrollbar.scrollIndicator
@@ -108,10 +103,11 @@ import me.ash.reader.ui.page.home.reading.PullToLoadState
 import me.ash.reader.ui.page.home.reading.pullToLoad
 import me.ash.reader.ui.page.home.reading.rememberPullToLoadState
 
-@OptIn(
+@OptIn(ExperimentalMaterialApi::class, 
     ExperimentalMaterial3Api::class,
     ExperimentalSharedTransitionApi::class,
     ExperimentalMaterialApi::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 @Composable
 fun FlowPage(
@@ -123,13 +119,8 @@ fun FlowPage(
     navigateToArticle: (String, Int) -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
-    val articleListTonalElevation = LocalFlowArticleListTonalElevation.current
     val articleListFeedIcon = LocalFlowArticleListFeedIcon.current
     val articleListDateStickyHeader = LocalFlowArticleListDateStickyHeader.current
-    val topBarTonalElevation = LocalFlowTopBarTonalElevation.current
-    val filterBarStyle = LocalFlowFilterBarStyle.current
-    val filterBarPadding = LocalFlowFilterBarPadding.current
-    val filterBarTonalElevation = LocalFlowFilterBarTonalElevation.current
     val sharedContent = LocalSharedContent.current
     val markAsReadOnScroll = LocalMarkAsReadOnScroll.current.value
     val context = LocalContext.current
@@ -149,14 +140,62 @@ fun FlowPage(
 
     val listState = rememberSaveable(pagerData, saver = LazyListState.Saver) { LazyListState(0, 0) }
 
-    val isTopBarElevated = topBarTonalElevation.value > 0
-    val scrolledTopBarContainerColor =
-        with(MaterialTheme.colorScheme) { if (isTopBarElevated) surfaceContainer else surface }
+    // Days whose articles are folded away under their date header.
+    var collapsedDates by
+        rememberSaveable(
+            stateSaver =
+                listSaver(save = { it.toList() }, restore = { it.toSet() })
+        ) {
+            mutableStateOf(emptySet<String>())
+        }
+
+    val groupWithFeeds = viewModel.groupWithFeedsFlow.collectAsStateValue()
+    val allFeeds = groupWithFeeds.flatMap { it.feeds }
+    val selectedFeed =
+        filterUiState.feed?.let { feed -> allFeeds.firstOrNull { it.id == feed.id } ?: feed }
+    // Whether the current feed was picked from the unscoped list, so "All" leads back there.
+    var pickedFromAll by rememberSaveable { mutableStateOf(false) }
+    val chipFeeds =
+        when {
+            filterUiState.group != null ->
+                groupWithFeeds.firstOrNull { it.group.id == filterUiState.group.id }?.feeds.orEmpty()
+
+            selectedFeed != null && !pickedFromAll ->
+                groupWithFeeds
+                    .firstOrNull { it.group.id == selectedFeed.groupId }
+                    ?.feeds
+                    .orEmpty()
+
+            else -> allFeeds
+        }.let { feeds ->
+            // Keep the selected feed reachable even when the filter leaves it out of the list.
+            if (selectedFeed != null && feeds.none { it.id == selectedFeed.id }) {
+                listOf(selectedFeed) + feeds
+            } else feeds
+        }
+
+    fun selectFeed(feed: Feed?) {
+        if (feed?.id == filterUiState.feed?.id) return
+        if (filterUiState.feed == null) pickedFromAll = filterUiState.group == null
+        val group =
+            when {
+                feed != null || pickedFromAll -> null
+                else -> groupWithFeeds.firstOrNull { it.group.id == selectedFeed?.groupId }?.group
+            }
+        viewModel.changeFilter(filterUiState.copy(feed = feed, group = group))
+    }
+
+    val feedDrawerState =
+        rememberModalBottomSheetState(
+            initialValue = ModalBottomSheetValue.Hidden,
+            skipHalfExpanded = true,
+        )
+    val feedOptionViewModel: FeedOptionViewModel = hiltViewModel()
 
     val titleText =
         when {
             filterUiState.group != null -> filterUiState.group.name
-            filterUiState.feed != null -> filterUiState.feed.name
+            selectedFeed != null -> selectedFeed.name
             else -> filterUiState.filter.toName()
         }
 
@@ -170,12 +209,6 @@ fun FlowPage(
 
     val settleSpec = remember { spring<Float>(dampingRatio = Spring.DampingRatioLowBouncy) }
 
-    val lastVisibleIndex =
-        remember(listState) {
-            snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
-                .filterNotNull()
-        }
-
     val onToggleStarred: (ArticleWithFeed) -> Unit = remember {
         { article ->
             viewModel.updateStarredStatus(
@@ -187,6 +220,15 @@ fun FlowPage(
 
     val onToggleRead: (ArticleWithFeed) -> Unit = remember {
         { articleWithFeed -> viewModel.diffMapHolder.updateDiff(articleWithFeed) }
+    }
+
+    val onToggleReadLater: (ArticleWithFeed) -> Unit = remember {
+        { article ->
+            viewModel.updateReadLaterStatus(
+                articleId = article.article.id,
+                isReadLater = !article.article.isReadLater,
+            )
+        }
     }
 
     val sortByEarliest =
@@ -226,42 +268,6 @@ fun FlowPage(
         }
     }
 
-    val topAppBarState = rememberTopAppBarState()
-
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
-
-    val scrollAppBarToCollapsed =
-        remember(topAppBarState) {
-            {
-                scope.launch {
-                    val initial = topAppBarState.heightOffset
-                    val target = topAppBarState.heightOffsetLimit
-                    if (initial != target)
-                        animate(
-                            initialValue = initial,
-                            targetValue = target,
-                            initialVelocity = 0f,
-                            animationSpec = settleSpec,
-                        ) { value, _ ->
-                            topAppBarState.heightOffset = value
-                        }
-                }
-            }
-        }
-
-    val snapAppBarToCollapsed =
-        remember(topAppBarState) {
-            {
-                scope.launch {
-                    val initial = topAppBarState.heightOffset
-                    val target = topAppBarState.heightOffsetLimit
-                    if (initial != target) {
-                        topAppBarState.heightOffset = target
-                    }
-                }
-            }
-        }
-
     val readerState = viewModel.readerStateStateFlow.collectAsStateValue()
 
     var pagingItems: LazyPagingItems<ArticleFlowItem>? by remember { mutableStateOf(null) }
@@ -279,8 +285,10 @@ fun FlowPage(
                     } ?: -1
 
                 if (index != -1) {
-                    scrollAppBarToCollapsed()
-                    listState.animateScrollToItem(index, scrollOffset = -200)
+                    listState.animateScrollToItem(
+                        index - itemList!!.countCollapsedBefore(index, collapsedDates),
+                        scrollOffset = -200,
+                    )
                 }
             }
         }
@@ -297,8 +305,10 @@ fun FlowPage(
                     } ?: -1
 
                 if (index != -1) {
-                    snapAppBarToCollapsed()
-                    listState.requestScrollToItem(index, scrollOffset = -400)
+                    listState.requestScrollToItem(
+                        index - itemList!!.countCollapsedBefore(index, collapsedDates),
+                        scrollOffset = -400,
+                    )
                 }
             }
         }
@@ -306,178 +316,92 @@ fun FlowPage(
 
     val isSyncing = viewModel.isSyncingFlow.collectAsStateValue()
 
+    val toggleMarkAsRead: () -> Unit = {
+        if (markAsRead) {
+            markAsRead = false
+        } else {
+            scope
+                .launch {
+                    if (listState.firstVisibleItemIndex != 0) {
+                        listState.animateScrollToItem(0)
+                    }
+                }
+                .invokeOnCompletion {
+                    markAsRead = true
+                    onSearch = false
+                }
+        }
+    }
+
+    val bottomBarState = rememberHideOnScrollState()
+    // Scrolling to the top from code is not a gesture, so being there brings the bar back too.
+    val isAtTop by remember(listState) { derivedStateOf { !listState.canScrollBackward } }
+    val isHeaderScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val topBarContentHeight = 72.dp
+    val topInset =
+        WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + topBarContentHeight
+
     Box(modifier = Modifier.fillMaxSize()) {
         RYScaffold(
-            containerTonalElevation = articleListTonalElevation.value.dp,
+            contentBehindTopBar = true,
             topBar = {
-                MaterialTheme(
-                    colorScheme = MaterialTheme.colorScheme,
-                    typography =
-                        MaterialTheme.typography.copy(
-                            headlineMedium = MaterialTheme.typography.displaySmall,
-                            titleLarge =
-                                MaterialTheme.typography.titleLarge.merge(
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium,
-                                ),
-                        ),
-                ) {
-                    LargeTopAppBar(
-                        modifier =
-                            Modifier.clickable(
-                                onClick = {
-                                    scope.launch {
-                                        if (listState.firstVisibleItemIndex != 0) {
-                                            listState.animateScrollToItem(0)
-                                        }
-                                    }
-                                },
-                                indication = null,
-                                interactionSource = remember { MutableInteractionSource() },
-                            ),
-                        title = {
-                            val textStyle = LocalTextStyle.current
-                            val color = LocalContentColor.current
-                            if (textStyle.fontSize.value > 18f) {
-                                BasicText(
-                                    modifier =
-                                        Modifier.padding(
-                                            start = if (articleListFeedIcon.value) 34.dp else 8.dp,
-                                            end = 24.dp,
-                                        ),
-                                    text = titleText,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = textStyle,
-                                    color = { color },
-                                    autoSize =
-                                        TextAutoSize.StepBased(
-                                            minFontSize = 28.sp,
-                                            maxFontSize = textStyle.fontSize,
-                                        ),
+                FlowTopBar(
+                    title = titleText,
+                    showTitle = isHeaderScrolledAway,
+                    searching = onSearch,
+                    value = filterUiState.searchContent ?: "",
+                    placeholder =
+                        when {
+                            filterUiState.group != null ->
+                                stringResource(
+                                    R.string.search_for_in,
+                                    filterUiState.filter.toName(),
+                                    filterUiState.group.name,
                                 )
-                            } else {
-                                Text(
-                                    text = titleText,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+
+                            filterUiState.feed != null ->
+                                stringResource(
+                                    R.string.search_for_in,
+                                    filterUiState.filter.toName(),
+                                    filterUiState.feed.name,
                                 )
-                            }
+
+                            else ->
+                                stringResource(
+                                    R.string.search_for,
+                                    filterUiState.filter.toName(),
+                                )
                         },
-                        expandedHeight = 172.dp,
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            FeedbackIconButton(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            ) {
-                                onSearch = false
-                                onNavigateUp()
-                            }
-                        },
-                        actions = {
-                            RYExtensibleVisibility(visible = !filterUiState.filter.isStarred()) {
-                                FeedbackIconButton(
-                                    imageVector = Icons.Rounded.DoneAll,
-                                    contentDescription = stringResource(R.string.mark_all_as_read),
-                                    tint =
-                                        if (markAsRead) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
-                                ) {
-                                    if (markAsRead) {
-                                        markAsRead = false
-                                    } else {
-                                        scope
-                                            .launch {
-                                                if (listState.firstVisibleItemIndex != 0) {
-                                                    listState.animateScrollToItem(0)
-                                                }
-                                            }
-                                            .invokeOnCompletion {
-                                                markAsRead = true
-                                                onSearch = false
-                                            }
-                                    }
+                    focusRequester = focusRequester,
+                    onBack = if (isTwoPane) null else onNavigateUp,
+                    onTitleClick = { scope.launch { listState.animateScrollToItem(0) } },
+                    onOpenSearch = {
+                        scope
+                            .launch {
+                                if (listState.firstVisibleItemIndex != 0) {
+                                    listState.animateScrollToItem(0)
                                 }
                             }
-                            FeedbackIconButton(
-                                imageVector = Icons.Rounded.Search,
-                                contentDescription = stringResource(R.string.search),
-                                tint =
-                                    if (onSearch) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                            ) {
-                                if (onSearch) {
-                                    onSearch = false
-                                } else {
-                                    scope
-                                        .launch {
-                                            if (listState.firstVisibleItemIndex != 0) {
-                                                listState.animateScrollToItem(0)
-                                            }
-                                        }
-                                        .invokeOnCompletion {
-                                            scope.launch {
-                                                onSearch = true
-                                                markAsRead = false
-                                                delay(100)
-                                                focusRequester.requestFocus()
-                                            }
-                                        }
+                            .invokeOnCompletion {
+                                scope.launch {
+                                    onSearch = true
+                                    markAsRead = false
+                                    delay(100)
+                                    focusRequester.requestFocus()
                                 }
                             }
-                        },
-                        colors =
-                            TopAppBarDefaults.topAppBarColors(
-                                scrolledContainerColor = scrolledTopBarContainerColor
-                            ),
-                    )
-                }
+                    },
+                    onValueChange = { viewModel.inputSearchContent(it) },
+                    onCloseSearch = {
+                        onSearch = false
+                        viewModel.inputSearchContent(null)
+                    },
+                )
             },
             content = {
-                RYExtensibleVisibility(modifier = Modifier.zIndex(1f), visible = onSearch) {
-                    BackHandler(onSearch) { onSearch = false }
-                    SearchBar(
-                        value = filterUiState.searchContent ?: "",
-                        placeholder =
-                            when {
-                                filterUiState.group != null ->
-                                    stringResource(
-                                        R.string.search_for_in,
-                                        filterUiState.filter.toName(),
-                                        filterUiState.group.name,
-                                    )
+                BackHandler(onSearch) { onSearch = false }
 
-                                filterUiState.feed != null ->
-                                    stringResource(
-                                        R.string.search_for_in,
-                                        filterUiState.filter.toName(),
-                                        filterUiState.feed.name,
-                                    )
-
-                                else ->
-                                    stringResource(
-                                        R.string.search_for,
-                                        filterUiState.filter.toName(),
-                                    )
-                            },
-                        focusRequester = focusRequester,
-                        onValueChange = { viewModel.inputSearchContent(it) },
-                        onClose = {
-                            onSearch = false
-                            viewModel.inputSearchContent(null)
-                        },
-                    )
-                }
-
-                RYExtensibleVisibility(markAsRead) {
+                RYExtensibleVisibility(markAsRead, modifier = Modifier.padding(top = topInset)) {
                     BackHandler(markAsRead) { markAsRead = false }
 
                     MarkAsReadBar {
@@ -531,15 +455,19 @@ fun FlowPage(
                                         ?.key
                                 val items = mutableListOf<ArticleWithFeed>()
                                 var found = false
+                                var collapsed = false
                                 val itemCount = pagingItems.itemCount
                                 for (index in 0 until itemCount) {
                                     pagingItems.peek(index).let {
+                                        if (it is ArticleFlowItem.Date) {
+                                            collapsed = it.date in collapsedDates
+                                        }
                                         if (it is ArticleFlowItem.Article) {
                                             if (it.articleWithFeed.article.id == firstItemKey) {
                                                 found = true
                                                 break
                                             }
-                                            items.add(it.articleWithFeed)
+                                            if (!collapsed) items.add(it.articleWithFeed)
                                         }
                                     }
                                 }
@@ -553,14 +481,15 @@ fun FlowPage(
                         }
                     }
 
-                    if (settings.flowArticleListDateStickyHeader.value) {
-                        LaunchedEffect(lastVisibleIndex) {
-                            lastVisibleIndex.collect {
-                                if (it in (pagingItems.itemCount - 25..pagingItems.itemCount - 1)) {
-                                    pagingItems.get(it)
-                                }
+                    // Only composing an item makes paging load more, and the dated list composes
+                    // from a snapshot, so ask for the last loaded one when the end comes near.
+                    LaunchedEffect(pagingItems, listState) {
+                        snapshotFlow {
+                                val info = listState.layoutInfo
+                                val last = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+                                if (last >= info.totalItemsCount - 25) pagingItems.itemCount else 0
                             }
-                        }
+                            .collect { if (it > 0) pagingItems[it - 1] }
                     }
 
                     val listState = remember(pager) { listState }
@@ -637,7 +566,13 @@ fun FlowPage(
                             )
                             .also { currentPullToLoadState = it }
 
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    ScrollWindow(
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+                        modifier =
+                            Modifier.fillMaxSize()
+                                // The mark-as-read bar already sits below the top bar.
+                                .padding(top = if (markAsRead) 0.dp else topInset),
+                    ) {
                         LazyColumn(
                             modifier =
                                 Modifier.pullToLoad(
@@ -660,17 +595,42 @@ fun FlowPage(
                                             }
                                         },
                                     )
-                                    .nestedScroll(scrollBehavior.nestedScrollConnection)
+                                    .nestedScroll(bottomBarState.connection)
                                     .fillMaxSize()
                                     .drawVerticalScrollIndicator(listState),
                             state = listState,
                         ) {
+                            if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
+                                Column {
+                                    FlowHeroHeader(
+                                        title = titleText,
+                                        subtitle =
+                                            if (filterState.group != null || filterState.feed != null) {
+                                                filterState.filter.toName()
+                                            } else null,
+                                        headingModifier = Modifier.fadeAtTop(restOffset = 8.dp),
+                                    )
+                                    if (chipFeeds.isNotEmpty()) {
+                                        FeedChips(
+                                            feeds = chipFeeds,
+                                            selectedFeedId = filterUiState.feed?.id,
+                                            onSelect = ::selectFeed,
+                                            onLongClick = { feed ->
+                                                scope.launch {
+                                                    feedOptionViewModel.fetchFeed(feed.id)
+                                                    feedDrawerState.show()
+                                                }
+                                            },
+                                            modifier = Modifier.padding(bottom = 16.dp),
+                                        )
+                                    }
+                                }
+                            }
                             ArticleList(
                                 pagingItems = pagingItems,
                                 diffMap = viewModel.diffMapHolder.diffMap,
                                 isShowFeedIcon = articleListFeedIcon.value,
                                 isShowStickyHeader = articleListDateStickyHeader.value,
-                                articleListTonalElevation = articleListTonalElevation.value,
                                 isSwipeEnabled = { listState.isScrollInProgress },
                                 onClick = { articleWithFeed, index ->
                                     if (articleWithFeed.feed.isBrowser) {
@@ -688,10 +648,31 @@ fun FlowPage(
                                     }
                                 },
                                 onToggleStarred = onToggleStarred,
+                                onToggleReadLater = onToggleReadLater,
                                 onToggleRead = onToggleRead,
                                 onMarkAboveAsRead = onMarkAboveAsRead,
                                 onMarkBelowAsRead = onMarkBelowAsRead,
                                 onShare = onShare,
+                                collapsedDates = collapsedDates,
+                                onToggleDate = { date ->
+                                    if (date in collapsedDates) {
+                                        collapsedDates = collapsedDates - date
+                                    } else {
+                                        // Folding the day being read would otherwise leave the
+                                        // list somewhere in an older one, so stay on its header.
+                                        val header =
+                                            listState.layoutInfo.visibleItemsInfo
+                                                .firstOrNull { it.key == date }
+                                                ?.index
+                                        if (
+                                            header != null &&
+                                                listState.firstVisibleItemIndex >= header
+                                        ) {
+                                            listState.requestScrollToItem(header)
+                                        }
+                                        collapsedDates = collapsedDates + date
+                                    }
+                                },
                             )
                             item {
                                 Spacer(modifier = Modifier.height(128.dp))
@@ -706,33 +687,47 @@ fun FlowPage(
                     }
                 }
             },
-            floatingActionButtonPosition = FabPosition.Center,
             bottomBar = {
-                FilterBar(
+                Box(
                     modifier =
-                        with(sharedTransitionScope) {
-                            Modifier.sharedElement(
-                                sharedContentState = rememberSharedContentState("filterBar"),
-                                animatedVisibilityScope = animatedVisibilityScope,
-                            )
-                        },
-                    filter = filterUiState.filter,
-                    filterBarStyle = filterBarStyle.value,
-                    filterBarFilled = true,
-                    filterBarPadding = filterBarPadding.dp,
-                    filterBarTonalElevation = filterBarTonalElevation.value.dp,
+                        Modifier.fillMaxWidth()
+                            .hideOnScroll(bottomBarState.hidden && !isAtTop && !markAsRead)
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 16.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    if (filterUiState.filter != it) {
-                        viewModel.changeFilter(filterUiState.copy(filter = it))
-                    } else {
-                        scope.launch {
-                            if (listState.firstVisibleItemIndex != 0) {
-                                listState.animateScrollToItem(0)
+                    FlowToolbar(
+                        modifier =
+                            with(sharedTransitionScope) {
+                                Modifier.sharedElement(
+                                    sharedContentState = rememberSharedContentState("filterBar"),
+                                    animatedVisibilityScope = animatedVisibilityScope,
+                                )
+                            },
+                        filter = filterUiState.filter,
+                        markAsReadOpen = markAsRead,
+                        onFilter = {
+                            if (filterUiState.filter != it) {
+                                viewModel.changeFilter(filterUiState.copy(filter = it))
+                            } else {
+                                scope.launch {
+                                    if (listState.firstVisibleItemIndex != 0) {
+                                        listState.animateScrollToItem(0)
+                                    }
+                                }
                             }
-                        }
-                    }
+                        },
+                        onMarkAllAsRead =
+                            if (filterUiState.filter.run { isStarred() || isReadLater() }) null
+                            else toggleMarkAsRead,
+                    )
                 }
             },
+        )
+        FeedOptionDrawer(
+            drawerState = feedDrawerState,
+            feedOptionViewModel = feedOptionViewModel,
+            onFeedDeleted = { if (it == filterUiState.feed?.id) selectFeed(null) },
         )
         currentPullToLoadState?.let {
             PullToSyncIndicator(pullToLoadState = it, isSyncing = isSyncing)
@@ -746,5 +741,17 @@ fun FlowPage(
                         ),
             )
         }
+    }
+}
+
+/** How many articles of collapsed days come before [index], and so are missing from the list. */
+private fun List<ArticleFlowItem?>.countCollapsedBefore(
+    index: Int,
+    collapsedDates: Set<String>,
+): Int {
+    var collapsed = false
+    return take(index).count {
+        if (it is ArticleFlowItem.Date) collapsed = it.date in collapsedDates
+        collapsed && it is ArticleFlowItem.Article
     }
 }

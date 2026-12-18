@@ -1,10 +1,16 @@
 package me.ash.reader.ui.theme
 
+import me.ash.reader.infrastructure.preference.LocalBouncyMotion
+import me.ash.reader.infrastructure.preference.LocalColorfulBackground
+import me.ash.reader.infrastructure.preference.LocalAmoledDarkTheme
+import me.ash.reader.ui.theme.palette.vividColorScheme
+import me.ash.reader.ui.theme.palette.dynamic.extraTonalPalettes
+import me.ash.reader.ui.theme.palette.dynamic.EXTRA_THEME_OFFSET
 import android.os.Build
 import android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,8 +53,10 @@ fun AppTheme(
 
     val themeIndex = LocalThemeIndex.current
 
+    val extraPalettes = extraTonalPalettes()
     val tonalPalettes =
-        wallpaperPalettes[
+        extraPalettes.getOrNull(themeIndex - EXTRA_THEME_OFFSET)
+            ?: wallpaperPalettes[
             if (themeIndex >= wallpaperPalettes.size) {
                 when {
                     wallpaperPalettes.size == 5 -> 0
@@ -64,14 +72,24 @@ fun AppTheme(
             LocalTonalPalettes provides tonalPalettes.apply { Preparing() },
             LocalTextStyle provides LocalTextStyle.current.applyTextDirection(),
         ) {
-            val lightColors = dynamicLightColorScheme()
-            val darkColors = dynamicDarkColorScheme()
-            MaterialTheme(
-                motionScheme = MotionScheme.expressive(),
-                colorScheme = if (useDarkTheme) darkColors else lightColors,
+            // AMOLED black wins over the colourful background.
+            val colorful =
+                LocalColorfulBackground.current &&
+                    !(useDarkTheme && LocalAmoledDarkTheme.current.value)
+            MaterialExpressiveTheme(
+                motionScheme =
+                    if (LocalBouncyMotion.current) MotionScheme.expressive()
+                    else MotionScheme.standard(),
+                colorScheme =
+                    when {
+                        colorful -> vividColorScheme(useDarkTheme)
+                        useDarkTheme -> dynamicDarkColorScheme()
+                        else -> dynamicLightColorScheme()
+                    },
                 typography =
                     LocalBasicFonts.current
                         .asTypography(LocalContext.current)
+                        .expressive(LocalBasicFonts.current.headingFamily())
                         .applyTextDirection(),
                 shapes = Shapes,
                 content = content,

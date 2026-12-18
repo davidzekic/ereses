@@ -128,6 +128,26 @@ constructor(
         }
     }
 
+    fun refresh() {
+        _feedOptionUiState.value.feed?.let { rssService.get().doSyncOneTime(feedId = it.id) }
+    }
+
+    fun markFeedAsRead() {
+        _feedOptionUiState.value.feed?.let {
+            applicationScope.launch(ioDispatcher) {
+                rssService
+                    .get()
+                    .markAsRead(
+                        groupId = null,
+                        feedId = it.id,
+                        articleId = null,
+                        before = null,
+                        isUnread = false,
+                    )
+            }
+        }
+    }
+
     fun delete(callback: () -> Unit = {}) {
         _feedOptionUiState.value.feed?.let {
             applicationScope.launch(ioDispatcher) {
@@ -166,6 +186,7 @@ constructor(
         _feedOptionUiState.value.feed?.let {
             applicationScope.launch {
                 rssService.get().renameFeed(it.copy(name = _feedOptionUiState.value.newName))
+                fetchFeed(it.id)
                 _feedOptionUiState.update { it.copy(renameDialogVisible = false) }
             }
         }
@@ -206,6 +227,7 @@ constructor(
         _feedOptionUiState.value.feed?.let {
             applicationScope.launch {
                 rssService.get().changeFeedUrl(it.copy(url = _feedOptionUiState.value.newUrl))
+                fetchFeed(it.id)
                 _feedOptionUiState.update { it.copy(changeUrlDialogVisible = false) }
             }
         }

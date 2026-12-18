@@ -27,6 +27,7 @@ import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.ext.openURL
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 import java.util.Locale
 
@@ -46,7 +47,6 @@ fun LanguagesPage(
     val scope = rememberCoroutineScope()
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -79,15 +79,17 @@ fun LanguagesPage(
                 }
                 item {
                     LanguagesPreference.values.map {
-                        SettingItem(
-                            title = it.toDesc(),
-                            onClick = {
-                                it.put(context, scope)
-                            },
-                        ) {
-                            RadioButton(selected = it == languages, onClick = {
-                                it.put(context, scope)
-                            })
+                        SettingsGroup {
+                            SettingItem(
+                                title = it.toDesc(),
+                                onClick = {
+                                    it.put(context, scope)
+                                },
+                            ) {
+                                RadioButton(selected = it == languages, onClick = {
+                                    it.put(context, scope)
+                                })
+                            }
                         }
                     }
                 }

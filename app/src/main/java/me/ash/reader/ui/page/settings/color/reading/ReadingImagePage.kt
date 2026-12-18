@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
@@ -38,6 +40,7 @@ import me.ash.reader.ui.component.base.RYSwitch
 import me.ash.reader.ui.component.base.Subtitle
 import me.ash.reader.ui.component.base.TextFieldDialog
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -60,7 +63,6 @@ fun ReadingImagePage(
     var horizontalPaddingValue: Int? by remember { mutableStateOf(horizontalPadding) }
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -81,7 +83,7 @@ fun ReadingImagePage(
 //                        modifier = Modifier
 //                            .fillMaxWidth()
 //                            .padding(horizontal = 24.dp)
-//                            .clip(RoundedCornerShape(24.dp))
+//                            .clip(SmoothCornerShape(CardRadius))
 //                            .background(
 //                                MaterialTheme.colorScheme.inverseOnSurface
 //                                        onLight MaterialTheme.colorScheme.surface.copy(0.7f)
@@ -111,28 +113,30 @@ fun ReadingImagePage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.images)
                     )
-                    SettingItem(
-                        title = stringResource(R.string.rounded_corners),
-                        desc = "${roundedCorners}dp",
-                        onClick = { roundedCornersDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        enabled = renderer == ReadingRendererPreference.NativeComponent,
-                        title = stringResource(R.string.horizontal_padding),
-                        desc = "${horizontalPadding}dp",
-                        onClick = { horizontalPaddingDialogVisible = true },
-                    ) {}
-                    SettingItem(
-                        enabled = renderer == ReadingRendererPreference.NativeComponent,
-                        title = stringResource(R.string.maximize),
-                        onClick = {
-                            (!maximize).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
-                        },
-                    ) {
-                        RYSwitch(activated = maximize.value) {
-                            (!maximize).put(context, scope)
-                            ReadingThemePreference.Custom.put(context, scope)
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.rounded_corners),
+                            desc = "${roundedCorners}dp",
+                            onClick = { roundedCornersDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            enabled = renderer == ReadingRendererPreference.NativeComponent,
+                            title = stringResource(R.string.horizontal_padding),
+                            desc = "${horizontalPadding}dp",
+                            onClick = { horizontalPaddingDialogVisible = true },
+                        ) {}
+                        SettingItem(
+                            enabled = renderer == ReadingRendererPreference.NativeComponent,
+                            title = stringResource(R.string.maximize),
+                            onClick = {
+                                (!maximize).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            },
+                        ) {
+                            RYSwitch(activated = maximize.value) {
+                                (!maximize).put(context, scope)
+                                ReadingThemePreference.Custom.put(context, scope)
+                            }
                         }
                     }
                 }

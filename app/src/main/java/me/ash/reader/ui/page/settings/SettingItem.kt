@@ -8,7 +8,12 @@
 
 package me.ash.reader.ui.page.settings
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
+import me.ash.reader.ui.interaction.rememberPressShape
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,45 +55,55 @@ fun SettingItem(
     onClick: () -> Unit,
     action: (@Composable () -> Unit)? = null,
 ) {
-    val tonalPalettes = LocalTonalPalettes.current
     val interactionSource = remember { MutableInteractionSource() }
+
+    val inGroup = LocalInSettingsGroup.current
+    val shape =
+        if (inGroup) rememberPressShape(interactionSource, rest = SettingsGroupInnerRadius, pressed = 20.dp)
+        else rememberPressShape(interactionSource)
 
     Surface(
         modifier = modifier
+            .then(if (inGroup) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+            .clip(shape)
             .clickable(enabled = enabled, interactionSource = interactionSource) { onClick() }
             .alpha(if (enabled) 1f else 0.5f),
-        color = Color.Unspecified
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp, 16.dp, 16.dp, 16.dp),
+                .heightIn(min = 72.dp)
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (icon != null) {
-                Icon(
-                    modifier = Modifier.padding(end = 24.dp),
-                    imageVector = icon,
-                    contentDescription = title,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                iconPainter?.let {
-                    Icon(
-                        modifier = Modifier
-                            .padding(end = 24.dp)
-                            .size(24.dp),
-                        painter = it,
-                        contentDescription = title,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            if (icon != null || iconPainter != null) {
+                Box(
+                    modifier =
+                        Modifier.padding(end = 16.dp)
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    if (icon != null) {
+                        Icon(imageVector = icon, contentDescription = title, tint = tint)
+                    } else if (iconPainter != null) {
+                        Icon(
+                            modifier = Modifier.size(24.dp),
+                            painter = iconPainter,
+                            contentDescription = title,
+                            tint = tint,
+                        )
+                    }
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     maxLines = if (desc == null) 2 else 1,
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp)
+                    style = MaterialTheme.typography.titleMedium
                 )
                 desc?.let {
                     Text(
@@ -105,7 +120,7 @@ fun SettingItem(
                         modifier = Modifier
                             .padding(start = 16.dp)
                             .size(1.dp, 32.dp),
-                        color = tonalPalettes neutralVariant 80 onDark (tonalPalettes neutralVariant 30)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
                 CompositionLocalProvider(LocalInteractionSources provides if (separatedActions) null else interactionSource) {

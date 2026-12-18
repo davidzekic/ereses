@@ -1,5 +1,16 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.motion.enterOnChange
+import me.ash.reader.ui.component.base.hideOnScroll
+import me.ash.reader.ui.component.base.rememberHideOnScrollState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.animation.EnterExitState
+import me.ash.reader.domain.model.article.ArticleWithFeed
+import me.ash.reader.infrastructure.android.TextToSpeechManager
+import androidx.compose.runtime.produceState
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -9,6 +20,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalView
+import me.ash.reader.ui.page.home.feeds.drawer.group.GroupOptionViewModel
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +43,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
@@ -32,7 +55,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -62,18 +87,12 @@ import androidx.work.WorkInfo
 import kotlin.collections.set
 import kotlinx.coroutines.launch
 import me.ash.reader.R
-import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarPadding
-import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarStyle
-import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarTonalElevation
-import me.ash.reader.infrastructure.preference.LocalFeedsGroupListExpand
-import me.ash.reader.infrastructure.preference.LocalFeedsGroupListTonalElevation
-import me.ash.reader.infrastructure.preference.LocalFeedsTopBarTonalElevation
 import me.ash.reader.infrastructure.preference.LocalNewVersionNumber
 import me.ash.reader.infrastructure.preference.LocalSkipVersionNumber
-import me.ash.reader.ui.component.FilterBar
-import me.ash.reader.ui.component.base.DisplayText
+import me.ash.reader.ui.component.base.HeroTitle
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
+import me.ash.reader.ui.component.base.ScrollWindow
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.currentAccountId
@@ -88,7 +107,43 @@ import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeDialog
 import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeViewModel
 import me.ash.reader.ui.page.settings.accounts.AccountViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
+@Composable
+private fun CornerButton(
+    imageVector: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    showBadge: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    androidx.compose.material3.Surface(
+        onClick = {
+            view.playSoundEffect(android.view.SoundEffectConstants.CLICK)
+            onClick()
+        },
+        modifier = Modifier.size(56.dp),
+        shape = me.ash.reader.ui.theme.SmoothCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.surface,
+        shadowElevation = 4.dp,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            androidx.compose.material3.BadgedBox(
+                badge = {
+                    if (showBadge) {
+                        androidx.compose.material3.Badge(
+                            modifier = Modifier.size(8.dp),
+                            containerColor = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            ) {
+                Icon(imageVector = imageVector, contentDescription = contentDescription)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FeedsPage(
     //    navController: NavHostController,
@@ -99,7 +154,9 @@ fun FeedsPage(
     subscribeViewModel: SubscribeViewModel = hiltViewModel(),
     navigateToSettings: () -> Unit,
     navigationToFlow: () -> Unit,
+    navigateToArticle: (String) -> Unit,
     navigateToAccountList: () -> Unit,
+    navigateToAddAccount: () -> Unit = {},
     navigateToAccountDetail: (Int) -> Unit,
 ) {
     var accountTabVisible by remember { mutableStateOf(false) }
@@ -107,13 +164,8 @@ fun FeedsPage(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
-    val topBarTonalElevation = LocalFeedsTopBarTonalElevation.current
-    val groupListTonalElevation = LocalFeedsGroupListTonalElevation.current
-    val groupListExpand = LocalFeedsGroupListExpand.current
-    val filterBarStyle = LocalFeedsFilterBarStyle.current
-    val filterBarPadding = LocalFeedsFilterBarPadding.current
-    val filterBarTonalElevation = LocalFeedsFilterBarTonalElevation.current
 
+    val groupOptionViewModel: GroupOptionViewModel = hiltViewModel()
     val accounts = accountViewModel.accounts.collectAsStateValue(initial = emptyList())
 
     val feedsUiState = feedsViewModel.feedsUiState.collectAsStateValue()
@@ -177,176 +229,177 @@ fun FeedsPage(
         rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
     val feedDrawerState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
 
-    BackHandler(true) { context.findActivity()?.moveTaskToBack(false) }
+    // Not while another page is sliding over this one, or back would leave the app instead.
+    val isLeaving = animatedVisibilityScope.transition.targetState != EnterExitState.Visible
+    BackHandler(!isLeaving) { context.findActivity()?.moveTaskToBack(false) }
 
-    RYScaffold(
-        topBarTonalElevation = topBarTonalElevation.value.dp,
-        //        containerTonalElevation = groupListTonalElevation.value.dp,
-        topBar = {
-            TopAppBar(
-                modifier =
-                    Modifier.clickable(
-                        onClick = {
-                            scope.launch {
-                                if (listState.firstVisibleItemIndex != 0) {
-                                    listState.animateScrollToItem(0)
-                                }
-                            }
-                        },
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                    ),
-                title = {},
-                navigationIcon = {
-                    FeedbackIconButton(
-                        modifier = Modifier.size(20.dp),
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(R.string.settings),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        showBadge = UPDATE_CHECK_ENABLED && newVersion.whetherNeedUpdate(currentVersion, skipVersion),
+    val totalCount: Int? =
+        if (importantSum.isEmpty()) null
+        else groupWithFeedList.sumOf { (_, feeds) -> feeds.sumOf { it.important } }
+    val gridState = rememberLazyGridState()
+    val bottomBarState = rememberHideOnScrollState()
+
+    // What is being listened to takes the bar over from what was opened last.
+    val speakingId = feedsViewModel.speakingArticleIdFlow.collectAsStateValue()
+    val lastId = feedsViewModel.lastArticleIdFlow.collectAsStateValue()
+    val speechState = feedsViewModel.speechStateFlow.collectAsStateValue()
+    val barArticleId = speakingId ?: lastId
+    val barArticle by
+        produceState<ArticleWithFeed?>(
+            null,
+            barArticleId,
+            feedsUiState.account?.id,
+            groupWithFeedList,
+        ) {
+            value = barArticleId?.let { feedsViewModel.findArticle(it) }
+        }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        content = { _ ->
+            Box(modifier = Modifier.fillMaxSize().nestedScroll(bottomBarState.connection)) {
+                PullToRefreshBox(
+                    state = syncingState,
+                    isRefreshing = isSyncing,
+                    onRefresh = doSync,
+                    indicator = {
+                        PullToRefreshDefaults.LoadingIndicator(
+                            state = syncingState,
+                            isRefreshing = isSyncing,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                        )
+                    },
+                ) {
+                    ScrollWindow(
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.fillMaxSize().statusBarsPadding(),
                     ) {
-                        navigateToSettings()
-                    }
-                },
-                actions = {
-                    if (subscribeViewModel.rssService.get().addSubscription) {
-                        FeedbackIconButton(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = stringResource(R.string.subscribe),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        ) {
-                            subscribeViewModel.showDrawer()
-                        }
-                    }
-                },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor =
-                            MaterialTheme.colorScheme.surfaceColorAtElevation(
-                                topBarTonalElevation.value.dp
-                            )
-                    ),
-            )
-        },
-        content = {
-            PullToRefreshBox(state = syncingState, isRefreshing = isSyncing, onRefresh = doSync) {
-                LazyColumn(modifier = Modifier.fillMaxSize().drawVerticalScrollIndicator(listState), state = listState) {
-                    item {
-                        DisplayText(text = feedsUiState.account?.name ?: "", desc = "") {
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            accountTabVisible = true
-                        }
-                    }
-                    item {
-                        FeedsBanner(
-                            filter = filterState.filter,
-                            desc = importantSum.ifEmpty { stringResource(R.string.loading) },
-                        ) {
-                            feedsViewModel.changeFilter(filterState.copy(group = null, feed = null))
-                            navigationToFlow()
-                        }
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 26.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.feeds),
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            IconButton(
-                                onClick = {
-                                    if (hasGroupVisible) collapseAllGroups() else expandAllGroups()
-                                },
-                                modifier = Modifier
-                                    .padding(end = 8.dp)
-                                    .size(28.dp),
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        state = gridState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            HomeHeader(
+                                accountName =
+                                    feedsUiState.account?.name ?: stringResource(R.string.read_you),
+                                showSettingsBadge =
+                                    UPDATE_CHECK_ENABLED &&
+                                        newVersion.whetherNeedUpdate(currentVersion, skipVersion),
+                                onSettings = navigateToSettings,
                             ) {
-                                Icon(
-                                    imageVector =
-                                        if (hasGroupVisible) Icons.Rounded.UnfoldLess
-                                        else Icons.Rounded.UnfoldMore,
-                                    contentDescription = stringResource(R.string.unfold_less),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                accountTabVisible = true
                             }
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    itemsIndexed(groupWithFeedList) { _, (group, feeds) ->
-                        GroupWithFeedsContainer {
-                            GroupItem(
-                                isExpanded = {
-                                    groupsVisible.getOrPut(group.id, groupListExpand::value)
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            HomeFilterChips(
+                                filter = filterState.filter,
+                                onFilter = {
+                                    feedsViewModel.changeFilter(filterState.copy(filter = it))
                                 },
-                                group = group,
-                                onExpanded = {
-                                    groupsVisible[group.id] =
-                                        groupsVisible
-                                            .getOrPut(group.id, groupListExpand::value)
-                                            .not()
+                            )
+                        }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            HomeSectionHeader(
+                                modifier = Modifier.enterOnChange(filterState.filter.index),
+                                text = stringResource(R.string.groups),
+                                count = totalCount,
+                            ) {
+                                feedsViewModel.changeFilter(
+                                    filterState.copy(group = null, feed = null)
+                                )
+                                navigationToFlow()
+                            }
+                        }
+                        val lastIndex = groupWithFeedList.lastIndex
+                        itemsIndexed(
+                            groupWithFeedList,
+                            key = { _, it -> it.group.id },
+                            span = { index, _ ->
+                                // An odd tile out at the end takes the whole row.
+                                GridItemSpan(
+                                    if (index == lastIndex && groupWithFeedList.size % 2 == 1) {
+                                        maxLineSpan
+                                    } else 1
+                                )
+                            },
+                        ) { index, (group, feeds) ->
+                            GroupTile(
+                                modifier =
+                                    Modifier.animateItem()
+                                        .enterOnChange(filterState.filter.index),
+                                name = group.name,
+                                count = feeds.sumOf { it.important },
+                                feedCount = feeds.size,
+                                index = index,
+                                wide = index == lastIndex && groupWithFeedList.size % 2 == 1,
+                                onLongClick = {
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    scope.launch {
+                                        groupOptionViewModel.fetchGroup(groupId = group.id)
+                                        groupDrawerState.show()
+                                    }
                                 },
-                                onLongClick = { scope.launch { groupDrawerState.show() } },
                             ) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = group, feed = null)
                                 )
                                 navigationToFlow()
                             }
-
-                            feeds.forEachIndexed { index, feed ->
-                                FeedItem(
-                                    feed = feed,
-                                    isLastItem = { index == feeds.lastIndex },
-                                    isExpanded = {
-                                        groupsVisible.getOrPut(feed.groupId, groupListExpand::value)
-                                    },
-                                    onClick = {
-                                        feedsViewModel.changeFilter(
-                                            filterState.copy(feed = feed, group = null)
-                                        )
-                                        navigationToFlow()
-                                    },
-                                    onLongClick = { scope.launch { feedDrawerState.show() } },
+                        }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Column {
+                                Spacer(modifier = Modifier.height(112.dp))
+                                Spacer(
+                                    modifier =
+                                        Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)
                                 )
                             }
                         }
                     }
-
-                    item {
-                        Spacer(modifier = Modifier.height(128.dp))
-                        Spacer(
-                            modifier =
-                                Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)
-                        )
                     }
                 }
-            }
-        },
-        bottomBar = {
-            FilterBar(
-                modifier =
-                    with(sharedTransitionScope) {
-                        Modifier.sharedElement(
-                            sharedContentState = rememberSharedContentState("filterBar"),
-                            animatedVisibilityScope = animatedVisibilityScope,
+
+                Row(
+                    modifier =
+                        Modifier.align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            // Stays while something is being read aloud, for the controls.
+                            .hideOnScroll(bottomBarState.hidden && speakingId == null)
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    barArticle?.let { article ->
+                        ContinueReadingBar(
+                            article = article,
+                            speech =
+                                if (speakingId == article.article.id) speechState
+                                else TextToSpeechManager.State.Idle,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                // The list behind the article should not be a stale category.
+                                feedsViewModel.changeFilter(
+                                    filterState.copy(group = null, feed = null)
+                                )
+                                navigateToArticle(article.article.id)
+                            },
+                            onPause = feedsViewModel::pauseSpeech,
+                            onResume = feedsViewModel::resumeSpeech,
+                            onStop = feedsViewModel::stopSpeech,
                         )
-                    },
-                filter = filterState.filter,
-                filterBarStyle = filterBarStyle.value,
-                filterBarFilled = true,
-                filterBarPadding = filterBarPadding.dp,
-                filterBarTonalElevation = filterBarTonalElevation.value.dp,
-            ) {
-                feedsViewModel.changeFilter(filterState.copy(filter = it))
+                    }
+                    if (subscribeViewModel.rssService.get().addSubscription) {
+                        SubscribeButton(modifier = Modifier.size(BottomBarHeight)) {
+                            subscribeViewModel.showDrawer()
+                        }
+                    }
+                }
             }
         },
     )
@@ -366,6 +419,10 @@ fun FeedsPage(
         onClickSettings = {
             accountTabVisible = false
             navigateToAccountDetail(currentAccountId!!)
+        },
+        onClickAdd = {
+            accountTabVisible = false
+            navigateToAddAccount()
         },
         onClickManage = {
             accountTabVisible = false

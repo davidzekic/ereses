@@ -1,10 +1,10 @@
 package me.ash.reader.ui.page.home.feeds.drawer.group
 
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -44,7 +44,7 @@ fun DeleteGroupDialog(
             Text(text = stringResource(R.string.delete_group_tips, groupName))
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     groupOptionViewModel.delete {
                         groupOptionViewModel.hideDeleteDialog()
@@ -59,7 +59,7 @@ fun DeleteGroupDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     groupOptionViewModel.hideDeleteDialog()
                 }

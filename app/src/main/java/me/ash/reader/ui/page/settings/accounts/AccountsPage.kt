@@ -20,6 +20,7 @@ import me.ash.reader.R
 import me.ash.reader.ui.component.base.*
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.page.settings.SettingItem
+import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.palette.onLight
 
 @Composable
@@ -34,7 +35,6 @@ fun AccountsPage(
     val accounts = viewModel.accounts.collectAsStateValue(initial = emptyList())
 
     RYScaffold(
-        containerColor = MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -55,13 +55,15 @@ fun AccountsPage(
                 }
                 accounts.forEach {
                     item {
-                        SettingItem(
-                            title = it.name,
-                            desc = it.type.toDesc(context),
-                            icon = it.type.toIcon().takeIf { it is ImageVector }?.let { it as ImageVector },
-                            iconPainter = it.type.toIcon().takeIf { it is Painter }?.let { it as Painter },
-                            onClick = { navigateToAccountDetails(it.id!!) },
-                        ) {}
+                        SettingsGroup {
+                            SettingItem(
+                                title = it.name,
+                                desc = it.type.toDesc(context),
+                                icon = it.type.toIcon().takeIf { it is ImageVector }?.let { it as ImageVector },
+                                iconPainter = it.type.toIcon().takeIf { it is Painter }?.let { it as Painter },
+                                onClick = { navigateToAccountDetails(it.id!!) },
+                            ) {}
+                        }
                     }
                 }
                 item {
@@ -73,12 +75,14 @@ fun AccountsPage(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         text = stringResource(R.string.more),
                     )
-                    SettingItem(
-                        title = stringResource(R.string.add_accounts),
-                        desc = stringResource(R.string.add_accounts_desc),
-                        icon = Icons.Outlined.PersonAdd,
-                        onClick = navigateToAddAccount,
-                    ) {}
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.add_accounts),
+                            desc = stringResource(R.string.add_accounts_desc),
+                            icon = Icons.Outlined.PersonAdd,
+                            onClick = navigateToAddAccount,
+                        ) {}
+                    }
                 }
                 item {
                     Spacer(modifier = Modifier.height(24.dp))

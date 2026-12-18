@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.nav3
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.navigation3.scene.Scene
+import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldDestinationItem
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.togetherWith
@@ -38,15 +42,11 @@ import me.ash.reader.ui.page.settings.accounts.AccountViewModel
 import me.ash.reader.ui.page.settings.accounts.AccountsPage
 import me.ash.reader.ui.page.settings.accounts.AddAccountsPage
 import me.ash.reader.ui.page.settings.color.ColorAndStylePage
-import me.ash.reader.ui.page.settings.color.DarkThemePage
-import me.ash.reader.ui.page.settings.color.feeds.FeedsPageStylePage
 import me.ash.reader.ui.page.settings.color.flow.FlowPageStylePage
 import me.ash.reader.ui.page.settings.color.reading.BoldCharactersPage
 import me.ash.reader.ui.page.settings.color.reading.ReadingImagePage
 import me.ash.reader.ui.page.settings.color.reading.ReadingStylePage
-import me.ash.reader.ui.page.settings.color.reading.ReadingTextPage
 import me.ash.reader.ui.page.settings.color.reading.ReadingTitlePage
-import me.ash.reader.ui.page.settings.color.reading.ReadingVideoPage
 import me.ash.reader.ui.page.settings.interaction.InteractionPage
 import me.ash.reader.ui.page.settings.languages.LanguagesPage
 import me.ash.reader.ui.page.settings.tips.LicenseListPage
@@ -54,7 +54,20 @@ import me.ash.reader.ui.page.settings.tips.TipsAndSupportPage
 import me.ash.reader.ui.page.settings.troubleshooting.TroubleshootingPage
 import me.ash.reader.ui.page.startup.StartupPage
 
-private const val INITIAL_OFFSET_FACTOR = 0.10f
+private const val INITIAL_OFFSET_FACTOR = 0.25f
+
+/**
+ * Pages open from the right and close to the right. The direction comes from how deep the two pages
+ * sit, because NavDisplay takes a page closed while it is still opening for another push.
+ */
+private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageTransition(): ContentTransform {
+    val closing = targetState.previousEntries.size < initialState.previousEntries.size
+    val sign = if (closing) -1 else 1
+    return materialSharedAxisXIn(
+        initialOffsetX = { sign * (it * INITIAL_OFFSET_FACTOR).toInt() }
+    ) togetherWith
+        materialSharedAxisXOut(targetOffsetX = { -sign * (it * INITIAL_OFFSET_FACTOR).toInt() })
+}
 
 @OptIn(
     ExperimentalSharedTransitionApi::class,
@@ -86,26 +99,9 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
-            transitionSpec = {
-                materialSharedAxisXIn(
-                    initialOffsetX = { (it * INITIAL_OFFSET_FACTOR).toInt() }
-                ) togetherWith
-                    materialSharedAxisXOut(
-                        targetOffsetX = { -(it * INITIAL_OFFSET_FACTOR).toInt() }
-                    )
-            },
-            popTransitionSpec = {
-                materialSharedAxisXIn(
-                    initialOffsetX = { -(it * INITIAL_OFFSET_FACTOR).toInt() }
-                ) togetherWith
-                    materialSharedAxisXOut(targetOffsetX = { (it * INITIAL_OFFSET_FACTOR).toInt() })
-            },
-            predictivePopTransitionSpec = {
-                materialSharedAxisXIn(
-                    initialOffsetX = { -(it * INITIAL_OFFSET_FACTOR).toInt() }
-                ) togetherWith
-                    materialSharedAxisXOut(targetOffsetX = { (it * INITIAL_OFFSET_FACTOR).toInt() })
-            },
+            transitionSpec = { pageTransition() },
+            popTransitionSpec = { pageTransition() },
+            predictivePopTransitionSpec = { pageTransition() },
             onBack = { backStack.removeLastOrNull() },
             entryProvider = { key ->
                 when (key) {
@@ -117,7 +113,11 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                                 navigateToSettings = { backStack.add(Route.Settings) },
                                 navigationToFlow = { backStack.add(Route.Reading(null)) },
+                                navigateToArticle = {
+                                    backStack.add(Route.Reading(it, standalone = true))
+                                },
                                 navigateToAccountList = { backStack.add(Route.Accounts) },
+                                navigateToAddAccount = { backStack.add(Route.AddAccounts) },
                                 navigateToAccountDetail = {
                                     backStack.add(Route.AccountDetails(it))
                                 },
@@ -126,10 +126,27 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                     }
                     is Route.Reading -> {
                         NavEntry(key) {
+                            val standalone = key.standalone
                             val key = rememberSaveable(saver = Route.Reading.Saver) { key }
 
+                            // Starting on the article itself keeps the list from showing first.
+                            val entryNavigator =
+                                if (standalone && key.articleId != null) {
+                                    rememberListDetailPaneScaffoldNavigator(
+                                        scaffoldDirective = scaffoldDirective,
+                                        isDestinationHistoryAware = false,
+                                        initialDestinationHistory =
+                                            listOf(
+                                                ThreePaneScaffoldDestinationItem(
+                                                    ListDetailPaneScaffoldRole.Detail,
+                                                    ArticleData(key.articleId),
+                                                )
+                                            ),
+                                    )
+                                } else navigator
+
                             LaunchedEffect(key) {
-                                if (key.articleId != null) {
+                                if (!standalone && key.articleId != null) {
                                     delay(50L)
                                     navigator.navigateTo(
                                         ListDetailPaneScaffoldRole.Detail,
@@ -142,7 +159,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
 
                             ArticleListReaderPage(
                                 scaffoldDirective = scaffoldDirective,
-                                navigator = navigator,
+                                navigator = entryNavigator,
                                 sharedTransitionScope = this@SharedTransitionLayout,
                                 animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                                 viewModel = viewModel,
@@ -208,7 +225,16 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                         it.initData(key.accountId)
                                     },
                                 onBack = onBack,
-                                navigateToFeeds = { backStack.add(Route.Feeds) },
+                                // Done closes everything above home rather than opening another one.
+                                navigateToFeeds = {
+                                    val home = backStack.indexOf(Route.Feeds)
+                                    if (home < 0) backStack.add(Route.Feeds)
+                                    else {
+                                        while (backStack.size > home + 1) {
+                                            backStack.removeLastOrNull()
+                                        }
+                                    }
+                                },
                             )
                         }
                     Route.AddAccounts ->
@@ -224,16 +250,12 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                         NavEntry(key) {
                             ColorAndStylePage(
                                 onBack = onBack,
-                                navigateToDarkTheme = { backStack.add(Route.DarkTheme) },
-                                navigateToFeedsPageStyle = { backStack.add(Route.FeedsPageStyle) },
                                 navigateToFlowPageStyle = { backStack.add(Route.FlowPageStyle) },
                                 navigateToReadingPageStyle = {
                                     backStack.add(Route.ReadingPageStyle)
                                 },
                             )
                         }
-                    Route.DarkTheme -> NavEntry(key) { DarkThemePage(onBack = onBack) }
-                    Route.FeedsPageStyle -> NavEntry(key) { FeedsPageStylePage(onBack = onBack) }
                     Route.FlowPageStyle -> NavEntry(key) { FlowPageStylePage(onBack = onBack) }
                     Route.ReadingPageStyle ->
                         NavEntry(key) {
@@ -245,23 +267,15 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 navigateToReadingPageTitle = {
                                     backStack.add(Route.ReadingPageTitle)
                                 },
-                                navigateToReadingPageText = {
-                                    backStack.add(Route.ReadingPageText)
-                                },
                                 navigateToReadingPageImage = {
                                     backStack.add(Route.ReadingPageImage)
-                                },
-                                navigateToReadingPageVideo = {
-                                    backStack.add(Route.ReadingPageVideo)
                                 },
                             )
                         }
                     Route.ReadingBoldCharacters ->
                         NavEntry(key) { BoldCharactersPage(onBack = onBack) }
                     Route.ReadingPageTitle -> NavEntry(key) { ReadingTitlePage(onBack = onBack) }
-                    Route.ReadingPageText -> NavEntry(key) { ReadingTextPage(onBack = onBack) }
                     Route.ReadingPageImage -> NavEntry(key) { ReadingImagePage(onBack = onBack) }
-                    Route.ReadingPageVideo -> NavEntry(key) { ReadingVideoPage(onBack = onBack) }
                     Route.Interaction -> NavEntry(key) { InteractionPage(onBack = onBack) }
                     Route.Languages -> NavEntry(key) { LanguagesPage(onBack = onBack) }
                     Route.Troubleshooting -> NavEntry(key) { TroubleshootingPage(onBack = onBack) }

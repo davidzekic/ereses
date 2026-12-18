@@ -25,6 +25,9 @@ fun Preferences.toSettings(): Settings {
         darkTheme = DarkThemePreference.fromPreferences(this),
         amoledDarkTheme = AmoledDarkThemePreference.fromPreferences(this),
         basicFonts = BasicFontsPreference.fromPreferences(this),
+        paletteStyle = PaletteStylePreference.fromPreferences(this),
+        colorfulBackground = ColorfulBackgroundPreference.fromPreferences(this),
+        bouncyMotion = BouncyMotionPreference.fromPreferences(this),
 
         // Feeds page
         feedsFilterBarStyle = FeedsFilterBarStylePreference.fromPreferences(this),
@@ -73,6 +76,11 @@ fun Preferences.toSettings(): Settings {
         readingImageHorizontalPadding = ReadingImageHorizontalPaddingPreference.fromPreferences(this),
         readingImageRoundedCorners = ReadingImageRoundedCornersPreference.fromPreferences(this),
         readingImageMaximize = ReadingImageMaximizePreference.fromPreferences(this),
+        readingTextRoundness = ReadingTextRoundnessPreference.fromPreferences(this),
+        readingPalette = ReadingPalettePreference.fromPreferences(this),
+        readingCustomBackground = ReadingCustomBackgroundPreference.fromPreferences(this),
+        readingCustomText = ReadingCustomTextPreference.fromPreferences(this),
+        readingKeepScreenOn = ReadingKeepScreenOnPreference.fromPreferences(this),
 
         // Interaction
         initialPage = InitialPagePreference.fromPreferences(this),

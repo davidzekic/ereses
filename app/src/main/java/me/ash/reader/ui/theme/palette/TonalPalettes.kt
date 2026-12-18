@@ -42,6 +42,7 @@ private fun TonalValue.toZcamLightness(): Double =
 data class TonalPalettes(
     val hue: Double,
     val primaryChroma: Double,
+    val style: Int = 0,
     val primary: TonalPalette = mutableMapOf(),
     val secondary: TonalPalette = mutableMapOf(),
     val tertiary: TonalPalette = mutableMapOf(),
@@ -50,12 +51,20 @@ data class TonalPalettes(
     val error: TonalPalette = mutableMapOf(),
 ) {
 
+    private fun pick(calm: Double, vibrant: Double, expressive: Double, mono: Double) =
+        when (style) {
+            3 -> mono
+            1 -> vibrant
+            2 -> expressive
+            else -> calm
+        }
+
     @Composable
     infix fun primary(tone: TonalValue): Color = primary.getOrPut(tone) {
         zcamLch(
             L = tone.toZcamLightness(),
             C = (1.2 * primaryChroma / MaterialYouStandard.sRGBLightnessChromaMap.maxOf { it.value })
-                .coerceAtLeast(1.0) * MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone),
+                .coerceAtLeast(1.0) * MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) * pick(1.0, 1.6, 1.4, 0.0),
             h = hue,
         ).clampToRgb().toColor()
     }
@@ -64,8 +73,8 @@ data class TonalPalettes(
     infix fun secondary(tone: TonalValue): Color = secondary.getOrPut(tone) {
         zcamLch(
             L = tone.toZcamLightness(),
-            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / 3.0,
-            h = hue,
+            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / pick(3.0, 1.3, 1.5, Double.POSITIVE_INFINITY),
+            h = hue + pick(0.0, 25.0, -45.0, 0.0),
         ).clampToRgb().toColor()
     }
 
@@ -73,8 +82,8 @@ data class TonalPalettes(
     infix fun tertiary(tone: TonalValue): Color = tertiary.getOrPut(tone) {
         zcamLch(
             L = tone.toZcamLightness(),
-            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) * 2.0 / 3.0,
-            h = hue + 60.0,
+            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) * pick(2.0 / 3.0, 1.1, 1.3, 0.0),
+            h = hue + pick(60.0, 70.0, 165.0, 0.0),
         ).clampToRgb().toColor()
     }
 
@@ -82,7 +91,7 @@ data class TonalPalettes(
     infix fun neutral(tone: TonalValue): Color = neutral.getOrPut(tone) {
         zcamLch(
             L = tone.toZcamLightness(),
-            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / 8.0,
+            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / pick(8.0, 4.5, 3.5, Double.POSITIVE_INFINITY),
             h = hue,
         ).clampToRgb().toColor()
     }
@@ -91,7 +100,7 @@ data class TonalPalettes(
     infix fun neutralVariant(tone: TonalValue): Color = neutralVariant.getOrPut(tone) {
         zcamLch(
             L = tone.toZcamLightness(),
-            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / 6.0,
+            C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / pick(6.0, 3.0, 2.5, Double.POSITIVE_INFINITY),
             h = hue,
         ).clampToRgb().toColor()
     }
@@ -209,9 +218,9 @@ data class TonalPalettes(
 
         @Composable
         @Stable
-        fun Color.toTonalPalettes(): TonalPalettes {
+        fun Color.toTonalPalettes(style: Int = 0): TonalPalettes {
             val zcam = toRgb().toZcam()
-            return TonalPalettes(hue = zcam.hz, primaryChroma = zcam.Cz)
+            return TonalPalettes(hue = zcam.hz, primaryChroma = zcam.Cz, style = style)
         }
 
         @RequiresApi(Build.VERSION_CODES.S)

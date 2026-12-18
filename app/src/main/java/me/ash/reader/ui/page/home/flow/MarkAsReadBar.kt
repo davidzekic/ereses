@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import androidx.compose.animation.core.Animatable
@@ -27,7 +28,6 @@ import me.ash.reader.R
 import me.ash.reader.domain.model.general.MarkAsReadConditions
 import me.ash.reader.ui.component.base.AnimatedPopup
 import me.ash.reader.ui.component.base.RYExtensibleVisibility
-import me.ash.reader.ui.theme.palette.alwaysLight
 
 @Composable
 fun MarkAsReadBar(
@@ -80,18 +80,17 @@ fun MarkAsReadBarItem(
     Surface(
         modifier = modifier
             .height(56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(SmoothCornerShape(16.dp))
             .clickable {
                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 view.playSoundEffect(SoundEffectConstants.CLICK)
                 onClick()
             },
-        tonalElevation = 2.dp,
-        shape = RoundedCornerShape(16.dp),
+        shape = SmoothCornerShape(16.dp),
         color = if (isPrimary) {
-            MaterialTheme.colorScheme.primaryContainer alwaysLight true
+            MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.surface
+            MaterialTheme.colorScheme.secondaryContainer
         }
     ) {
         Box(
@@ -106,9 +105,9 @@ fun MarkAsReadBarItem(
                     textAlign = TextAlign.Center,
                 ),
                 color = if (isPrimary) {
-                    MaterialTheme.colorScheme.onSurface alwaysLight true
+                    MaterialTheme.colorScheme.onPrimary
                 } else {
-                    MaterialTheme.colorScheme.secondary
+                    MaterialTheme.colorScheme.onSecondaryContainer
                 },
             )
         }

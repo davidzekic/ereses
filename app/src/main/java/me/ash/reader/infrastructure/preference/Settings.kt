@@ -16,6 +16,9 @@ data class Settings(
 
     // Theme
     val themeIndex: Int = ThemeIndexPreference.default,
+    val paletteStyle: Int = PaletteStylePreference.default,
+    val colorfulBackground: Boolean = ColorfulBackgroundPreference.default,
+    val bouncyMotion: Boolean = BouncyMotionPreference.default,
     val customPrimaryColor: String = CustomPrimaryColorPreference.default,
     val darkTheme: DarkThemePreference = DarkThemePreference.default,
     val amoledDarkTheme: AmoledDarkThemePreference = AmoledDarkThemePreference.default,
@@ -66,6 +69,11 @@ data class Settings(
     val readingImageHorizontalPadding: Int = ReadingImageHorizontalPaddingPreference.default,
     val readingImageRoundedCorners: Int = ReadingImageRoundedCornersPreference.default,
     val readingImageMaximize: ReadingImageMaximizePreference = ReadingImageMaximizePreference.default,
+    val readingTextRoundness: Int = ReadingTextRoundnessPreference.default,
+    val readingPalette: Int = ReadingPalettePreference.default,
+    val readingCustomBackground: String = ReadingCustomBackgroundPreference.default,
+    val readingCustomText: String = ReadingCustomTextPreference.default,
+    val readingKeepScreenOn: Boolean = ReadingKeepScreenOnPreference.default,
 
     // Interaction
     val initialPage: InitialPagePreference = InitialPagePreference.default,

@@ -85,7 +85,7 @@ fun sharedXAxisTransitionSlow(direction: Direction): ContentTransform {
     val exit = (animationDuration * .35f).roundToInt()
     val enter = animationDuration - exit
     return (slideInHorizontally(
-        initialOffsetX = { (it * 0.1f * direction).toInt() },
+        initialOffsetX = { (it * 0.3f * direction).toInt() },
         animationSpec = MaterialTheme.motionScheme.slowSpatialSpec()
     ) + fadeIn(
         tween(
@@ -94,7 +94,7 @@ fun sharedXAxisTransitionSlow(direction: Direction): ContentTransform {
             easing = LinearOutSlowInEasing
         )
     )) togetherWith (slideOutHorizontally(
-        targetOffsetX = { (it * -0.1f * direction).toInt() },
+        targetOffsetX = { (it * -0.3f * direction).toInt() },
         animationSpec = MaterialTheme.motionScheme.slowSpatialSpec()
     ) + fadeOut(
         tween(durationMillis = exit, easing = FastOutLinearInEasing)

@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.settings.accounts.addition
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.LocalContentColor
+import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +17,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,9 +63,11 @@ fun AddFeverAccountDialog(
     var feverClientCertificateAlias by rememberSaveable { mutableStateOf("") }
 
     RYDialog(
-        modifier = Modifier.padding(horizontal = 44.dp),
+        // The form scrolls inside whatever the keyboard leaves free.
+        modifier = Modifier.systemBarsPadding().imePadding().padding(16.dp),
         visible = uiState.addFeverAccountDialogVisible,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         onDismissRequest = {
             focusManager.clearFocus()
             accountViewModel.cancelAdd()
@@ -72,7 +77,7 @@ fun AddFeverAccountDialog(
             if (accountUiState.isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalContentColor.current,
                 )
             } else {
                 Icon(
@@ -91,6 +96,8 @@ fun AddFeverAccountDialog(
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.account_server_hint))
+                Spacer(modifier = Modifier.height(6.dp))
                 Spacer(modifier = Modifier.height(10.dp))
                 RYOutlineTextField(
                     modifier = Modifier.fillMaxWidth(),
@@ -98,7 +105,7 @@ fun AddFeverAccountDialog(
                     value = feverServerUrl,
                     onValueChange = { feverServerUrl = it },
                     label = stringResource(R.string.server_url),
-                    placeholder = "https://demo.freshrss.org/api/fever.php",
+                    placeholder = "https://…/api/fever.php",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -123,17 +130,14 @@ fun AddFeverAccountDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                CertificateSelector(
-                    value = feverClientCertificateAlias,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    feverClientCertificateAlias = it
+                AdvancedSection {
+                    CertificateSelector(value = feverClientCertificateAlias) { feverClientCertificateAlias = it }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 enabled =
                     !accountUiState.isLoading &&
                         feverServerUrl.isNotBlank() &&
@@ -169,7 +173,7 @@ fun AddFeverAccountDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     focusManager.clearFocus()
                     accountViewModel.cancelAdd()

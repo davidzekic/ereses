@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ fun RYSwitch(
         enabled = enable,
         onCheckedChange = { onClick?.invoke() },
         thumbContent = { SwitchThumbIcon(checked = activated) },
+        colors = SwitchDefaults.colors(checkedIconColor = MaterialTheme.colorScheme.primary),
         interactionSource = LocalInteractionSources.current
     )
 }

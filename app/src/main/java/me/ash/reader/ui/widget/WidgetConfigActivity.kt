@@ -329,7 +329,7 @@ private fun Preview() {
             SingleChoiceItem(
                 selected = true,
                 title = "Android",
-                description = "Group",
+                description = "Category",
                 onClick = {},
             )
         }

@@ -1,5 +1,10 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -18,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import me.ash.reader.ui.ext.surfaceColorAtElevation
 import me.ash.reader.ui.theme.palette.onDark
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Deprecated("Use m3 Scaffold instead")
 @Composable
 fun RYScaffold(
@@ -29,11 +33,17 @@ fun RYScaffold(
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    contentBehindTopBar: Boolean = false,
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     floatingActionButton: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit = {},
 ) {
+    val pageColor =
+        MaterialTheme.colorScheme.surfaceColorAtElevation(
+            containerTonalElevation,
+            color = containerColor,
+        ) onDark MaterialTheme.colorScheme.surface
     Scaffold(
         modifier =
             modifier.background(
@@ -42,26 +52,29 @@ fun RYScaffold(
                     color = containerColor,
                 )
             ),
-        containerColor =
-            MaterialTheme.colorScheme.surfaceColorAtElevation(
-                containerTonalElevation,
-                color = containerColor,
-            ) onDark MaterialTheme.colorScheme.surface,
+        containerColor = pageColor,
         topBar = {
             if (topBar != null) topBar()
             else if (navigationIcon != null || actions != null) {
-                TopAppBar(
-                    title = {},
-                    navigationIcon = { navigationIcon?.invoke() },
-                    actions = { actions?.invoke(this) },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor =
-                                MaterialTheme.colorScheme.surfaceColorAtElevation(
-                                    topBarTonalElevation
+                CompositionLocalProvider(LocalInTopBar provides true) {
+                    Row(
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .background(
+                                    MaterialTheme.colorScheme.surfaceColorAtElevation(
+                                        topBarTonalElevation
+                                    )
                                 )
-                        ),
-                )
+                                .statusBarsPadding()
+                                .height(TopBarHeight)
+                                .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        navigationIcon?.invoke()
+                        Spacer(modifier = Modifier.weight(1f))
+                        actions?.invoke(this)
+                    }
+                }
             }
         },
         content = {
@@ -73,8 +86,12 @@ fun RYScaffold(
                         end = it.calculateEndPadding(layoutDirection),
                     )
             ) {
-                Spacer(modifier = Modifier.height(it.calculateTopPadding()))
-                content()
+                if (contentBehindTopBar) {
+                    content()
+                } else {
+                    Spacer(modifier = Modifier.height(it.calculateTopPadding()))
+                    ScrollWindow(color = pageColor) { Column { content() } }
+                }
             }
         },
         bottomBar = { bottomBar?.invoke() },

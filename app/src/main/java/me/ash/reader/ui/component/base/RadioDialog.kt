@@ -1,12 +1,16 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,7 +50,7 @@ fun RadioDialog(
             )
         },
         text = {
-            LazyColumn {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (description != null) {
                     item {
                         Text(text = description)
@@ -55,22 +59,35 @@ fun RadioDialog(
                         }
                     }
                 }
-                items(options) { option ->
+                itemsIndexed(options) { index, option ->
+                    val top = if (index == 0) 24.dp else 6.dp
+                    val bottom = if (index == options.lastIndex) 24.dp else 6.dp
                     Row(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .clip(MaterialTheme.shapes.extraLarge)
+                                .clip(SmoothCornerShape(top, top, bottom, bottom))
+                                .background(
+                                    if (option.selected) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceContainer
+                                    }
+                                )
                                 .selectable(selected = option.selected) {
                                     option.onClick()
                                     onDismissRequest()
                                 }
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = 16.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
                             selected = option.selected,
                             onClick = null,
                             modifier = Modifier.padding(horizontal = 12.dp),
+                            colors =
+                                RadioButtonDefaults.colors(
+                                    selectedColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
                         )
                         Text(
                             modifier = Modifier.padding(start = 6.dp),
@@ -79,14 +96,18 @@ fun RadioDialog(
                                 MaterialTheme.typography.bodyLarge
                                     .copy(baselineShift = BaselineShift.None)
                                     .merge(other = option.style),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color =
+                                if (option.selected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
                         )
                     }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = {},
     )
 }
 
