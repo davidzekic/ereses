@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.theme.SmoothCornerShape
 
 /** Where the top edge of the enclosing [ScrollWindow] is, in window coordinates. */
@@ -66,12 +67,12 @@ fun ScrollWindow(
 /** Paints over the two corners below [top], which rounds off whatever is scrolling there. */
 fun DrawScope.drawWindowCorners(color: Color, top: Float) {
     val inset = 16.dp.toPx()
-    val radius = 18.dp.toPx()
+    val radius = CardRadius.toPx()
     val width = size.width - 2 * inset
     val window = Path()
     // Much taller than the corner, so only the top two corners fall inside the painted band.
     window.addOutline(
-        SmoothCornerShape(18.dp)
+        SmoothCornerShape(CardRadius)
             .createOutline(Size(width, radius * 4), layoutDirection, this)
     )
     val band = Path().apply { addRect(Rect(0f, 0f, width, radius * 2)) }
