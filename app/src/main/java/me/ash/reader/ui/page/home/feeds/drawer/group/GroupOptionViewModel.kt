@@ -48,8 +48,35 @@ class GroupOptionViewModel @Inject constructor(
     fun fetchGroup(groupId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val group = rssService.get().findGroupById(groupId)
+            val feedCount =
+                rssService
+                    .get()
+                    .queryAllGroupWithFeeds()
+                    .firstOrNull { it.group.id == groupId }
+                    ?.feeds
+                    ?.size ?: 0
             withContext(Dispatchers.Main) {
-                _groupOptionUiState.update { it.copy(group = group) }
+                _groupOptionUiState.update { it.copy(group = group, feedCount = feedCount) }
+            }
+        }
+    }
+
+    fun refresh() {
+        _groupOptionUiState.value.group?.let { rssService.get().doSyncOneTime(groupId = it.id) }
+    }
+
+    fun markGroupAsRead() {
+        _groupOptionUiState.value.group?.let {
+            applicationScope.launch(ioDispatcher) {
+                rssService
+                    .get()
+                    .markAsRead(
+                        groupId = it.id,
+                        feedId = null,
+                        articleId = null,
+                        before = null,
+                        isUnread = false,
+                    )
             }
         }
     }
@@ -185,6 +212,7 @@ class GroupOptionViewModel @Inject constructor(
         _groupOptionUiState.value.group?.let {
             applicationScope.launch {
                 rssService.get().renameGroup(it.copy(name = _groupOptionUiState.value.newName))
+                fetchGroup(it.id)
                 _groupOptionUiState.update { it.copy(renameDialogVisible = false) }
             }
         }
@@ -216,6 +244,7 @@ class GroupOptionViewModel @Inject constructor(
 @OptIn(ExperimentalMaterialApi::class)
 data class GroupOptionUiState(
     val group: Group? = null,
+    val feedCount: Int = 0,
     val targetGroup: Group? = null,
     val groups: List<Group> = emptyList(),
     val allAllowNotificationDialogVisible: Boolean = false,

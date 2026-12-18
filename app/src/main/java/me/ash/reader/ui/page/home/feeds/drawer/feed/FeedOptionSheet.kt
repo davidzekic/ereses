@@ -237,7 +237,7 @@ fun FeedOptionSheet(
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Subtitle(modifier = Modifier.padding(horizontal = 24.dp), text = text)
 }
 
@@ -249,7 +249,7 @@ private fun ToggleItem(icon: ImageVector, title: String, checked: Boolean, onTog
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.QuickAction(
+internal fun androidx.compose.foundation.layout.RowScope.QuickAction(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
