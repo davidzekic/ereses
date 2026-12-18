@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
@@ -29,11 +30,14 @@ fun LazyListScope.ArticleList(
     onMarkAboveAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onMarkBelowAsRead: ((ArticleWithFeed) -> Unit)? = null,
     onShare: ((ArticleWithFeed) -> Unit)? = null,
+    collapsedDates: Set<String> = emptySet(),
+    onToggleDate: (String) -> Unit = {},
 ) {
     // https://issuetracker.google.com/issues/193785330
     // FIXME: Using sticky header with paging-compose need to iterate through the entire list
     //  to figure out where to add sticky headers, which significantly impacts the performance
-    if (!isShowStickyHeader) {
+    // Collapsed days are left out of the list altogether, which also needs the full iteration.
+    if (!isShowStickyHeader && collapsedDates.isEmpty()) {
         items(
             count = pagingItems.itemCount,
             key = pagingItems.itemKey(::key),
@@ -67,17 +71,19 @@ fun LazyListScope.ArticleList(
                     if (item.showSpacer) {
                         Spacer(modifier = Modifier.height(32.dp))
                     }
-                    StickyHeader(item.date, isShowFeedIcon)
+                    StickyHeader(item.date, collapsed = false) { onToggleDate(item.date) }
                 }
 
                 else -> {}
             }
         }
     } else {
+        var collapsed = false
         for (index in 0 until pagingItems.itemCount) {
             val featured = index == 1 && pagingItems.peek(0) is ArticleFlowItem.Date
             when (val item = pagingItems.peek(index)) {
                 is ArticleFlowItem.Article -> {
+                    if (collapsed) continue
                     item(key = key(item), contentType = contentType(item)) {
                         val article = item.articleWithFeed.article
                         Box(Modifier.animateItem()) {
@@ -102,11 +108,19 @@ fun LazyListScope.ArticleList(
                 }
 
                 is ArticleFlowItem.Date -> {
-                    if (item.showSpacer) {
+                    // Collapsed days sit close together.
+                    if (item.showSpacer && !collapsed) {
                         item { Spacer(modifier = Modifier.height(32.dp)) }
                     }
-                    stickyHeader(key = key(item), contentType = contentType(item)) {
-                        StickyHeader(item.date, isShowFeedIcon)
+                    val isCollapsed = item.date in collapsedDates
+                    collapsed = isCollapsed
+                    val header: @Composable () -> Unit = {
+                        StickyHeader(item.date, isCollapsed) { onToggleDate(item.date) }
+                    }
+                    if (isShowStickyHeader) {
+                        stickyHeader(key = key(item), contentType = contentType(item)) { header() }
+                    } else {
+                        item(key = key(item), contentType = contentType(item)) { header() }
                     }
                 }
 

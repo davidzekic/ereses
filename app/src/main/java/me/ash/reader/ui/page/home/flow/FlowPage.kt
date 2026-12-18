@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -65,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import me.ash.reader.R
 import me.ash.reader.domain.data.PagerData
@@ -137,6 +137,15 @@ fun FlowPage(
 
     val listState = rememberSaveable(pagerData, saver = LazyListState.Saver) { LazyListState(0, 0) }
 
+    // Days whose articles are folded away under their date header.
+    var collapsedDates by
+        rememberSaveable(
+            stateSaver =
+                listSaver(save = { it.toList() }, restore = { it.toSet() })
+        ) {
+            mutableStateOf(emptySet<String>())
+        }
+
     val groupWithFeeds = viewModel.groupWithFeedsFlow.collectAsStateValue()
     val allFeeds = groupWithFeeds.flatMap { it.feeds }
     val selectedFeed =
@@ -196,12 +205,6 @@ fun FlowPage(
     var currentLoadAction: LoadAction? by remember { mutableStateOf(null) }
 
     val settleSpec = remember { spring<Float>(dampingRatio = Spring.DampingRatioLowBouncy) }
-
-    val lastVisibleIndex =
-        remember(listState) {
-            snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
-                .filterNotNull()
-        }
 
     val onToggleStarred: (ArticleWithFeed) -> Unit = remember {
         { article ->
@@ -270,7 +273,10 @@ fun FlowPage(
                     } ?: -1
 
                 if (index != -1) {
-                    listState.animateScrollToItem(index, scrollOffset = -200)
+                    listState.animateScrollToItem(
+                        index - itemList!!.countCollapsedBefore(index, collapsedDates),
+                        scrollOffset = -200,
+                    )
                 }
             }
         }
@@ -287,7 +293,10 @@ fun FlowPage(
                     } ?: -1
 
                 if (index != -1) {
-                    listState.requestScrollToItem(index, scrollOffset = -400)
+                    listState.requestScrollToItem(
+                        index - itemList!!.countCollapsedBefore(index, collapsedDates),
+                        scrollOffset = -400,
+                    )
                 }
             }
         }
@@ -431,15 +440,19 @@ fun FlowPage(
                                         ?.key
                                 val items = mutableListOf<ArticleWithFeed>()
                                 var found = false
+                                var collapsed = false
                                 val itemCount = pagingItems.itemCount
                                 for (index in 0 until itemCount) {
                                     pagingItems.peek(index).let {
+                                        if (it is ArticleFlowItem.Date) {
+                                            collapsed = it.date in collapsedDates
+                                        }
                                         if (it is ArticleFlowItem.Article) {
                                             if (it.articleWithFeed.article.id == firstItemKey) {
                                                 found = true
                                                 break
                                             }
-                                            items.add(it.articleWithFeed)
+                                            if (!collapsed) items.add(it.articleWithFeed)
                                         }
                                     }
                                 }
@@ -453,14 +466,15 @@ fun FlowPage(
                         }
                     }
 
-                    if (settings.flowArticleListDateStickyHeader.value) {
-                        LaunchedEffect(lastVisibleIndex) {
-                            lastVisibleIndex.collect {
-                                if (it in (pagingItems.itemCount - 25..pagingItems.itemCount - 1)) {
-                                    pagingItems.get(it)
-                                }
+                    // Only composing an item makes paging load more, and the dated list composes
+                    // from a snapshot, so ask for the last loaded one when the end comes near.
+                    LaunchedEffect(pagingItems, listState) {
+                        snapshotFlow {
+                                val info = listState.layoutInfo
+                                val last = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+                                if (last >= info.totalItemsCount - 25) pagingItems.itemCount else 0
                             }
-                        }
+                            .collect { if (it > 0) pagingItems[it - 1] }
                     }
 
                     val listState = remember(pager) { listState }
@@ -622,6 +636,26 @@ fun FlowPage(
                                 onMarkAboveAsRead = onMarkAboveAsRead,
                                 onMarkBelowAsRead = onMarkBelowAsRead,
                                 onShare = onShare,
+                                collapsedDates = collapsedDates,
+                                onToggleDate = { date ->
+                                    if (date in collapsedDates) {
+                                        collapsedDates = collapsedDates - date
+                                    } else {
+                                        // Folding the day being read would otherwise leave the
+                                        // list somewhere in an older one, so stay on its header.
+                                        val header =
+                                            listState.layoutInfo.visibleItemsInfo
+                                                .firstOrNull { it.key == date }
+                                                ?.index
+                                        if (
+                                            header != null &&
+                                                listState.firstVisibleItemIndex >= header
+                                        ) {
+                                            listState.requestScrollToItem(header)
+                                        }
+                                        collapsedDates = collapsedDates + date
+                                    }
+                                },
                             )
                             item {
                                 Spacer(modifier = Modifier.height(128.dp))
@@ -688,5 +722,17 @@ fun FlowPage(
                         ),
             )
         }
+    }
+}
+
+/** How many articles of collapsed days come before [index], and so are missing from the list. */
+private fun List<ArticleFlowItem?>.countCollapsedBefore(
+    index: Int,
+    collapsedDates: Set<String>,
+): Int {
+    var collapsed = false
+    return take(index).count {
+        if (it is ArticleFlowItem.Date) collapsed = it.date in collapsedDates
+        collapsed && it is ArticleFlowItem.Article
     }
 }
