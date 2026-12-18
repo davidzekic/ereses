@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import me.ash.reader.ui.theme.SmoothCornerShape
 
 /**
- * The window the article list scrolls inside: its top corners are rounded and line up with the card
+ * The window the article list scrolls inside: its top corners are rounded like the date chips and line up with the card
  * edges, so cards leaving the screen slide under a soft edge instead of being cut off flat. The
  * bottom is left open.
  */
@@ -23,10 +23,10 @@ object ScrollWindowShape : Shape {
         density: Density,
     ): Outline {
         val inset = with(density) { 16.dp.toPx() }
-        val radius = with(density) { 32.dp.toPx() }
+        val radius = with(density) { 18.dp.toPx() }
         // Taller than the viewport, which puts the bottom corners out of sight.
         val window =
-            SmoothCornerShape(32.dp)
+            SmoothCornerShape(18.dp)
                 .createOutline(
                     Size(size.width - 2 * inset, size.height + 2 * radius),
                     layoutDirection,
