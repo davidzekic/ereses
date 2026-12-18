@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.component.base.hideOnScroll
+import me.ash.reader.ui.component.base.rememberHideOnScrollState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.EnterExitState
 import me.ash.reader.domain.model.article.ArticleWithFeed
 import me.ash.reader.infrastructure.android.TextToSpeechManager
@@ -233,6 +236,7 @@ fun FeedsPage(
         if (importantSum.isEmpty()) null
         else groupWithFeedList.sumOf { (_, feeds) -> feeds.sumOf { it.important } }
     val gridState = rememberLazyGridState()
+    val bottomBarState = rememberHideOnScrollState()
 
     // What is being listened to takes the bar over from what was opened last.
     val speakingId = feedsViewModel.speakingArticleIdFlow.collectAsStateValue()
@@ -252,7 +256,7 @@ fun FeedsPage(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         content = { _ ->
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize().nestedScroll(bottomBarState.connection)) {
                 PullToRefreshBox(
                     state = syncingState,
                     isRefreshing = isSyncing,
@@ -360,6 +364,8 @@ fun FeedsPage(
                     modifier =
                         Modifier.align(Alignment.BottomCenter)
                             .fillMaxWidth()
+                            // Stays while something is being read aloud, for the controls.
+                            .hideOnScroll(bottomBarState.hidden && speakingId == null)
                             .windowInsetsPadding(WindowInsets.navigationBars)
                             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),

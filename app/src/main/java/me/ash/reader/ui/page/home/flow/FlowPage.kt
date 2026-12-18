@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.component.base.hideOnScroll
+import me.ash.reader.ui.component.base.rememberHideOnScrollState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
@@ -330,6 +333,9 @@ fun FlowPage(
         }
     }
 
+    val bottomBarState = rememberHideOnScrollState()
+    // Scrolling to the top from code is not a gesture, so being there brings the bar back too.
+    val isAtTop by remember(listState) { derivedStateOf { !listState.canScrollBackward } }
     val isHeaderScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val topBarContentHeight = 72.dp
     val topInset =
@@ -589,6 +595,7 @@ fun FlowPage(
                                             }
                                         },
                                     )
+                                    .nestedScroll(bottomBarState.connection)
                                     .fillMaxSize()
                                     .drawVerticalScrollIndicator(listState),
                             state = listState,
@@ -684,6 +691,7 @@ fun FlowPage(
                 Box(
                     modifier =
                         Modifier.fillMaxWidth()
+                            .hideOnScroll(bottomBarState.hidden && !isAtTop && !markAsRead)
                             .windowInsetsPadding(WindowInsets.navigationBars)
                             .padding(bottom = 16.dp),
                     contentAlignment = Alignment.Center,
