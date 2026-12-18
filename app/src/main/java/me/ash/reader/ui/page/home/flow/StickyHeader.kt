@@ -1,6 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
-import me.ash.reader.ui.theme.SmoothCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -34,7 +34,7 @@ fun StickyHeader(
     ) {
         Surface(
             onClick = onClick,
-            shape = SmoothCornerShape(12.dp),
+            shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.surface,
         ) {

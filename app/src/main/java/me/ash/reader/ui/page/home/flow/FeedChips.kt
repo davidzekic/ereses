@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.domain.model.feed.Feed
@@ -91,11 +92,13 @@ internal fun FeedChip(
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    horizontalPadding: Dp = 18.dp,
+    contentSpacing: Dp = 8.dp,
     content: @Composable () -> Unit,
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = rememberPressShape(interactionSource, rest = 18.dp, pressed = 12.dp)
+    val shape = rememberPressShape(interactionSource, rest = 24.dp, pressed = 12.dp)
     Surface(
         modifier = Modifier.semantics { this.selected = selected },
         shape = shape,
@@ -122,8 +125,8 @@ internal fun FeedChip(
                             },
                     )
                     .height(48.dp)
-                    .padding(horizontal = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(horizontal = horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(contentSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             content()

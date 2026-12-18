@@ -50,25 +50,25 @@ class Filter private constructor(
     companion object {
 
         val Starred = Filter(
-            index = 0,
+            index = 3,
             iconOutline = Icons.Outlined.Stars,
             iconFilled = Icons.Rounded.Stars,
         )
         val ReadLater = Filter(
-            index = 1,
+            index = 2,
             iconOutline = Icons.Outlined.WatchLater,
             iconFilled = Icons.Rounded.WatchLater,
         )
         val Unread = Filter(
-            index = 2,
+            index = 1,
             iconOutline = Icons.Outlined.MarkEmailUnread,
             iconFilled = Icons.Rounded.MarkEmailUnread,
         )
         val All = Filter(
-            index = 3,
+            index = 0,
             iconOutline = Icons.Outlined.Layers,
             iconFilled = Icons.Rounded.Layers,
         )
-        val values = listOf(Starred, ReadLater, Unread, All)
+        val values = listOf(All, Unread, ReadLater, Starred)
     }
 }

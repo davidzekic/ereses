@@ -19,6 +19,7 @@ sealed class InitialFilterPreference(val value: Int) : Preference() {
     object Starred : InitialFilterPreference(0)
     object Unread : InitialFilterPreference(1)
     object All : InitialFilterPreference(2)
+    object ReadLater : InitialFilterPreference(3)
 
     override fun put(context: Context, scope: CoroutineScope) {
         scope.launch {
@@ -34,6 +35,7 @@ sealed class InitialFilterPreference(val value: Int) : Preference() {
             Starred -> context.getString(R.string.starred)
             Unread -> context.getString(R.string.unread)
             All -> context.getString(R.string.all)
+            ReadLater -> context.getString(R.string.read_later)
         }
 
     fun toFilter(): Filter {
@@ -41,19 +43,21 @@ sealed class InitialFilterPreference(val value: Int) : Preference() {
             Starred -> Filter.Starred
             Unread -> Filter.Unread
             All -> Filter.All
+            ReadLater -> Filter.ReadLater
         }
     }
 
     companion object {
 
-        val default = Unread
-        val values = listOf(Starred, Unread, All)
+        val default = All
+        val values = listOf(All, Unread, ReadLater, Starred)
 
         fun fromPreferences(preferences: Preferences) =
             when (preferences[DataStoreKey.keys[initialFilter]?.key as Preferences.Key<Int>]) {
                 0 -> Starred
                 1 -> Unread
                 2 -> All
+                3 -> ReadLater
                 else -> default
             }
     }

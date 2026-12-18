@@ -102,11 +102,10 @@ fun FlowToolbar(
         expanded = true,
         modifier = modifier,
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-        shape = SmoothCornerShape(22.dp),
         floatingActionButton = {
             if (onMarkAllAsRead != null) {
                 FloatingToolbarDefaults.VibrantFloatingActionButton(
-                    shape = SmoothCornerShape(20.dp),
+                    shape = SmoothCornerShape(16.dp),
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     onClick = {

@@ -98,10 +98,9 @@ fun BottomBar(
                 HorizontalFloatingToolbar(
                     expanded = true,
                     colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-                    shape = SmoothCornerShape(22.dp),
                     floatingActionButton = {
                         FloatingToolbarDefaults.VibrantFloatingActionButton(
-                            shape = SmoothCornerShape(20.dp),
+                            shape = SmoothCornerShape(16.dp),
                             modifier = Modifier.alpha(if (isNextArticleAvailable) 1f else 0.4f),
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
