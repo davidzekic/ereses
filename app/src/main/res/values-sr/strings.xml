@@ -364,4 +364,8 @@
     <string name="view_all">Прикажи све</string>
     <string name="read_later">Касније</string>
     <string name="remove_from_read_later">Уклони из „Касније“</string>
+    <string name="manage">Управљај</string>
+    <string name="account_local_hint">Фидови се чувају на овом уређају. Пријава није потребна.</string>
+    <string name="account_server_hint">Пријавите се адресом и налогом свог сервера.</string>
+    <string name="advanced_options">Напредно</string>
 </resources>

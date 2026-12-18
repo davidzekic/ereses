@@ -151,6 +151,7 @@ fun FeedsPage(
     navigationToFlow: () -> Unit,
     navigateToArticle: (String) -> Unit,
     navigateToAccountList: () -> Unit,
+    navigateToAddAccount: () -> Unit = {},
     navigateToAccountDetail: (Int) -> Unit,
 ) {
     var accountTabVisible by remember { mutableStateOf(false) }
@@ -405,6 +406,10 @@ fun FeedsPage(
         onClickSettings = {
             accountTabVisible = false
             navigateToAccountDetail(currentAccountId!!)
+        },
+        onClickAdd = {
+            accountTabVisible = false
+            navigateToAddAccount()
         },
         onClickManage = {
             accountTabVisible = false

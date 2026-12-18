@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.settings.accounts.addition
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.LocalContentColor
 import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -61,9 +64,11 @@ fun AddGoogleReaderAccountDialog(
     var googleReaderClientCertificateAlias by rememberSaveable { mutableStateOf("") }
 
     RYDialog(
-        modifier = Modifier.padding(horizontal = 44.dp),
+        // The form scrolls inside whatever the keyboard leaves free.
+        modifier = Modifier.systemBarsPadding().imePadding().padding(16.dp),
         visible = uiState.addGoogleReaderAccountDialogVisible,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         onDismissRequest = {
             focusManager.clearFocus()
             accountViewModel.cancelAdd()
@@ -73,7 +78,7 @@ fun AddGoogleReaderAccountDialog(
             if (accountUiState.isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalContentColor.current,
                 )
             } else {
                 Icon(
@@ -92,6 +97,8 @@ fun AddGoogleReaderAccountDialog(
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.account_server_hint))
+                Spacer(modifier = Modifier.height(6.dp))
                 Spacer(modifier = Modifier.height(10.dp))
                 RYOutlineTextField(
                     modifier = Modifier.fillMaxWidth(),
@@ -99,7 +106,7 @@ fun AddGoogleReaderAccountDialog(
                     value = googleReaderServerUrl,
                     onValueChange = { googleReaderServerUrl = it },
                     label = stringResource(R.string.server_url),
-                    placeholder = "https://demo.freshrss.org/api/greader.php",
+                    placeholder = "https://…/api/greader.php",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -124,11 +131,8 @@ fun AddGoogleReaderAccountDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                CertificateSelector(
-                    value = googleReaderClientCertificateAlias,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    googleReaderClientCertificateAlias = it
+                AdvancedSection {
+                    CertificateSelector(value = googleReaderClientCertificateAlias) { googleReaderClientCertificateAlias = it }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
             }

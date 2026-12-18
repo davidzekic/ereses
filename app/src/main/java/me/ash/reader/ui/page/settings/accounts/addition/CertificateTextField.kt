@@ -1,5 +1,14 @@
 package me.ash.reader.ui.page.settings.accounts.addition
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import android.app.Activity
 import android.security.KeyChain
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,4 +73,20 @@ fun CertificateSelector(
         }, modifier = modifier
             .fillMaxWidth()
     )
+}
+/** Rarely needed settings, folded away until asked for. */
+@Composable
+fun AdvancedSection(content: @Composable () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column {
+        TextButton(onClick = { expanded = !expanded }) {
+            Text(stringResource(R.string.advanced_options))
+            Icon(
+                imageVector =
+                    if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = null,
+            )
+        }
+        AnimatedVisibility(visible = expanded) { content() }
+    }
 }

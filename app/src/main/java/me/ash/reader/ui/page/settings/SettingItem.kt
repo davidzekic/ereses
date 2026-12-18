@@ -77,7 +77,7 @@ fun SettingItem(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (icon != null) {
+            if (icon != null || iconPainter != null) {
                 Box(
                     modifier =
                         Modifier.padding(end = 16.dp)
@@ -86,22 +86,17 @@ fun SettingItem(
                             .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = title,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-            } else {
-                iconPainter?.let {
-                    Icon(
-                        modifier = Modifier
-                            .padding(end = 24.dp)
-                            .size(24.dp),
-                        painter = it,
-                        contentDescription = title,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    val tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    if (icon != null) {
+                        Icon(imageVector = icon, contentDescription = title, tint = tint)
+                    } else if (iconPainter != null) {
+                        Icon(
+                            modifier = Modifier.size(24.dp),
+                            painter = iconPainter,
+                            contentDescription = title,
+                            tint = tint,
+                        )
+                    }
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
