@@ -48,15 +48,14 @@ import me.ash.reader.ui.theme.HeroFontFamily
 fun FlowHeroHeader(
     title: String,
     subtitle: String?,
-    titleModifier: Modifier = Modifier,
-    subtitleModifier: Modifier = Modifier,
+    headingModifier: Modifier = Modifier,
 ) {
     androidx.compose.foundation.layout.Column(
         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
     ) {
+      androidx.compose.foundation.layout.Column(modifier = headingModifier.fillMaxWidth()) {
         BasicText(
             text = title,
-            modifier = titleModifier,
             style =
                 TextStyle(
                     fontFamily = HeroFontFamily,
@@ -76,11 +75,11 @@ fun FlowHeroHeader(
             Spacer(Modifier.height(10.dp))
             Text(
                 text = subtitle,
-                modifier = subtitleModifier,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
             )
         }
+      }
     }
 }
 

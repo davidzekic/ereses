@@ -83,6 +83,8 @@ import me.ash.reader.infrastructure.preference.PullToLoadNextFeedPreference
 import me.ash.reader.infrastructure.preference.SortUnreadArticlesPreference
 import me.ash.reader.ui.component.base.RYExtensibleVisibility
 import me.ash.reader.ui.component.base.RYScaffold
+import me.ash.reader.ui.component.base.ScrollWindow
+import me.ash.reader.ui.component.base.fadeAtTop
 import me.ash.reader.ui.component.scrollbar.VerticalScrollIndicatorFactory
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
 import me.ash.reader.ui.component.scrollbar.scrollIndicator
@@ -535,12 +537,12 @@ fun FlowPage(
                             )
                             .also { currentPullToLoadState = it }
 
-                    Box(
+                    ScrollWindow(
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
                         modifier =
                             Modifier.fillMaxSize()
                                 // The mark-as-read bar already sits below the top bar.
-                                .padding(top = if (markAsRead) 0.dp else topInset)
-                                .clip(ScrollWindowShape)
+                                .padding(top = if (markAsRead) 0.dp else topInset),
                     ) {
                         LazyColumn(
                             modifier =
@@ -576,8 +578,7 @@ fun FlowPage(
                                             if (filterState.group != null || filterState.feed != null) {
                                                 filterState.filter.toName()
                                             } else null,
-                                        titleModifier = Modifier.shrinkAtTop(listState),
-                                        subtitleModifier = Modifier.shrinkAtTop(listState),
+                                        headingModifier = Modifier.fadeAtTop(restOffset = 8.dp),
                                     )
                                     if (chipFeeds.isNotEmpty()) {
                                         FeedChips(
@@ -590,8 +591,7 @@ fun FlowPage(
                                                     feedDrawerState.show()
                                                 }
                                             },
-                                            modifier =
-                                                Modifier.shrinkAtTop(listState).padding(bottom = 16.dp),
+                                            modifier = Modifier.padding(bottom = 16.dp),
                                         )
                                     }
                                 }

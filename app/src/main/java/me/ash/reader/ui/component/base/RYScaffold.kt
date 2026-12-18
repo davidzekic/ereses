@@ -39,6 +39,11 @@ fun RYScaffold(
     floatingActionButton: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit = {},
 ) {
+    val pageColor =
+        MaterialTheme.colorScheme.surfaceColorAtElevation(
+            containerTonalElevation,
+            color = containerColor,
+        ) onDark MaterialTheme.colorScheme.surface
     Scaffold(
         modifier =
             modifier.background(
@@ -47,11 +52,7 @@ fun RYScaffold(
                     color = containerColor,
                 )
             ),
-        containerColor =
-            MaterialTheme.colorScheme.surfaceColorAtElevation(
-                containerTonalElevation,
-                color = containerColor,
-            ) onDark MaterialTheme.colorScheme.surface,
+        containerColor = pageColor,
         topBar = {
             if (topBar != null) topBar()
             else if (navigationIcon != null || actions != null) {
@@ -85,8 +86,12 @@ fun RYScaffold(
                         end = it.calculateEndPadding(layoutDirection),
                     )
             ) {
-                if (!contentBehindTopBar) Spacer(modifier = Modifier.height(it.calculateTopPadding()))
-                content()
+                if (contentBehindTopBar) {
+                    content()
+                } else {
+                    Spacer(modifier = Modifier.height(it.calculateTopPadding()))
+                    ScrollWindow(color = pageColor) { Column { content() } }
+                }
             }
         },
         bottomBar = { bottomBar?.invoke() },

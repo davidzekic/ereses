@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ import kotlin.math.roundToInt
 import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.*
 import me.ash.reader.ui.component.base.DisplayText
+import me.ash.reader.ui.component.base.drawWindowCorners
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.base.RYSwitch
@@ -419,10 +421,16 @@ private fun ArticlePreview() {
     val font = LocalReadingFonts.current.asFontFamily(context, LocalReadingTextRoundness.current)
     val lineHeight = LocalReadingTextLineHeight.current
 
+    val surface = MaterialTheme.colorScheme.surface
     Box(
         modifier =
             Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
+                // The rest of the page scrolls under the preview, so it gets rounded corners too.
+                .drawWithContent {
+                    drawContent()
+                    drawWindowCorners(surface, size.height)
+                }
+                .background(surface)
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 12.dp)
     ) {

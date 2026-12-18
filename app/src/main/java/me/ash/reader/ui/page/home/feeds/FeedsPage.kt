@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
@@ -83,6 +84,7 @@ import me.ash.reader.infrastructure.preference.LocalSkipVersionNumber
 import me.ash.reader.ui.component.base.HeroTitle
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
+import me.ash.reader.ui.component.base.ScrollWindow
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.currentAccountId
@@ -240,16 +242,15 @@ fun FeedsPage(
                         )
                     },
                 ) {
+                    ScrollWindow(
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                    ) {
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(2),
                         state = gridState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding =
-                            PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-                            ),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -318,6 +319,7 @@ fun FeedsPage(
                                 )
                             }
                         }
+                    }
                     }
                 }
 

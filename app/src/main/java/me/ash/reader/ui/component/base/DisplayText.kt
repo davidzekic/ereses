@@ -30,6 +30,7 @@ fun DisplayText(
                 .fillMaxWidth()
                 .alphaIndicationClickable(enabled = onTextClick != null) { onTextClick?.invoke() }
                 .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 16.dp)
+                .fadeAtTop(restOffset = 16.dp)
     ) {
         BasicText(
             text = text,
