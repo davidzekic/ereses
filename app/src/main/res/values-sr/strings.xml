@@ -368,4 +368,15 @@
     <string name="account_local_hint">Фидови се чувају на овом уређају. Пријава није потребна.</string>
     <string name="account_server_hint">Пријавите се адресом и налогом свог сервера.</string>
     <string name="advanced_options">Напредно</string>
+    <string name="toast_marked_read">Означено као прочитано</string>
+    <string name="toast_marked_unread">Означено као непрочитано</string>
+    <string name="toast_starred">Означено звездицом</string>
+    <string name="toast_unstarred">Звездица уклоњена</string>
+    <string name="toast_added_read_later">Сачувано за касније</string>
+    <string name="toast_removed_read_later">Уклоњено из „Касније“</string>
+    <string name="toast_full_content">Приказан комплетан садржај</string>
+    <string name="toast_summary_content">Приказан сажетак</string>
+    <string name="no_next_article">Нема следећег чланка</string>
+    <string name="previous_paragraph">Претходни пасус</string>
+    <string name="next_paragraph">Следећи пасус</string>
 </resources>

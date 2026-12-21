@@ -72,6 +72,9 @@ class TextToSpeechManager @Inject constructor(
 
     private var segments = emptyList<String>()
 
+    // Paragraph being spoken (0-based); where pause, resume and skip pick up.
+    private var position = 0
+
     // Tells callbacks of a run that has since been stopped apart from the current one.
     private var run = 0
 
@@ -95,7 +98,7 @@ class TextToSpeechManager @Inject constructor(
                     .firstOrNull()?.locale
         }
 
-        segments = text.split("\n").filterNot { it.isBlank() }
+        segments = text.split("\n").filterNot { it.isBlank() }.flatMap { it.toSentenceChunks() }
         if (segments.isEmpty()) {
             state = State.Idle
             return
@@ -107,11 +110,13 @@ class TextToSpeechManager @Inject constructor(
     private fun speakFrom(start: Int) {
         val total = segments.size
         val thisRun = ++run
-        state = State.Reading(start, total)
+        position = start
+        state = State.Reading(start + 1, total)
 
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 val index = utteranceId.segmentOf(thisRun) ?: return
+                position = index - 1
                 state = State.Reading(index, total)
             }
 
@@ -141,13 +146,27 @@ class TextToSpeechManager @Inject constructor(
         val reading = state as? State.Reading ?: return
         run++
         tts.stop()
-        state = State.Paused(reading.current, reading.total)
+        state = State.Paused(position + 1, reading.total)
     }
 
     /** Picks up from the start of the paragraph that was interrupted. */
     fun resume() {
-        val paused = state as? State.Paused ?: return
-        speakFrom((paused.current - 1).coerceAtLeast(0))
+        if (state !is State.Paused) return
+        speakFrom(position.coerceIn(0, segments.lastIndex))
+    }
+
+    /** Jumps a paragraph forward or back; keeps a paused read paused. */
+    fun skip(by: Int) {
+        val wasPaused = state is State.Paused
+        if (state !is State.Reading && !wasPaused) return
+        val target = (position + by).coerceIn(0, segments.lastIndex)
+        if (wasPaused) {
+            position = target
+            state = State.Paused(target + 1, segments.size)
+        } else {
+            tts.stop()
+            speakFrom(target)
+        }
     }
 
     fun stop() {
@@ -156,6 +175,31 @@ class TextToSpeechManager @Inject constructor(
         state = State.Idle
         _articleIdFlow.value = null
     }
+}
+
+/**
+ * Cuts a paragraph into sentences, merged up to [max] characters. Pause, resume and skip work on
+ * these, so a long paragraph (or a whole article in one block) is not restarted from its top.
+ */
+private fun String.toSentenceChunks(max: Int = 300): List<String> {
+    val iterator = java.text.BreakIterator.getSentenceInstance()
+    iterator.setText(this)
+    val chunks = mutableListOf<String>()
+    val current = StringBuilder()
+    var start = iterator.first()
+    var end = iterator.next()
+    while (end != java.text.BreakIterator.DONE) {
+        val sentence = substring(start, end)
+        if (current.isNotEmpty() && current.length + sentence.length > max) {
+            chunks += current.toString().trim()
+            current.clear()
+        }
+        current.append(sentence)
+        start = end
+        end = iterator.next()
+    }
+    if (current.isNotBlank()) chunks += current.toString().trim()
+    return chunks.filter { it.isNotBlank() }.flatMap { it.chunked(3000) }
 }
 
 @RequiresApi(Build.VERSION_CODES.Q)

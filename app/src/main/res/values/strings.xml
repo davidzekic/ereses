@@ -450,4 +450,15 @@
     <string name="account_local_hint">Feeds are kept on this device. No sign-in needed.</string>
     <string name="account_server_hint">Sign in with the address and account of your server.</string>
     <string name="advanced_options">Advanced</string>
+    <string name="toast_marked_read">Marked as read</string>
+    <string name="toast_marked_unread">Marked as unread</string>
+    <string name="toast_starred">Starred</string>
+    <string name="toast_unstarred">Star removed</string>
+    <string name="toast_added_read_later">Saved for later</string>
+    <string name="toast_removed_read_later">Removed from read later</string>
+    <string name="toast_full_content">Showing full content</string>
+    <string name="toast_summary_content">Showing feed summary</string>
+    <string name="no_next_article">No next article</string>
+    <string name="previous_paragraph">Previous paragraph</string>
+    <string name="next_paragraph">Next paragraph</string>
 </resources>

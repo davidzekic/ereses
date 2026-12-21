@@ -52,6 +52,7 @@ import kotlin.math.abs
 import kotlinx.coroutines.launch
 import me.ash.reader.R
 import me.ash.reader.infrastructure.android.TextToSpeechManager
+import me.ash.reader.ui.page.home.reading.tts.TtsPlayer
 import me.ash.reader.infrastructure.preference.LocalPullToSwitchArticle
 import me.ash.reader.infrastructure.preference.LocalReadingAutoHideToolbar
 import me.ash.reader.infrastructure.preference.LocalReadingBoldCharacters
@@ -133,6 +134,9 @@ fun ReadingPage(
                         // Content
                         AnimatedContent(
                             targetState = readerState,
+                            contentKey = {
+                                it.articleId to (it.content is ReaderState.FullContent || it.content is ReaderState.Error)
+                            },
                             transitionSpec = {
                                 val direction =
                                     when {
@@ -182,8 +186,7 @@ fun ReadingPage(
                             },
                             label = "",
                         ) {
-                            remember { it }
-                                .run {
+                            it.run {
                                     val state =
                                         rememberPullToLoadState(
                                             key = content,
@@ -292,7 +295,6 @@ fun ReadingPage(
                             isUnread = readingUiState.isUnread,
                             isStarred = readingUiState.isStarred,
                             isReadLater = readingUiState.isReadLater,
-                            isNextArticleAvailable = isNextArticleAvailable,
                             isFullContent =
                                 readerState.content is ReaderState.FullContent ||
                                     readerState.content is ReaderState.Error,
@@ -302,12 +304,6 @@ fun ReadingPage(
                             onReadLater = { saved ->
                                 readerState.articleId?.let {
                                     viewModel.updateReadLaterStatus(it, saved)
-                                }
-                            },
-                            onNextArticle = {
-                                readerState.nextArticle?.let {
-                                    val (id, index) = it
-                                    onLoadArticle(id, index)
                                 }
                             },
                             onFullContent = {
@@ -320,6 +316,20 @@ fun ReadingPage(
                                     readerState.content.text ?: return@BottomBar,
                                     readerState.articleId,
                                 )
+                            },
+                            ttsPlayer = {
+                                val speech = viewModel.textToSpeechManager.stateFlow.collectAsStateValue()
+                                val speakingId =
+                                    viewModel.textToSpeechManager.articleIdFlow.collectAsStateValue()
+                                if (speakingId == readerState.articleId) {
+                                    TtsPlayer(
+                                        state = speech,
+                                        onPause = { viewModel.textToSpeechManager.pause() },
+                                        onResume = { viewModel.textToSpeechManager.resume() },
+                                        onSkip = { viewModel.textToSpeechManager.skip(it) },
+                                        onStop = { viewModel.textToSpeechManager.stop() },
+                                    )
+                                }
                             },
                             ttsButton = {
                                 TtsButton(
@@ -337,7 +347,7 @@ fun ReadingPage(
                                             }
 
                                             is TextToSpeechManager.State.Reading -> {
-                                                viewModel.textToSpeechManager.stop()
+                                                viewModel.textToSpeechManager.pause()
                                             }
 
                                             is TextToSpeechManager.State.Paused -> {
@@ -349,8 +359,18 @@ fun ReadingPage(
                                             }
                                         }
                                     },
-                                    state =
-                                        viewModel.textToSpeechManager.stateFlow.collectAsStateValue(),
+                                    state = run {
+                                        val speech =
+                                            viewModel.textToSpeechManager.stateFlow
+                                                .collectAsStateValue()
+                                        val speakingId =
+                                            viewModel.textToSpeechManager.articleIdFlow
+                                                .collectAsStateValue()
+                                        // Another article being read is not this one's to pause.
+                                        if (speakingId == null || speakingId == readerState.articleId)
+                                            speech
+                                        else TextToSpeechManager.State.Idle
+                                    },
                                 )
                             },
                         )

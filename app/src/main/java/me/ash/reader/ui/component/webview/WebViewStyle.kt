@@ -9,7 +9,8 @@ object WebViewStyle {
     ): String = if (fontPath != null) """
         @font-face {
             font-family: external;
-            src: url("file://$fontPath")
+            src: url("file://$fontPath");
+            font-display: block;
         }
     """.trimIndent() else ""
 
@@ -42,6 +43,8 @@ object WebViewStyle {
         selectionBgColor: Int,
     ): String = """
 ${applyFontFace(fontPath)}
+html:not(.ready) article { opacity: 0; }
+html.ready article { opacity: 1; transition: opacity 500ms ease-out; }
 :root {
     ${applyFontFamily(fontPath)}
     --roundness: $roundness;

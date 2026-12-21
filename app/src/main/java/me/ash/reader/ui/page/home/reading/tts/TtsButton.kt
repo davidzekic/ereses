@@ -3,27 +3,30 @@ package me.ash.reader.ui.page.home.reading.tts
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,126 +35,143 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.infrastructure.android.TextToSpeechManager
-import me.ash.reader.ui.motion.Direction
-import me.ash.reader.ui.motion.sharedYAxisTransitionSlow
+import me.ash.reader.ui.theme.SmoothCornerShape
 
+/**
+ * Starts reading aloud; once it runs, pauses and resumes. Long press opens the system TTS settings
+ * when idle. Stopping and skipping live in [TtsPlayer].
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TtsButton(
     modifier: Modifier = Modifier,
     onClick: (TextToSpeechManager.State) -> Unit,
-    state: TextToSpeechManager.State
+    state: TextToSpeechManager.State,
 ) {
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
-    val motionScheme = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = state,
-        contentKey = { it is TextToSpeechManager.State.Reading },
-        transitionSpec = {
-            sharedYAxisTransitionSlow(
-                direction = if (targetState is TextToSpeechManager.State.Reading) Direction.Forward else Direction.Backward,
-                motionScheme = motionScheme
-            )
-        }) { state ->
+    val active =
+        state is TextToSpeechManager.State.Reading || state is TextToSpeechManager.State.Paused
+    val progress =
         when (state) {
-            is TextToSpeechManager.State.Reading -> {
-                Box(
-                    modifier = modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = {
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onClick(state)
-                        }),
-                    contentAlignment = Alignment.Center
-                ) {
-                    TtsProgressIndicator(
-                        { state.progress },
-                        modifier = Modifier
-                    )
-                    Icon(
-                        Icons.Rounded.Stop,
-                        null,
-                        modifier = Modifier.size(14.dp),
-                        tint = androidx.compose.material3.LocalContentColor.current
-                    )
-                }
-            }
+            is TextToSpeechManager.State.Reading -> state.progress
+            is TextToSpeechManager.State.Paused -> state.current.toFloat() / state.total
+            else -> 0f
+        }
+    val animatedProgress by
+        animateFloatAsState(progress, ProgressIndicatorDefaults.ProgressAnimationSpec, label = "tts")
 
-            else -> {
-                Box(
-                    modifier = modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .combinedClickable(onClick = {
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onClick(state)
-                        }, onLongClick = {
-                            try {
-                                val intent = Intent().apply {
+    Box(
+        modifier =
+            modifier
+                .size(48.dp)
+                .clip(SmoothCornerShape(16.dp))
+                .combinedClickable(
+                    onClick = {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onClick(state)
+                    },
+                    onLongClick = {
+                        try {
+                            context.startActivity(
+                                Intent().apply {
                                     action = "com.android.settings.TTS_SETTINGS"
                                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                 }
-                                context.startActivity(intent)
-                            } catch (e: ActivityNotFoundException) {
-                                Toast.makeText(
-                                    context,
-                                    "TTS settings screen not found.",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }), contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Headphones,
-                        stringResource(R.string.read_aloud),
-                        tint = androidx.compose.material3.LocalContentColor.current
-                    )
-                }
+                            )
+                        } catch (e: ActivityNotFoundException) {
+                            Toast.makeText(context, "TTS settings screen not found.", Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    },
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (active) {
+            CircularProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier.size(40.dp),
+                gapSize = 0.dp,
+                strokeCap = StrokeCap.Butt,
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
+                strokeWidth = 3.dp,
+            )
+        }
+        Icon(
+            imageVector =
+                when (state) {
+                    is TextToSpeechManager.State.Reading -> Icons.Rounded.Pause
+                    is TextToSpeechManager.State.Paused -> Icons.Rounded.PlayArrow
+                    else -> Icons.Outlined.Headphones
+                },
+            contentDescription =
+                stringResource(
+                    when (state) {
+                        is TextToSpeechManager.State.Reading -> R.string.pause
+                        is TextToSpeechManager.State.Paused -> R.string.play
+                        else -> R.string.read_aloud
+                    }
+                ),
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Skip, pause or resume, and stop; shown while an article is being read aloud. */
+@Composable
+fun TtsPlayer(
+    state: TextToSpeechManager.State,
+    modifier: Modifier = Modifier,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onSkip: (by: Int) -> Unit,
+    onStop: () -> Unit,
+) {
+    val reading = state is TextToSpeechManager.State.Reading
+    val (current, total) =
+        when (state) {
+            is TextToSpeechManager.State.Reading -> state.current to state.total
+            is TextToSpeechManager.State.Paused -> state.current to state.total
+            else -> return
+        }
+    Surface(
+        modifier = modifier,
+        shape = SmoothCornerShape(16.dp + 8.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 3.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = { onSkip(-1) }) {
+                Icon(Icons.Rounded.FastRewind, stringResource(R.string.previous_paragraph))
+            }
+            IconButton(onClick = if (reading) onPause else onResume) {
+                Icon(
+                    imageVector = if (reading) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = stringResource(if (reading) R.string.pause else R.string.play),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            IconButton(onClick = { onSkip(1) }) {
+                Icon(Icons.Rounded.FastForward, stringResource(R.string.next_paragraph))
+            }
+            Text(
+                text = "$current / $total",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.width(56.dp).padding(horizontal = 4.dp),
+            )
+            IconButton(onClick = onStop) {
+                Icon(Icons.Rounded.Close, stringResource(R.string.stop))
             }
         }
     }
-
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun TtsProgressIndicator(progress: (() -> Float), modifier: Modifier = Modifier) {
-
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress(),
-        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec
-    )
-    CircularProgressIndicator(
-        progress = { animatedProgress },
-        modifier = modifier.size(24.dp),
-        gapSize = 0.dp,
-        strokeCap = StrokeCap.Butt,
-        trackColor = MaterialTheme.colorScheme.outlineVariant,
-        strokeWidth = 3.dp
-    )
-}
-
-@Preview
-@Composable
-private fun Preview() {
-    Column {
-        TtsProgressIndicator({ .5f })
-//        TtsButton(onClick = {}, state = TextToSpeechManager.State.Idle)
-//        TtsButton(onClick = {}, state = TextToSpeechManager.State.Reading(2, 4))
-        var state: TextToSpeechManager.State by remember { mutableStateOf(TextToSpeechManager.State.Idle) }
-        TtsButton(onClick = {
-            state = if (state == TextToSpeechManager.State.Idle) {
-                TextToSpeechManager.State.Reading(2, 4)
-            } else {
-                TextToSpeechManager.State.Idle
-            }
-        }, state = state)
-    }
-
 }
