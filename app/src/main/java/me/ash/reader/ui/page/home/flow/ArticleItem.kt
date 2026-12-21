@@ -32,13 +32,11 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Circle
-import androidx.compose.material.icons.outlined.FiberManualRecord
+import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.CheckCircleOutline
-import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.MarkEmailUnread
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
@@ -547,7 +545,7 @@ private fun swipeActionIcon(
         remember(isStarred) { if (isStarred) Icons.Outlined.StarOutline else Icons.Rounded.Star }
 
     val readImageVector =
-        remember(isRead) { if (isRead) Icons.Outlined.Circle else Icons.Rounded.CheckCircleOutline }
+        remember(isRead) { if (isRead) Icons.Outlined.MarkEmailUnread else Icons.Rounded.MarkEmailUnread }
 
     return remember(direction) {
         when (direction) {
@@ -625,7 +623,7 @@ fun ArticleItemMenuContent(
 
     val readImageVector =
         remember(isRead) {
-            if (isRead) Icons.Outlined.FiberManualRecord else Icons.Rounded.FiberManualRecord
+            if (isRead) Icons.Outlined.MarkEmailUnread else Icons.Rounded.MarkEmailUnread
         }
 
     val starText =

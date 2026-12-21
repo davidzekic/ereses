@@ -25,8 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.automirrored.rounded.Article
-import androidx.compose.material.icons.filled.FiberManualRecord
-import androidx.compose.material.icons.outlined.FiberManualRecord
+import androidx.compose.material.icons.rounded.MarkEmailUnread
+import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Star
@@ -120,8 +120,8 @@ fun BottomBar(
                 ) {
                     ToolbarToggle(
                         checked = isUnread,
-                        onIcon = Icons.Filled.FiberManualRecord,
-                        offIcon = Icons.Outlined.FiberManualRecord,
+                        onIcon = Icons.Rounded.MarkEmailUnread,
+                        offIcon = Icons.Outlined.MarkEmailUnread,
                         contentDescription =
                             stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
                     ) {
