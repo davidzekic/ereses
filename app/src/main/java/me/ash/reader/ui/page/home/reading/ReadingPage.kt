@@ -321,15 +321,19 @@ fun ReadingPage(
                                 val speech = viewModel.textToSpeechManager.stateFlow.collectAsStateValue()
                                 val speakingId =
                                     viewModel.textToSpeechManager.articleIdFlow.collectAsStateValue()
-                                if (speakingId == readerState.articleId) {
-                                    TtsPlayer(
-                                        state = speech,
-                                        onPause = { viewModel.textToSpeechManager.pause() },
-                                        onResume = { viewModel.textToSpeechManager.resume() },
-                                        onSkip = { viewModel.textToSpeechManager.skip(it) },
-                                        onStop = { viewModel.textToSpeechManager.stop() },
-                                    )
-                                }
+                                TtsPlayer(
+                                    // Another article's reading has no player here.
+                                    state =
+                                        if (speakingId == readerState.articleId) speech
+                                        else TextToSpeechManager.State.Idle,
+                                    rate = viewModel.textToSpeechManager.rateFlow.collectAsStateValue(),
+                                    onSeek = { viewModel.textToSpeechManager.seekTo(it) },
+                                    onRate = { viewModel.textToSpeechManager.setRate(it) },
+                                    onPause = { viewModel.textToSpeechManager.pause() },
+                                    onResume = { viewModel.textToSpeechManager.resume() },
+                                    onSkip = { viewModel.textToSpeechManager.skip(it) },
+                                    onStop = { viewModel.textToSpeechManager.stop() },
+                                )
                             },
                             ttsButton = {
                                 TtsButton(

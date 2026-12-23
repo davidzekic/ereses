@@ -84,6 +84,18 @@ class FeedsViewModel @Inject constructor(
 
     fun stopSpeech() = textToSpeechManager.stop()
 
+    val speechRateFlow = textToSpeechManager.rateFlow
+
+    val homePlayerShownFlow = textToSpeechManager.homePlayerShownFlow
+
+    fun setHomePlayerShown(shown: Boolean) = textToSpeechManager.setHomePlayerShown(shown)
+
+    fun skipSpeech(by: Int) = textToSpeechManager.skip(by)
+
+    fun seekSpeech(progress: Float) = textToSpeechManager.seekTo(progress)
+
+    fun setSpeechRate(rate: Float) = textToSpeechManager.setRate(rate)
+
     private val _feedsUiState =
         MutableStateFlow(FeedsUiState())
     val feedsUiState: StateFlow<FeedsUiState> = _feedsUiState.asStateFlow()

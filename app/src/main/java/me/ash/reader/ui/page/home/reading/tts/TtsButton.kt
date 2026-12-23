@@ -1,14 +1,40 @@
 package me.ash.reader.ui.page.home.reading.tts
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateDpAsState
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
+import android.text.format.DateUtils
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import java.math.BigDecimal
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Headphones
@@ -38,6 +64,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.infrastructure.android.TextToSpeechManager
+import me.ash.reader.ui.page.home.reading.ToolbarButtonShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 
 /**
@@ -58,7 +85,7 @@ fun TtsButton(
     val progress =
         when (state) {
             is TextToSpeechManager.State.Reading -> state.progress
-            is TextToSpeechManager.State.Paused -> state.current.toFloat() / state.total
+            is TextToSpeechManager.State.Paused -> state.progress
             else -> 0f
         }
     val animatedProgress by
@@ -122,55 +149,192 @@ fun TtsButton(
     }
 }
 
-/** Skip, pause or resume, and stop; shown while an article is being read aloud. */
+private val SpeechRates = listOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+
+/** The floating player above the reading toolbar. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TtsPlayer(
     state: TextToSpeechManager.State,
+    rate: Float,
     modifier: Modifier = Modifier,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onSkip: (by: Int) -> Unit,
+    onSeek: (progress: Float) -> Unit,
+    onRate: (rate: Float) -> Unit,
     onStop: () -> Unit,
 ) {
-    val reading = state is TextToSpeechManager.State.Reading
-    val (current, total) =
-        when (state) {
-            is TextToSpeechManager.State.Reading -> state.current to state.total
-            is TextToSpeechManager.State.Paused -> state.current to state.total
-            else -> return
-        }
+    val active = state.isActive
+    val shown = rememberLastActive(state)
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = active,
+        enter =
+            slideInVertically(motion.defaultSpatialSpec()) { it / 2 } +
+                scaleIn(motion.defaultSpatialSpec(), initialScale = 0.8f) +
+                fadeIn(motion.defaultEffectsSpec()),
+        exit =
+            slideOutVertically(motion.fastSpatialSpec()) { it / 2 } +
+                scaleOut(motion.fastSpatialSpec(), targetScale = 0.8f) +
+                fadeOut(motion.fastEffectsSpec()),
+    ) {
     Surface(
-        modifier = modifier,
-        shape = SmoothCornerShape(16.dp + 8.dp),
+        modifier = modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp).fillMaxWidth(),
+        shape = SmoothCornerShape(16.dp + 12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 3.dp,
     ) {
+        TtsControls(
+            state = shown,
+            rate = rate,
+            modifier = Modifier.padding(top = 8.dp),
+            onPause = onPause,
+            onResume = onResume,
+            onSkip = onSkip,
+            onSeek = onSeek,
+            onRate = onRate,
+            onStop = onStop,
+        )
+    }
+    }
+}
+
+val TextToSpeechManager.State.isActive: Boolean
+    get() =
+        this is TextToSpeechManager.State.Reading || this is TextToSpeechManager.State.Paused
+
+/** Holds on to the last reading or paused state, so a player can still draw it while it leaves. */
+@Composable
+fun rememberLastActive(state: TextToSpeechManager.State): TextToSpeechManager.State {
+    val last = remember { mutableStateOf(state) }
+    if (state.isActive) last.value = state
+    return if (state.isActive) state else last.value
+}
+
+/**
+ * Seek bar with the time left, and speed, skip, pause or resume and stop; shown while an article is
+ * being read aloud.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun TtsControls(
+    state: TextToSpeechManager.State,
+    rate: Float,
+    modifier: Modifier = Modifier,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onSkip: (by: Int) -> Unit,
+    onSeek: (progress: Float) -> Unit,
+    onRate: (rate: Float) -> Unit,
+    onStop: () -> Unit,
+) {
+    val reading = state is TextToSpeechManager.State.Reading
+    val (progress, remaining) =
+        when (state) {
+            is TextToSpeechManager.State.Reading -> state.progress to state.remainingSeconds
+            is TextToSpeechManager.State.Paused -> state.progress to state.remainingSeconds
+            else -> return
+        }
+    // Follows the finger while dragging; the reading jumps once it is let go.
+    var dragged by remember { mutableStateOf<Float?>(null) }
+    val motion = MaterialTheme.motionScheme
+    // Glides from word to word instead of hopping.
+    val glided by animateFloatAsState(progress, motion.defaultEffectsSpec(), label = "progress")
+    // Rounder while paused, squarer while it reads.
+    val corner by
+        animateDpAsState(
+            if (reading) 16.dp else 28.dp,
+            motion.fastSpatialSpec(),
+            label = "corner",
+        )
+    Column(
+        modifier = modifier.padding(horizontal = 8.dp).padding(top = 4.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            IconButton(onClick = { onSkip(-1) }) {
-                Icon(Icons.Rounded.FastRewind, stringResource(R.string.previous_paragraph))
-            }
-            IconButton(onClick = if (reading) onPause else onResume) {
-                Icon(
-                    imageVector = if (reading) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = stringResource(if (reading) R.string.pause else R.string.play),
-                    tint = MaterialTheme.colorScheme.primary,
+            Slider(
+                value = dragged ?: glided,
+                onValueChange = { dragged = it },
+                onValueChangeFinished = {
+                    dragged?.let(onSeek)
+                    dragged = null
+                },
+                modifier = Modifier.weight(1f),
+                // The default track vanishes into the bar on home.
+                colors =
+                    SliderDefaults.colors(
+                        inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant
+                    ),
+            )
+            Text(
+                text = "-" + DateUtils.formatElapsedTime(remaining.toLong()),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            val speed = stringResource(R.string.speech_speed)
+            TextButton(
+                onClick = {
+                    onRate(SpeechRates.firstOrNull { it > rate } ?: SpeechRates.first())
+                },
+                modifier = Modifier.width(56.dp).semantics { contentDescription = speed },
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Text(
+                    text = "${BigDecimal(rate.toString()).stripTrailingZeros().toPlainString()}×",
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
-            IconButton(onClick = { onSkip(1) }) {
-                Icon(Icons.Rounded.FastForward, stringResource(R.string.next_paragraph))
+            IconButton(onClick = { onSkip(-1) }, modifier = Modifier.size(56.dp)) {
+                Icon(
+                    imageVector = Icons.Rounded.FastRewind,
+                    contentDescription = stringResource(R.string.previous_paragraph),
+                    modifier = Modifier.size(32.dp),
+                )
             }
-            Text(
-                text = "$current / $total",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(56.dp).padding(horizontal = 4.dp),
-            )
-            IconButton(onClick = onStop) {
-                Icon(Icons.Rounded.Close, stringResource(R.string.stop))
+            FilledIconButton(
+                onClick = if (reading) onPause else onResume,
+                modifier = Modifier.size(width = 72.dp, height = 56.dp),
+                shape = SmoothCornerShape(corner.coerceAtLeast(0.dp)),
+            ) {
+                AnimatedContent(
+                    targetState = reading,
+                    transitionSpec = {
+                        (scaleIn(motion.fastSpatialSpec()) + fadeIn()) togetherWith
+                            (scaleOut(motion.fastSpatialSpec()) + fadeOut())
+                    },
+                    label = "playPause",
+                ) { playing ->
+                    Icon(
+                        imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription =
+                            stringResource(if (playing) R.string.pause else R.string.play),
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
+            IconButton(onClick = { onSkip(1) }, modifier = Modifier.size(56.dp)) {
+                Icon(
+                    imageVector = Icons.Rounded.FastForward,
+                    contentDescription = stringResource(R.string.next_paragraph),
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+            Box(modifier = Modifier.width(56.dp), contentAlignment = Alignment.Center) {
+                IconButton(onClick = onStop) {
+                    Icon(Icons.Rounded.Close, stringResource(R.string.stop))
+                }
             }
         }
     }

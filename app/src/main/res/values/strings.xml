@@ -461,4 +461,7 @@
     <string name="no_next_article">No next article</string>
     <string name="previous_paragraph">Previous paragraph</string>
     <string name="next_paragraph">Next paragraph</string>
+    <string name="speech_speed">Speech speed</string>
+    <string name="show_player">Show player</string>
+    <string name="hide_player">Hide player</string>
 </resources>

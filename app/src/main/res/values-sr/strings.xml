@@ -379,4 +379,7 @@
     <string name="no_next_article">Нема следећег чланка</string>
     <string name="previous_paragraph">Претходни пасус</string>
     <string name="next_paragraph">Следећи пасус</string>
+    <string name="speech_speed">Брзина читања</string>
+    <string name="show_player">Прикажи плејер</string>
+    <string name="hide_player">Сакриј плејер</string>
 </resources>
