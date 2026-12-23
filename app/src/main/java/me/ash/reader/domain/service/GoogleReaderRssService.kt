@@ -1,5 +1,6 @@
 package me.ash.reader.domain.service
 
+import me.ash.reader.ui.page.home.SUBTITLE_MAX_LENGTH
 import android.content.Context
 import android.util.Log
 import androidx.compose.ui.util.fastFilter
@@ -714,7 +715,7 @@ constructor(
                                 rawDescription = it.summary?.content ?: "",
                                 shortDescription =
                                     Readability.parseToText(it.summary?.content, findArticleURL(it))
-                                        .take(280),
+                                        .take(SUBTITLE_MAX_LENGTH),
                                 //                        fullContent = it.summary?.content
                                 // ?:
                                 // "",
