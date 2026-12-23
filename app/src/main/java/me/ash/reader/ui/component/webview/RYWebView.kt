@@ -35,6 +35,8 @@ import me.ash.reader.ui.ext.openURL
 import me.ash.reader.ui.ext.surfaceColorAtElevation
 import me.ash.reader.ui.theme.palette.alwaysLight
 
+private data class LoadedPage(val key: Any, val css: String)
+
 @Composable
 fun RYWebView(
     modifier: Modifier = Modifier,
@@ -72,7 +74,7 @@ fun RYWebView(
     val roundness = LocalReadingTextRoundness.current
 
     val webView by
-        remember(backgroundColor) {
+        remember(readingFonts) {
             mutableStateOf(
                 WebViewLayout.get(
                     context = context,
@@ -104,41 +106,57 @@ fun RYWebView(
             it.apply {
                 Log.i("RLog", "maxWidth: ${maxWidth}")
                 Log.i("RLog", "readingFont: ${context.filesDir.absolutePath}")
-                Log.i("RLog", "CustomWebView: ${content}")
                 settings.defaultFontSize = fontSize
-                loadDataWithBaseURL(
-                    null,
-                    WebViewHtml.HTML.format(
-                        WebViewStyle.get(
-                            fontSize = fontSize,
-                            fontPath = fontPath,
-                            roundness = roundness,
-                            lineHeight = lineHeight,
-                            letterSpacing = letterSpacing,
-                            textMargin = textMargin,
-                            textColor = textColor,
-                            textBold = textBold,
-                            textAlign = textAlign,
-                            boldTextColor = boldTextColor,
-                            subheadBold = subheadBold,
-                            subheadUpperCase = subheadUpperCase,
-                            imgMargin = imgMargin,
-                            imgBorderRadius = imgBorderRadius,
-                            linkTextColor = linkTextColor,
-                            codeTextColor = codeTextColor,
-                            codeBgColor = codeBgColor,
-                            tableMargin = textMargin,
-                            selectionTextColor = selectionTextColor,
-                            selectionBgColor = selectionBgColor,
+                val css =
+                    WebViewStyle.get(
+                        fontSize = fontSize,
+                        fontPath = fontPath,
+                        roundness = roundness,
+                        lineHeight = lineHeight,
+                        letterSpacing = letterSpacing,
+                        textMargin = textMargin,
+                        textColor = textColor,
+                        textBold = textBold,
+                        textAlign = textAlign,
+                        boldTextColor = boldTextColor,
+                        subheadBold = subheadBold,
+                        subheadUpperCase = subheadUpperCase,
+                        imgMargin = imgMargin,
+                        imgBorderRadius = imgBorderRadius,
+                        linkTextColor = linkTextColor,
+                        codeTextColor = codeTextColor,
+                        codeBgColor = codeBgColor,
+                        tableMargin = textMargin,
+                        selectionTextColor = selectionTextColor,
+                        selectionBgColor = selectionBgColor,
+                    )
+                // Only the text itself reloads the page. A colour or size change (the theme settles
+                // while the article opens) restyles it in place; reloading blanked and redrew the
+                // body, which showed as flicker.
+                val pageKey = Triple(content, fontPath, boldCharacters.value)
+                val loaded = tag as? LoadedPage
+                if (loaded == null || loaded.key != pageKey) {
+                    tag = LoadedPage(pageKey, css)
+                    loadDataWithBaseURL(
+                        null,
+                        WebViewHtml.HTML.format(
+                            css,
+                            url,
+                            content,
+                            WebViewScript.get(boldCharacters.value),
                         ),
-                        url,
-                        content,
-                        WebViewScript.get(boldCharacters.value),
-                    ),
-                    "text/HTML",
-                    "UTF-8",
-                    null,
-                )
+                        "text/HTML",
+                        "UTF-8",
+                        null,
+                    )
+                } else if (loaded.css != css) {
+                    tag = loaded.copy(css = css)
+                    evaluateJavascript(
+                        "document.getElementById('ry-style').textContent = " +
+                            org.json.JSONObject.quote(css),
+                        null,
+                    )
+                }
             }
         },
     )

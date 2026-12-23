@@ -373,7 +373,8 @@ fun FeedsPage(
                             .windowInsetsPadding(WindowInsets.navigationBars)
                             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
+                    // The add button stays put while the bar grows into a player.
+                    verticalAlignment = Alignment.Bottom,
                 ) {
                     barArticle?.let { article ->
                         ContinueReadingBar(
@@ -392,6 +393,12 @@ fun FeedsPage(
                             onPause = feedsViewModel::pauseSpeech,
                             onResume = feedsViewModel::resumeSpeech,
                             onStop = feedsViewModel::stopSpeech,
+                            rate = feedsViewModel.speechRateFlow.collectAsStateValue(),
+                            expanded = feedsViewModel.homePlayerShownFlow.collectAsStateValue(),
+                            onExpandedChange = feedsViewModel::setHomePlayerShown,
+                            onSkip = feedsViewModel::skipSpeech,
+                            onSeek = feedsViewModel::seekSpeech,
+                            onRate = feedsViewModel::setSpeechRate,
                         )
                     }
                     if (subscribeViewModel.rssService.get().addSubscription) {

@@ -3,11 +3,11 @@ package me.ash.reader.domain.model.general
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MarkEmailUnread
-import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MarkEmailUnread
-import androidx.compose.material.icons.rounded.Stars
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -51,8 +51,8 @@ class Filter private constructor(
 
         val Starred = Filter(
             index = 3,
-            iconOutline = Icons.Outlined.Stars,
-            iconFilled = Icons.Rounded.Stars,
+            iconOutline = Icons.Rounded.StarOutline,
+            iconFilled = Icons.Rounded.Star,
         )
         val ReadLater = Filter(
             index = 2,
