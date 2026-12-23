@@ -10,7 +10,9 @@ import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.interaction.rememberPressShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -36,6 +38,8 @@ import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.MarkEmailUnread
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
@@ -48,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +93,7 @@ import me.ash.reader.ui.component.menu.AnimatedDropdownMenu
 import me.ash.reader.ui.component.swipe.SwipeAction
 import me.ash.reader.ui.component.swipe.SwipeableActionsBox
 import me.ash.reader.ui.ext.requiresBidi
+import me.ash.reader.ui.page.home.fullSubtitle
 import me.ash.reader.ui.theme.Shape20
 import me.ash.reader.ui.theme.applyTextDirection
 
@@ -111,6 +117,9 @@ fun ArticleItem(
         feedIconUrl = feed.icon,
         title = article.title,
         shortDescription = article.shortDescription,
+        fullDescription = {
+            fullSubtitle(article.shortDescription, article.rawDescription, article.link)
+        },
         timeString = article.dateString,
         imgData = article.img,
         isStarred = article.isStarred,
@@ -130,6 +139,7 @@ fun ArticleItem(
     feedIconUrl: String? = null,
     title: String = "",
     shortDescription: String = "",
+    fullDescription: () -> String = { shortDescription },
     timeString: String? = null,
     imgData: Any? = null,
     isStarred: Boolean = false,
@@ -149,6 +159,17 @@ fun ArticleItem(
     val colors = MaterialTheme.colorScheme
     val showImage = imgData != null && articleListImage.value
     val isFeatured = featured && showImage
+    val showDesc =
+        articleListDesc != FlowArticleListDescPreference.NONE && shortDescription.isNotBlank()
+
+    // The card can be expanded to read the whole title and subtitle without opening the article.
+    var isExpanded by rememberSaveable(title) { mutableStateOf(false) }
+    var isTitleCut by remember(title) { mutableStateOf(false) }
+    var isDescCut by remember(shortDescription) { mutableStateOf(false) }
+    val description =
+        remember(isExpanded, shortDescription) {
+            if (isExpanded) fullDescription() else shortDescription
+        }
 
     Column(
         modifier =
@@ -199,7 +220,8 @@ fun ArticleItem(
 
         Column(
             modifier =
-                Modifier.padding(
+                Modifier.animateContentSize()
+                    .padding(
                     start = CardInset,
                     end = CardInset,
                     top = if (isFeatured) 4.dp else CardInset,
@@ -270,6 +292,33 @@ fun ArticleItem(
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
+                // Offered only when there is something hidden to show.
+                if (isExpanded || isTitleCut || (showDesc && isDescCut)) {
+                    Box(
+                        modifier =
+                            Modifier.padding(start = 8.dp)
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isFeatured) colors.onPrimaryContainer.copy(alpha = 0.1f)
+                                    else colors.surfaceContainer
+                                )
+                                .clickable { isExpanded = !isExpanded },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            imageVector =
+                                if (isExpanded) Icons.Rounded.KeyboardArrowUp
+                                else Icons.Rounded.KeyboardArrowDown,
+                            contentDescription =
+                                stringResource(
+                                    if (isExpanded) R.string.expand_less else R.string.expand_more
+                                ),
+                            tint = contentColor,
+                        )
+                    }
+                }
             }
 
             Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
@@ -283,27 +332,31 @@ fun ArticleItem(
                                 .applyTextDirection(title.requiresBidi())
                                 .merge(fontWeight = FontWeight.Medium),
                         maxLines =
-                            if (articleListDesc != FlowArticleListDescPreference.NONE) 3 else 4,
+                            when {
+                                isExpanded -> Int.MAX_VALUE
+                                articleListDesc != FlowArticleListDescPreference.NONE -> 3
+                                else -> 4
+                            },
                         overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { if (!isExpanded) isTitleCut = it.hasVisualOverflow },
                     )
-                    if (
-                        articleListDesc != FlowArticleListDescPreference.NONE &&
-                            shortDescription.isNotBlank()
-                    ) {
+                    if (showDesc) {
                         Text(
                             modifier = Modifier.padding(top = 6.dp),
-                            text = shortDescription,
+                            text = description,
                             color = subColor,
                             style =
                                 MaterialTheme.typography.bodyMedium.applyTextDirection(
                                     shortDescription.requiresBidi()
                                 ),
                             maxLines =
-                                when (articleListDesc) {
-                                    FlowArticleListDescPreference.LONG -> 4
+                                when {
+                                    isExpanded -> Int.MAX_VALUE
+                                    articleListDesc == FlowArticleListDescPreference.LONG -> 4
                                     else -> 2
                                 },
                             overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { if (!isExpanded) isDescCut = it.hasVisualOverflow },
                         )
                     }
                 }

@@ -88,9 +88,7 @@ import me.ash.reader.ui.component.base.RYExtensibleVisibility
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.base.ScrollWindow
 import me.ash.reader.ui.component.base.fadeAtTop
-import me.ash.reader.ui.component.scrollbar.VerticalScrollIndicatorFactory
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
-import me.ash.reader.ui.component.scrollbar.scrollIndicator
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.openURL
 import me.ash.reader.ui.motion.Direction
@@ -597,7 +595,14 @@ fun FlowPage(
                                     )
                                     .nestedScroll(bottomBarState.connection)
                                     .fillMaxSize()
-                                    .drawVerticalScrollIndicator(listState),
+                                    .drawVerticalScrollIndicator(
+                                        listState,
+                                        // Stay clear of the floating bottom bar.
+                                        bottomInset =
+                                            WindowInsets.navigationBars
+                                                .asPaddingValues()
+                                                .calculateBottomPadding() + 96.dp,
+                                    ),
                             state = listState,
                         ) {
                             if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {

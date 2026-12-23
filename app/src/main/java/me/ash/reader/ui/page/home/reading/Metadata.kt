@@ -40,6 +40,7 @@ fun Metadata(
     publishedDate: Date,
     modifier: Modifier = Modifier,
     author: String? = null,
+    subtitle: String? = null,
 ) {
     val context = LocalContext.current
     val titleBold = LocalReadingTitleBold.current
@@ -89,6 +90,19 @@ fun Metadata(
                     .applyTextDirection(requiresBidi = title.requiresBidi()),
             textAlign = titleAlign,
         )
+        if (subtitle != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = subtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style =
+                    MaterialTheme.typography.titleMedium
+                        .merge(fontFamily = fontFamily)
+                        .applyTextDirection(requiresBidi = subtitle.requiresBidi()),
+                textAlign = titleAlign,
+            )
+        }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
