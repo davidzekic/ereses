@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.infrastructure.preference.ReadingPageTonalElevationPreference
+import me.ash.reader.infrastructure.preference.ReadingRendererPreference
+import me.ash.reader.infrastructure.preference.ReadingFontsPreference
+import androidx.compose.foundation.border
 import me.ash.reader.ui.component.base.ColorWheelDialog
 import me.ash.reader.ui.component.reader.toHex
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -80,7 +84,8 @@ import me.ash.reader.ui.theme.SmoothCornerShape
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ReadingStylePage(
-    onBack: () -> Unit,
+    // Null in a sheet, which is swiped down instead.
+    onBack: (() -> Unit)?,
     navigateToReadingBoldCharacters: () -> Unit,
     navigateToReadingPageTitle: () -> Unit,
     navigateToReadingPageImage: () -> Unit,
@@ -131,14 +136,17 @@ fun ReadingStylePage(
         }
 
     RYScaffold(
-        navigationIcon = {
-            FeedbackIconButton(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = stringResource(R.string.back),
-                tint = MaterialTheme.colorScheme.onSurface,
-                onClick = onBack
-            )
-        },
+        navigationIcon =
+            onBack?.let { back ->
+                {
+                    FeedbackIconButton(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.back),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        onClick = back,
+                    )
+                }
+            },
         content = {
             LazyColumn {
                 item {
@@ -386,6 +394,53 @@ fun ReadingStylePage(
         alignDialogVisible = false
     }
 
+    RadioDialog(
+        visible = fontsDialogVisible,
+        title = stringResource(R.string.reading_fonts),
+        options =
+            ReadingFontsPreference.values.map {
+                RadioDialogOption(
+                    text = it.toDesc(context),
+                    style = TextStyle(fontFamily = it.asFontFamily(context)),
+                    selected = it == fonts,
+                ) {
+                    if (it == ReadingFontsPreference.External) {
+                        launcher.launch(arrayOf(MimeType.FONT))
+                    } else {
+                        it.put(context, scope)
+                    }
+                }
+            },
+    ) {
+        fontsDialogVisible = false
+    }
+
+    RadioDialog(
+        visible = rendererDialogVisible,
+        title = stringResource(R.string.content_renderer),
+        options =
+            ReadingRendererPreference.values.map {
+                RadioDialogOption(text = it.toDesc(context), selected = it == renderer) {
+                    it.put(context, scope)
+                }
+            },
+    ) {
+        rendererDialogVisible = false
+    }
+
+    RadioDialog(
+        visible = tonalElevationDialogVisible,
+        title = stringResource(R.string.tonal_elevation),
+        options =
+            ReadingPageTonalElevationPreference.values.map {
+                RadioDialogOption(text = it.toDesc(context), selected = it == tonalElevation) {
+                    it.put(context, scope)
+                }
+            },
+    ) {
+        tonalElevationDialogVisible = false
+    }
+
     if (backgroundDialogVisible) {
         ColorWheelDialog(
             title = stringResource(R.string.palette_background),
@@ -440,7 +495,13 @@ private fun ArticlePreview() {
                     Modifier.fillMaxWidth()
                         .height(200.dp)
                         .clip(SmoothCornerShape(CardRadius))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        // The very background of the reader, told apart from the page by a rim.
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            shape = SmoothCornerShape(CardRadius),
+                        )
                         .padding(vertical = 20.dp, horizontal = 8.dp)
             ) {
                 val padding = Modifier.padding(horizontal = textHorizontalPadding().dp)

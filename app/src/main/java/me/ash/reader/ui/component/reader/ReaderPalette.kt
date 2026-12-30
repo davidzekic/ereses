@@ -76,31 +76,33 @@ fun ReaderPaletteTheme(content: @Composable () -> Unit) {
         else {
             val (background, text) = colors
             fun tint(amount: Float) = lerp(background, text, amount)
-            val accent = legible(base.primary, background, text)
-            val tertiary = legible(base.tertiary, background, text)
             base.copy(
+                secondary = text,
+                onSecondary = background,
                 background = background,
                 onBackground = text,
                 surface = background,
                 onSurface = text,
                 surfaceVariant = tint(.10f),
                 onSurfaceVariant = legible(tint(.88f), background, text),
-                surfaceTint = accent,
+                surfaceTint = text,
                 surfaceContainerLowest = background,
                 surfaceContainerLow = tint(.04f),
                 surfaceContainer = tint(.07f),
                 surfaceContainerHigh = tint(.10f),
                 surfaceContainerHighest = tint(.14f),
                 inverseOnSurface = tint(.05f),
-                primary = accent,
+                // Everything that stands out is a shade of the palette itself, so no color of
+                // the app theme shows up on a page that does not follow it.
+                primary = text,
                 onPrimary = background,
-                primaryContainer = lerp(background, accent, .22f),
+                primaryContainer = tint(.14f),
                 onPrimaryContainer = text,
                 secondaryContainer = tint(.12f),
                 onSecondaryContainer = text,
-                tertiary = tertiary,
+                tertiary = text,
                 onTertiary = background,
-                tertiaryContainer = lerp(background, tertiary, .28f),
+                tertiaryContainer = tint(.18f),
                 onTertiaryContainer = text,
                 outline = tint(.5f),
                 outlineVariant = tint(.2f),
