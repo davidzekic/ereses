@@ -515,4 +515,15 @@
     <string name="next_match">Next match</string>
     <string name="dismiss">Dismiss</string>
     <string name="more_actions">More actions</string>
+    <string name="chapters">Chapters</string>
+    <string name="highlights">Highlights</string>
+    <string name="no_bookmarks">No bookmarks yet</string>
+    <string name="no_highlights">Select text in the book to highlight it</string>
+    <string name="highlight_note">Add a note</string>
+    <string name="highlight_note_hint">Write a note…</string>
+    <string name="highlight_yellow">Yellow</string>
+    <string name="highlight_green">Green</string>
+    <string name="highlight_pink">Pink</string>
+    <string name="highlight_purple">Purple</string>
+    <string name="highlight_failed">This selection could not be highlighted</string>
 </resources>
