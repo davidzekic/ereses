@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import androidx.compose.runtime.remember
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,8 +71,12 @@ private fun PaletteTile(
     onClick: () -> Unit,
 ) {
     val shape = SmoothCornerShape(20.dp)
+    val interaction = remember { MutableInteractionSource() }
+    // The press shows on the tile only; clipping the column would cut into the name under it.
     Column(
-        modifier = Modifier.width(72.dp).clip(shape).clickable(onClick = onClick),
+        modifier =
+            Modifier.width(72.dp)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -76,6 +84,7 @@ private fun PaletteTile(
                 Modifier.size(72.dp)
                     .clip(shape)
                     .background(background)
+                    .indication(interaction, ripple())
                     .border(
                         width = if (selected) 4.dp else 1.dp,
                         color =

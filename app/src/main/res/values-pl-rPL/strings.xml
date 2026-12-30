@@ -148,7 +148,6 @@
     <string name="rate_limit">Limit częstotliwości żądań</string>
     <string name="help">Pomoc</string>
     <string name="on_start">Po uruchomieniu</string>
-    <string name="initial_page">Strona startowa</string>
     <string name="initial_filter">Filtr domyślny</string>
     <string name="preview_article_title">Powieść „Władca Tajemnic” zakończyła się</string>
     <string name="preview_article_desc">Głupiec jest ósmym i zarazem ostatnim tomem serii „Władca Tajemnic” autorstwa Jana Kowalskiego.</string>

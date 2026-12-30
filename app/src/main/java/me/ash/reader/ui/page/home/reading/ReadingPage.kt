@@ -268,6 +268,7 @@ fun ReadingPage(
                                                 feedName = feedName,
                                                 title = title.toString(),
                                                 author = author,
+                                                subtitle = subtitle,
                                                 link = link,
                                                 publishedDate = publishedDate,
                                                 isLoading = content is ReaderState.Loading,

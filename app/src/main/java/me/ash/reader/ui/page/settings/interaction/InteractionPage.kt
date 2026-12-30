@@ -1,5 +1,19 @@
 package me.ash.reader.ui.page.settings.interaction
 
+import me.ash.reader.ui.component.base.DialogButton
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import me.ash.reader.ui.component.base.RYDialog
+import me.ash.reader.domain.model.group.Group
+import me.ash.reader.ui.page.home.feeds.HiddenGroupsViewModel
+import me.ash.reader.ui.ext.collectAsStateValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
@@ -22,12 +36,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.InitialFilterPreference
-import me.ash.reader.infrastructure.preference.InitialPagePreference
 import me.ash.reader.infrastructure.preference.LocalArticleListSwipeEndAction
 import me.ash.reader.infrastructure.preference.LocalArticleListSwipeStartAction
 import me.ash.reader.infrastructure.preference.LocalHideEmptyGroups
 import me.ash.reader.infrastructure.preference.LocalInitialFilter
-import me.ash.reader.infrastructure.preference.LocalInitialPage
 import me.ash.reader.infrastructure.preference.LocalMarkAsReadOnScroll
 import me.ash.reader.infrastructure.preference.LocalOpenLink
 import me.ash.reader.infrastructure.preference.LocalOpenLinkSpecificBrowser
@@ -56,9 +68,11 @@ import me.ash.reader.ui.theme.palette.onLight
 @Composable
 fun InteractionPage(
     onBack: () -> Unit,
+    hiddenViewModel: HiddenGroupsViewModel = hiltViewModel(),
 ) {
+    val hiddenGroups = hiddenViewModel.hiddenFlow.collectAsStateValue()
+    var hiddenGroupsVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val initialPage = LocalInitialPage.current
     val initialFilter = LocalInitialFilter.current
     val swipeToStartAction = LocalArticleListSwipeStartAction.current
     val swipeToEndAction = LocalArticleListSwipeEndAction.current
@@ -76,7 +90,6 @@ fun InteractionPage(
     val isOpenLinkSpecificBrowserItemEnabled = remember(openLink) {
         openLink == OpenLinkPreference.SpecificBrowser
     }
-    var initialPageDialogVisible by remember { mutableStateOf(false) }
     var initialFilterDialogVisible by remember { mutableStateOf(false) }
     var swipeStartDialogVisible by remember { mutableStateOf(false) }
     var swipeEndDialogVisible by remember { mutableStateOf(false) }
@@ -85,6 +98,13 @@ fun InteractionPage(
     var sharedContentDialogVisible by remember { mutableStateOf(false) }
     var showSortUnreadArticlesDialog by remember { mutableStateOf(false) }
     var showPullToLoadDialog by remember { mutableStateOf(false) }
+
+    HiddenGroupsDialog(
+        visible = hiddenGroupsVisible,
+        groups = hiddenGroups,
+        onShow = hiddenViewModel::show,
+        onDismiss = { hiddenGroupsVisible = false },
+    )
 
     RYScaffold(
         navigationIcon = {
@@ -107,13 +127,6 @@ fun InteractionPage(
                         text = stringResource(R.string.on_start),
                     )
                     SettingsGroup {
-                        SettingItem(
-                            title = stringResource(R.string.initial_page),
-                            desc = initialPage.toDesc(context),
-                            onClick = {
-                                initialPageDialogVisible = true
-                            },
-                        ) {}
                         SettingItem(
                             title = stringResource(R.string.initial_filter),
                             desc = initialFilter.toDesc(context),
@@ -139,6 +152,14 @@ fun InteractionPage(
                                 hideEmptyGroups.toggle(context, scope)
                             }
                         }
+                        SettingItem(
+                            title = stringResource(R.string.hidden_categories),
+                            desc =
+                                if (hiddenGroups.isEmpty()) {
+                                    stringResource(R.string.no_hidden_categories)
+                                } else hiddenGroups.joinToString { it.name },
+                            onClick = { hiddenGroupsVisible = true },
+                        ) {}
                     }
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -256,21 +277,6 @@ fun InteractionPage(
             }
         }
     )
-
-    RadioDialog(
-        visible = initialPageDialogVisible,
-        title = stringResource(R.string.initial_page),
-        options = InitialPagePreference.values.map {
-            RadioDialogOption(
-                text = it.toDesc(context),
-                selected = it == initialPage,
-            ) {
-                it.put(context, scope)
-            }
-        },
-    ) {
-        initialPageDialogVisible = false
-    }
 
     RadioDialog(
         visible = initialFilterDialogVisible,
@@ -399,5 +405,40 @@ fun InteractionPage(
         onDismissRequest = {
             showPullToLoadDialog = false
         }
+    )
+}
+
+/** Lists what is hidden from home; categories are hidden by holding them there. */
+@Composable
+private fun HiddenGroupsDialog(
+    visible: Boolean,
+    groups: List<Group>,
+    onShow: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    RYDialog(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.hidden_categories)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (groups.isEmpty()) Text(stringResource(R.string.no_hidden_categories))
+                groups.forEach { group ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = group.name,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        TextButton(onClick = { onShow(group.id) }) {
+                            Text(stringResource(R.string.show_on_home))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            DialogButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
     )
 }

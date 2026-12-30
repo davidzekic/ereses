@@ -145,7 +145,6 @@
     <string name="rate_limit">Il numero di richieste è limitato</string>
     <string name="help">Aiuto</string>
     <string name="on_start">All\'avvio</string>
-    <string name="initial_page">Pagina di avvio</string>
     <string name="initial_filter">Filtro predefinito</string>
     <string name="preview_article_title">Il romanzo "Il Signore dei Misteri" è finalmente giunto al termine</string>
     <string name="preview_article_desc">Lo Sciocco è l\'ottavo e ultimo volume della serie Il Signore dei Misteri, scritta da Seppia Che Ama Le Immersioni.</string>

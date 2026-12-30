@@ -113,7 +113,6 @@
     <string name="check_failure">Não foi possível verificar por atualizações</string>
     <string name="download_failure">Não foi possível baixar as atualizações</string>
     <string name="rate_limit">O limite de requisições está limitado</string>
-    <string name="initial_page">Página inicial</string>
     <string name="initial_filter">Filtro padrão</string>
     <string name="paste">Colar</string>
     <string name="search">Pesquisar</string>

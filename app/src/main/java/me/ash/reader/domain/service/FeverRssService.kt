@@ -1,5 +1,6 @@
 package me.ash.reader.domain.service
 
+import me.ash.reader.ui.page.home.SUBTITLE_MAX_LENGTH
 import android.content.Context
 import android.util.Log
 import androidx.annotation.CheckResult
@@ -239,7 +240,7 @@ constructor(
                             author = item.author,
                             rawDescription = item.html ?: "",
                             shortDescription =
-                                Readability.parseToText(item.html, item.url).take(280),
+                                Readability.parseToText(item.html, item.url).take(SUBTITLE_MAX_LENGTH),
                             img = rssHelper.findThumbnail(item.html),
                             link = item.url ?: "",
                             feedId = accountId.spacerDollar(item.feed_id!!),

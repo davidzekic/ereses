@@ -167,7 +167,6 @@
     <string name="rate_limit">Кількість запитів обмежена</string>
     <string name="help">Допомога</string>
     <string name="on_start">Під час запуску</string>
-    <string name="initial_page">Стартова сторінка</string>
     <string name="initial_filter">Типовий фільтр</string>
     <string name="preview_article_title">Роман «Володар таємниць» нарешті завершився</string>
     <string name="preview_feed_name">Reddit</string>

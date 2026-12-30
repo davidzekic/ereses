@@ -160,7 +160,6 @@
     <string name="group_option_tips">이 설정은 그룹에 속한 모든 피드에 적용됩니다.</string>
     <string name="one_day">1일</string>
     <string name="search_for">%1$s에서 검색</string>
-    <string name="initial_page">기본 화면</string>
     <string name="swipe_to_start">왼쪽으로 밀기</string>
     <string name="swipe_to_end">오른쪽으로 밀기</string>
     <string name="expand_more">확장</string>

@@ -123,7 +123,6 @@
     <string name="rate_limit">Begränsad mängd för begäran</string>
     <string name="help">Hjälp</string>
     <string name="on_start">Vid uppstart</string>
-    <string name="initial_page">Förstasida</string>
     <string name="initial_filter">Standardfilter</string>
     <string name="preview_article_title">Boken Mysteriernas Herre har slutligen avslutats</string>
     <string name="preview_article_desc">Token är den åttonde och slutliga volymen av serien Mysteriernas Herre skriven av Cuttlefish That Loves Diving.</string>

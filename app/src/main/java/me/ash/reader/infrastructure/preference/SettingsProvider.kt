@@ -135,7 +135,6 @@ class SettingsProvider @Inject constructor(
             LocalReadingKeepScreenOn provides settings.readingKeepScreenOn,
 
             // Interaction
-            LocalInitialPage provides settings.initialPage,
             LocalInitialFilter provides settings.initialFilter,
             LocalArticleListSwipeStartAction provides settings.swipeStartAction,
             LocalArticleListSwipeEndAction provides settings.swipeEndAction,

@@ -127,7 +127,6 @@
     <string name="checking_updates">Проверка за актуализации…</string>
     <string name="is_latest_version">Това е най-новата версия на приложението</string>
     <string name="on_start">При стартиране</string>
-    <string name="initial_page">Стартова страница</string>
     <string name="initial_filter">Филтър по подразбиране</string>
     <string name="style">Стил</string>
     <string name="change_log">Списък с промени</string>

@@ -22,6 +22,12 @@ sealed interface Route : NavKey {
         }
     }
 
+    // Books
+    /** [importUri] is a book another app handed over. */
+    @Serializable data class Library(val importUri: String? = null) : Route
+
+    @Serializable data class BookReader(val bookId: String) : Route
+
     // Settings
     @Serializable data object Settings : Route
 

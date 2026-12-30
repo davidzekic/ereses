@@ -36,8 +36,6 @@ val Context.currentAccountId: Int
 val Context.currentAccountType: Int
     get() = this.dataStore.get(DataStoreKey.currentAccountType) ?: 1
 
-val Context.initialPage: Int
-    get() = this.dataStore.get(DataStoreKey.initialPage) ?: 0
 val Context.initialFilter: Int
     get() = this.dataStore.get(DataStoreKey.initialFilter) ?: 2
 
@@ -194,7 +192,6 @@ sealed interface PreferencesKey {
         const val readingKeepScreenOn = "readingKeepScreenOn"
 
         // Interaction
-        const val initialPage = "initialPage"
         const val initialFilter = "initialFilter"
         const val swipeStartAction = "swipeStartAction"
         const val swipeEndAction = "swipeEndAction"
@@ -278,7 +275,6 @@ sealed interface PreferencesKey {
                 StringKey(readingCustomText),
                 BooleanKey(readingKeepScreenOn),
                 // Interaction
-                IntKey(initialPage),
                 IntKey(initialFilter),
                 IntKey(swipeStartAction),
                 IntKey(swipeEndAction),
@@ -372,7 +368,6 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
         const val readingKeepScreenOn = "readingKeepScreenOn"
 
         // Interaction
-        const val initialPage = "initialPage"
         const val initialFilter = "initialFilter"
         const val swipeStartAction = "swipeStartAction"
         const val swipeEndAction = "swipeEndAction"
@@ -526,7 +521,6 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                 readingImageRoundedCorners to
                     DataStoreKey(intPreferencesKey(readingImageRoundedCorners), Int::class.java),
                 // Interaction
-                initialPage to DataStoreKey(intPreferencesKey(initialPage), Int::class.java),
                 initialFilter to DataStoreKey(intPreferencesKey(initialFilter), Int::class.java),
                 swipeStartAction to
                     DataStoreKey(intPreferencesKey(swipeStartAction), Int::class.java),

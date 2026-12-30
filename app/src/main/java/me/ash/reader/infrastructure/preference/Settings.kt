@@ -76,7 +76,6 @@ data class Settings(
     val readingKeepScreenOn: Boolean = ReadingKeepScreenOnPreference.default,
 
     // Interaction
-    val initialPage: InitialPagePreference = InitialPagePreference.default,
     val initialFilter: InitialFilterPreference = InitialFilterPreference.default,
     val swipeStartAction: SwipeStartActionPreference = SwipeStartActionPreference.default,
     val swipeEndAction: SwipeEndActionPreference = SwipeEndActionPreference.default,

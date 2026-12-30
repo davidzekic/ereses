@@ -1,8 +1,14 @@
 package me.ash.reader.ui.page.home.feeds
 
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import me.ash.reader.domain.model.article.ArticleWithFeed
 import me.ash.reader.infrastructure.android.LastArticleStore
 import me.ash.reader.infrastructure.android.TextToSpeechManager
+import me.ash.reader.infrastructure.book.Book
+import me.ash.reader.infrastructure.book.BookRepository
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.mutableStateMapOf
@@ -47,6 +53,7 @@ private const val TAG = "FeedsViewModel"
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class FeedsViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val accountService: AccountService,
     private val rssService: RssService,
     private val workManager: WorkManager,
@@ -63,7 +70,34 @@ class FeedsViewModel @Inject constructor(
     private val groupWithFeedsListUseCase: GroupWithFeedsListUseCase,
     private val lastArticleStore: LastArticleStore,
     private val textToSpeechManager: TextToSpeechManager,
+    private val bookRepository: BookRepository,
 ) : ViewModel() {
+
+    // What the home cards depend on is null until read, so none shows up only to move or vanish.
+    val hiddenGroupsFlow =
+        context.hiddenGroups().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun toggleHiddenGroup(id: String) {
+        viewModelScope.launch { context.toggleHiddenGroup(id) }
+    }
+
+    val cardSizesFlow =
+        context.homeCardSizes().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setCardSize(id: String, large: Boolean) {
+        viewModelScope.launch { context.setHomeCardSize(id, large) }
+    }
+
+    val cardOrderFlow =
+        context.homeCardOrder().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setCardOrder(ids: List<String>) {
+        viewModelScope.launch { context.setHomeCardOrder(ids) }
+    }
+
+    val booksFlow = bookRepository.books
+
+    fun coverFile(book: Book) = bookRepository.coverFile(book)
 
     val lastArticleIdFlow = lastArticleStore.articleId
     val speakingArticleIdFlow = textToSpeechManager.articleIdFlow
@@ -84,6 +118,8 @@ class FeedsViewModel @Inject constructor(
 
     fun stopSpeech() = textToSpeechManager.stop()
 
+    fun forgetLastArticle() = lastArticleStore.forget()
+
     val speechRateFlow = textToSpeechManager.rateFlow
 
     val homePlayerShownFlow = textToSpeechManager.homePlayerShownFlow
@@ -103,7 +139,7 @@ class FeedsViewModel @Inject constructor(
     val syncWorkLiveData = workManager.getWorkInfosByTagLiveData(SyncWorker.SYNC_TAG)
 
     val filterStateFlow = filterStateUseCase.filterStateFlow
-    val groupWithFeedsListFlow = groupWithFeedsListUseCase.groupWithFeedListFlow
+    val loadedGroupsFlow = groupWithFeedsListUseCase.loadedFlow
 
     var currentJob: Job? = null
 

@@ -184,7 +184,6 @@
     <string name="rate_limit">A kérési sebesség korlátozott</string>
     <string name="help">Súgó</string>
     <string name="on_start">Indításkor</string>
-    <string name="initial_page">Kezdőoldal</string>
     <string name="initial_filter">Alapértelmezett szűrő</string>
     <string name="preview_article_title">A rejtélyek ura című regény végre véget ért</string>
     <string name="preview_article_desc">A Bolond című kötet A rejtélyek ura sorozat nyolcadik és egyben utolsó kötete, amelyet Tintahal írt, aki szeret búvárkodni.</string>

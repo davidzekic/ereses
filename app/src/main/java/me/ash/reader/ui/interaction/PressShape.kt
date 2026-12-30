@@ -21,7 +21,12 @@ fun rememberPressShape(
     interactionSource: InteractionSource,
     rest: Dp = CardRadius,
     pressed: Dp = 12.dp,
-): Shape {
+): Shape = SmoothCornerShape(rememberPressRadius(interactionSource, rest, pressed))
+
+/** The corner radius of [rememberPressShape], for what has to follow it from outside. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun rememberPressRadius(interactionSource: InteractionSource, rest: Dp, pressed: Dp): Dp {
     val isPressed by interactionSource.collectIsPressedAsState()
     val radius by
         animateDpAsState(
@@ -29,5 +34,5 @@ fun rememberPressShape(
             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
             label = "pressShape",
         )
-    return SmoothCornerShape(radius.coerceAtLeast(0.dp))
+    return radius.coerceAtLeast(0.dp)
 }

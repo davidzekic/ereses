@@ -129,7 +129,6 @@
     <string name="rate_limit">نرخ درخواست محدود است</string>
     <string name="help">کمک</string>
     <string name="on_start">در شروع</string>
-    <string name="initial_page">صفحهٔ نخست</string>
     <string name="initial_filter">پالایهٔ پیش‌فرض</string>
     <string name="preview_article_title">رمان ارباب حلقه ها بالاخره به پایان رسید</string>
     <string name="preview_article_desc">احمق هشتمین و آخرین جلد از مجموعه ارباب حلقه ها است که توسط Cuttlefish Loves Diving نوشته شده است.</string>

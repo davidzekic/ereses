@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.adaptive
 
+import me.ash.reader.ui.page.home.fullSubtitle
 import android.net.Uri
 import androidx.compose.ui.util.fastFirstOrNull
 import androidx.lifecycle.ViewModel
@@ -325,6 +326,12 @@ constructor(
                             feedName = feed.name,
                             title = article.title,
                             author = article.author,
+                            subtitle =
+                                fullSubtitle(
+                                    article.shortDescription,
+                                    article.rawDescription,
+                                    article.link,
+                                ),
                             link = article.link,
                             publishedDate = article.date,
                         )
@@ -479,6 +486,7 @@ data class ReaderState(
     val feedName: String = "",
     val title: String? = null,
     val author: String? = null,
+    val subtitle: String = "",
     val link: String? = null,
     val publishedDate: Date = Date(0L),
     val content: ContentState = Loading,

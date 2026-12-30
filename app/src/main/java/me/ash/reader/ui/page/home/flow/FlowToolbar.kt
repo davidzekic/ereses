@@ -1,13 +1,14 @@
 package me.ash.reader.ui.page.home.flow
 
-import me.ash.reader.ui.motion.popOnSelect
-import me.ash.reader.ui.theme.SmoothCornerShape
+import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -30,19 +28,31 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import me.ash.reader.R
 import me.ash.reader.domain.model.general.Filter
+import me.ash.reader.ui.motion.popOnSelect
 import me.ash.reader.ui.theme.HeroFontFamily
 
 /** Oversized list title that scrolls away with the content; the top bar picks it up afterwards. */
@@ -86,8 +96,8 @@ fun FlowHeroHeader(
 }
 
 /**
- * Floating toolbar of the article list: the three filters as connected toggles (the checked one
- * shows its name) and "mark all as read" as the vibrant FAB.
+ * Floating toolbar of the article list: the filters as toggles (the checked one shows its name).
+ * "Mark all as read" has no button of its own: it is a long press on the checked filter.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -99,39 +109,58 @@ fun FlowToolbar(
     onMarkAllAsRead: (() -> Unit)?,
 ) {
     val view = LocalView.current
+    val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
+    val markAllLabel = stringResource(R.string.mark_all_as_read)
     HorizontalFloatingToolbar(
         expanded = true,
         modifier = modifier,
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-        floatingActionButton = {
-            if (onMarkAllAsRead != null) {
-                FloatingToolbarDefaults.VibrantFloatingActionButton(
-                    shape = SmoothCornerShape(16.dp),
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    onClick = {
-                        view.playSoundEffect(SoundEffectConstants.CLICK)
-                        onMarkAllAsRead()
-                    },
-                ) {
-                    Icon(
-                        imageVector = if (markAsReadOpen) Icons.Rounded.Close else Icons.Rounded.DoneAll,
-                        contentDescription = stringResource(R.string.mark_all_as_read),
-                    )
+        contentPadding = PaddingValues(8.dp),
+    ) {
+        Filter.values.forEachIndexed { index, item ->
+            val checked = item == filter
+            val markAll = onMarkAllAsRead.takeIf { checked }
+            val currentMarkAll by rememberUpdatedState(markAll)
+            val interactionSource = remember { MutableInteractionSource() }
+            // ToggleButton has no long click, so time the press and swallow the click after it.
+            var longPressed by remember { mutableStateOf(false) }
+            LaunchedEffect(interactionSource) {
+                interactionSource.interactions.collectLatest {
+                    if (it is PressInteraction.Press) {
+                        longPressed = false
+                        delay(longPressTimeout)
+                        currentMarkAll?.let { action ->
+                            longPressed = true
+                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            action()
+                        }
+                    }
                 }
             }
-        },
-    ) {
-        Filter.values.forEach { item ->
-            val checked = item == filter
+            if (index > 0) Spacer(Modifier.width(4.dp))
             ToggleButton(
                 checked = checked,
                 onCheckedChange = {
-                    view.playSoundEffect(SoundEffectConstants.CLICK)
-                    onFilter(item)
+                    if (longPressed) {
+                        longPressed = false
+                    } else {
+                        view.playSoundEffect(SoundEffectConstants.CLICK)
+                        // While the date choices are open, a tap on the same filter closes them.
+                        if (markAsReadOpen && markAll != null) markAll() else onFilter(item)
+                    }
                 },
-                contentPadding = PaddingValues(horizontal = 14.dp),
-                shapes = ToggleButtonDefaults.shapes(checkedShape = CircleShape),
+                modifier =
+                    Modifier.height(48.dp).semantics {
+                        if (markAll != null) {
+                            onLongClick(markAllLabel) {
+                                markAll()
+                                true
+                            }
+                        }
+                    },
+                interactionSource = interactionSource,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                shapes = ToggleButtonDefaults.shapes(shape = CircleShape, checkedShape = CircleShape),
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(
                         containerColor = Color.Transparent,

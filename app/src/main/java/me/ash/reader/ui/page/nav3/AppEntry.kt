@@ -33,6 +33,8 @@ import me.ash.reader.ui.motion.materialSharedAxisXOut
 import me.ash.reader.ui.page.adaptive.ArticleData
 import me.ash.reader.ui.page.adaptive.ArticleListReaderPage
 import me.ash.reader.ui.page.adaptive.ArticleListReaderViewModel
+import me.ash.reader.ui.page.books.BookReaderPage
+import me.ash.reader.ui.page.books.LibraryPage
 import me.ash.reader.ui.page.home.feeds.FeedsPage
 import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeViewModel
 import me.ash.reader.ui.page.nav3.key.Route
@@ -116,6 +118,8 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 navigateToArticle = {
                                     backStack.add(Route.Reading(it, standalone = true))
                                 },
+                                navigateToLibrary = { backStack.add(Route.Library()) },
+                                navigateToBook = { backStack.add(Route.BookReader(it)) },
                                 navigateToAccountList = { backStack.add(Route.Accounts) },
                                 navigateToAddAccount = { backStack.add(Route.AddAccounts) },
                                 navigateToAccountDetail = {
@@ -193,6 +197,35 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             StartupPage(onNavigateToFeeds = { backStack.add(Route.Feeds) })
                         }
                     }
+                    is Route.Library ->
+                        NavEntry(key) {
+                            LibraryPage(
+                                importUri = key.importUri,
+                                onBack = onBack,
+                                onOpenBook = { backStack.add(Route.BookReader(it)) },
+                            )
+                        }
+                    is Route.BookReader ->
+                        NavEntry(key) {
+                            BookReaderPage(
+                                bookId = key.bookId,
+                                onBack = onBack,
+                                stylePage = {
+                                    ReadingStylePage(
+                                        onBack = null,
+                                        navigateToReadingBoldCharacters = {
+                                            backStack.add(Route.ReadingBoldCharacters)
+                                        },
+                                        navigateToReadingPageTitle = {
+                                            backStack.add(Route.ReadingPageTitle)
+                                        },
+                                        navigateToReadingPageImage = {
+                                            backStack.add(Route.ReadingPageImage)
+                                        },
+                                    )
+                                },
+                            )
+                        }
                     Route.Settings ->
                         NavEntry(key) {
                             SettingsPage(

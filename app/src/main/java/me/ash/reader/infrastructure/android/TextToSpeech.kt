@@ -164,8 +164,12 @@ class TextToSpeechManager @Inject constructor(
         )
     }
 
-    fun readHtml(htmlContent: String, articleId: String? = null) {
+    // Told when a reading gets to its end, as opposed to being stopped.
+    private var onFinished: (() -> Unit)? = null
+
+    fun readHtml(htmlContent: String, articleId: String? = null, onFinished: (() -> Unit)? = null) {
         stop()
+        this.onFinished = onFinished
         state = State.Preparing
         _articleIdFlow.value = articleId
         val thisRequest = request
@@ -226,7 +230,11 @@ class TextToSpeechManager @Inject constructor(
                 }
 
             override fun onDone(utteranceId: String?) = onSegment(utteranceId) { index ->
-                if (index == segments.lastIndex) stop()
+                if (index == segments.lastIndex) {
+                    val finished = this@TextToSpeechManager.onFinished
+                    stop()
+                    finished?.invoke()
+                }
             }
 
             override fun onError(utteranceId: String?) = onSegment(utteranceId) {
@@ -323,6 +331,7 @@ class TextToSpeechManager @Inject constructor(
     fun stop() {
         run++
         request++
+        onFinished = null
         tts.stop()
         resumeOnFocusGain = false
         audioManager?.abandonAudioFocusRequest(focusRequest)

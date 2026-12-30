@@ -56,7 +56,6 @@
     <string name="update">アップデート</string>
     <string name="download_failure">アップデートをダウンロードできませんでした</string>
     <string name="help">ヘルプ</string>
-    <string name="initial_page">スタートページ</string>
     <string name="preview_feed_name">Reddit</string>
     <string name="value">値を入力</string>
     <string name="feed_names">フィード名</string>

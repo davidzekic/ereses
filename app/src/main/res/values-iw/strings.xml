@@ -166,7 +166,6 @@
     <string name="primary_color_hint">כגון #666666 או 666666</string>
     <string name="other">אחר</string>
     <string name="open_source_licenses">רישיונות קוד פתוח</string>
-    <string name="initial_page">עמוד פתיחה</string>
     <string name="horizontal_padding">ריפוד אופקי</string>
     <string name="article_date">מועד פרסום הכתבה</string>
     <string name="article_desc">תיאורי הכתבה</string>

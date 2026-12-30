@@ -1,5 +1,6 @@
 package me.ash.reader.infrastructure.rss
 
+import me.ash.reader.ui.page.home.SUBTITLE_MAX_LENGTH
 import android.content.Context
 import android.util.Log
 import com.rometools.modules.mediarss.MediaEntryModule
@@ -226,7 +227,7 @@ constructor(
             title = syndEntry.title.decodeHTML() ?: feed.name,
             author = syndEntry.author,
             rawDescription = content ?: desc ?: "",
-            shortDescription = Readability.parseToText(desc ?: content, syndEntry.link).take(280),
+            shortDescription = Readability.parseToText(desc ?: content, syndEntry.link).take(SUBTITLE_MAX_LENGTH),
             //            fullContent = content,
             img = findThumbnail(syndEntry) ?: findThumbnail(content ?: desc),
             link = syndEntry.link ?: "",

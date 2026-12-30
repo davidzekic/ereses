@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,6 +34,7 @@ import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
 import me.ash.reader.ui.component.webview.RYWebView
 import me.ash.reader.ui.ext.extractDomain
 import me.ash.reader.ui.ext.roundClick
+import me.ash.reader.ui.page.home.isSubtitleRepeated
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -42,6 +44,7 @@ fun Content(
     feedName: String,
     title: String,
     author: String? = null,
+    subtitle: String = "",
     link: String? = null,
     publishedDate: Date,
     scrollState: ScrollState,
@@ -57,6 +60,10 @@ fun Content(
     val textContentWidth = LocalTextContentWidth.current
     val maxWidthModifier = Modifier.widthIn(max = textContentWidth)
     val uriHandler = LocalUriHandler.current
+    val shownSubtitle =
+        remember(subtitle, content) {
+            subtitle.takeUnless { it.isBlank() || isSubtitleRepeated(it, content) }
+        }
 
     val headline =
         @Composable {
@@ -66,6 +73,7 @@ fun Content(
                         feedName = feedName,
                         title = title,
                         author = author,
+                        subtitle = shownSubtitle,
                         publishedDate = publishedDate,
                         modifier = Modifier.roundClick { link?.let { uriHandler.openUri(it) } },
                     )
@@ -84,7 +92,11 @@ fun Content(
                         modifier
                             .padding(top = contentPadding.calculateTopPadding())
                             .fillMaxSize()
-                            .drawVerticalScrollIndicator(scrollState)
+                            .drawVerticalScrollIndicator(
+                                scrollState,
+                                topInset = TopBarHeight,
+                                bottomInset = contentPadding.calculateBottomPadding() + 96.dp,
+                            )
                 ) {
                     Column(
                         modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
@@ -114,7 +126,16 @@ fun Content(
             ReadingRendererPreference.NativeComponent -> {
                 SelectionContainer {
                     LazyColumn(
-                        modifier = modifier.fillMaxSize().drawVerticalScrollIndicator(listState),
+                        modifier =
+                            modifier
+                                .fillMaxSize()
+                                .drawVerticalScrollIndicator(
+                                    listState,
+                                    topInset =
+                                        contentPadding.calculateTopPadding() + TopBarHeight,
+                                    bottomInset =
+                                        contentPadding.calculateBottomPadding() + 96.dp,
+                                ),
                         state = listState,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {

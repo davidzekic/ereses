@@ -265,6 +265,7 @@ private fun ColorValueFields(
     @Composable
     fun Field(i: Int, modifier: Modifier) {
         OutlinedTextField(
+            shape = RYFieldShape,
             value = texts.value[i],
             onValueChange = { onText(i, it) },
             label = { Text(model.fields[i]) },

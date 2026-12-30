@@ -153,7 +153,6 @@
     <string name="sponsor">Sponsor</string>
     <string name="update_link">https://api.github.com/repos/ReadYouApp/ReadYou/releases/latest</string>
     <string name="initial_filter">Vaikimisi filter</string>
-    <string name="initial_page">Avaleht</string>
     <string name="preview_feed_name">Reddit</string>
     <string name="value">väärtus</string>
     <string name="browse_tos_tips">Loe <i><u>kasutustingimusi ja andmekaitsepõhimõtteid</u></i></string>

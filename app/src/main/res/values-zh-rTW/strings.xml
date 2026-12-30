@@ -139,7 +139,6 @@
     <string name="rate_limit">請求速率受限</string>
     <string name="help">說明</string>
     <string name="on_start">啟動時</string>
-    <string name="initial_page">起始頁面</string>
     <string name="initial_filter">起始篩選條件</string>
     <string name="preview_article_title">嗚嗚嗚，黎明之劍完結了</string>
     <string name="preview_article_desc">雖然說「天下無不散的筵席」，但這本書真的陪了我好久，好捨不得！而且主線結束了坑卻沒填完，不知啥時才有番外啊。</string>

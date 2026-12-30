@@ -22,6 +22,10 @@ import me.ash.reader.ui.ext.*
 fun GroupOptionDrawer(
     drawerState: ModalBottomSheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden),
     viewModel: GroupOptionViewModel = hiltViewModel(),
+    isHidden: (String) -> Boolean = { false },
+    onToggleHidden: ((String) -> Unit)? = null,
+    isLarge: (String) -> Boolean = { false },
+    onSizeChange: ((String, Boolean) -> Unit)? = null,
     content: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -53,6 +57,17 @@ fun GroupOptionDrawer(
                             if (service.moveSubscription) {
                                 groupOptionUiState.groups.filter { it.id != group.id }
                             } else emptyList(),
+                        large = isLarge(group.id),
+                        onSizeChange =
+                            onSizeChange?.let { change -> { large -> change(group.id, large) } },
+                        hidden = isHidden(group.id),
+                        onToggleHidden =
+                            onToggleHidden?.let { toggle ->
+                                {
+                                    toggle(group.id)
+                                    scope.launch { drawerState.hide() }
+                                }
+                            },
                         actions =
                             GroupActions(
                                 refresh = {

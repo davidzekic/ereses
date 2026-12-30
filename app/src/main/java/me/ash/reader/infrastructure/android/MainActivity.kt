@@ -2,6 +2,7 @@ package me.ash.reader.infrastructure.android
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.database.CursorWindow
 import android.os.Build
 import android.os.Bundle
@@ -33,11 +34,9 @@ import me.ash.reader.domain.service.AccountService
 import me.ash.reader.domain.service.WidgetUpdateWorker
 import me.ash.reader.infrastructure.compose.ProvideCompositionLocals
 import me.ash.reader.infrastructure.preference.AccountSettingsProvider
-import me.ash.reader.infrastructure.preference.InitialPagePreference
 import me.ash.reader.infrastructure.preference.LanguagesPreference
 import me.ash.reader.infrastructure.preference.LocalDarkTheme
 import me.ash.reader.infrastructure.preference.SettingsProvider
-import me.ash.reader.ui.ext.initialPage
 import me.ash.reader.ui.ext.isFirstLaunch
 import me.ash.reader.ui.ext.languages
 import me.ash.reader.ui.page.common.ExtraName
@@ -103,7 +102,6 @@ class MainActivity : AppCompatActivity() {
                     ProvideCompositionLocals {
                         AppTheme(useDarkTheme = LocalDarkTheme.current.isDarkTheme()) {
                             val isFirstLaunch = remember { isFirstLaunch }
-                            val initialPage = remember { initialPage }
                             val launchAction = intent.getLaunchAction()
 
                             val startDestination = remember {
@@ -126,13 +124,7 @@ class MainActivity : AppCompatActivity() {
                                             )
                                             listOf(Route.Feeds)
                                         }
-                                        else -> {
-                                            if (
-                                                initialPage == InitialPagePreference.FlowPage.value
-                                            ) {
-                                                listOf(Route.Feeds, Route.Reading(null))
-                                            } else listOf(Route.Feeds)
-                                        }
+                                        else -> listOf(Route.Feeds)
                                     }
                             }
 
@@ -190,6 +182,24 @@ class MainActivity : AppCompatActivity() {
                                 backStack.add(Reading(articleId = null))
                             }
 
+                            is LaunchAction.ImportBook -> {
+                                // Taken once, or turning the screen would import it again.
+                                intent.action = null
+                                intent.data = null
+                                intent.removeExtra(Intent.EXTRA_STREAM)
+                                val booksIndex =
+                                    backStack.indexOfFirst {
+                                        it is Route.Library || it is Route.BookReader
+                                    }
+                                if (booksIndex != -1) {
+                                    repeat(backStack.size - booksIndex) {
+                                        backStack.removeLastOrNull()
+                                    }
+                                }
+                                if (backStack.isEmpty()) backStack.add(Route.Feeds)
+                                backStack.add(Route.Library(action.uri))
+                            }
+
                             is LaunchAction.Subscribe -> {
                                 subscribeViewModel.handleSharedUrlFromIntent(action.url)
                                 val feedsIndex = backStack.indexOf(Route.Feeds)
@@ -220,6 +230,8 @@ class MainActivity : AppCompatActivity() {
 sealed interface LaunchAction {
     data class Subscribe(val url: String) : LaunchAction
 
+    data class ImportBook(val uri: String) : LaunchAction
+
     data class OpenArticle(val articleId: String, val feedId: String?, val groupId: String?) :
         LaunchAction
 
@@ -227,7 +239,26 @@ sealed interface LaunchAction {
         LaunchAction
 }
 
+private const val EPUB_TYPE = "application/epub+zip"
+
+/** The book this intent hands over, if it does. */
+private fun Intent.bookUri(): Uri? {
+    val uri =
+        when (action) {
+            Intent.ACTION_VIEW -> data
+            Intent.ACTION_SEND ->
+                @Suppress("DEPRECATION") getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            else -> null
+        } ?: return null
+    val local = uri.scheme == "content" || uri.scheme == "file"
+    return uri.takeIf {
+        local && (type == EPUB_TYPE || uri.path.orEmpty().endsWith(".epub", ignoreCase = true))
+    }
+}
+
 private fun Intent.getLaunchAction(): LaunchAction? {
+    // Ahead of the rest, where any address that is opened means a feed to subscribe to.
+    bookUri()?.let { return LaunchAction.ImportBook(it.toString()) }
     return when (action) {
         Intent.ACTION_VIEW -> {
             dataString?.let { LaunchAction.Subscribe(it) }

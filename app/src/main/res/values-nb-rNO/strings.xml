@@ -132,7 +132,6 @@
     <string name="basic_fonts">Grunnskrifter</string>
     <string name="reading_fonts">Leseskrifter</string>
     <string name="feeds_page">Informasjonskanalside</string>
-    <string name="initial_page">Startside</string>
     <string name="feed_names">Informasjonkanalsnavn</string>
     <string name="alignment">Justering</string>
     <string name="clear_articles_feed_tips">Tøm alle arkiverte artikler i «%1$s»-informasjonskanalen</string>

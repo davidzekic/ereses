@@ -173,7 +173,6 @@
     <string name="primary_color">Ana renk</string>
     <string name="update">Güncelle</string>
     <string name="rate_limit">Talep oranı sınırlı</string>
-    <string name="initial_page">Başlangıç sayfası</string>
     <string name="initial_filter">Varsayılan filtre</string>
     <string name="preview_feed_name">Reddit</string>
     <string name="preview_article_title">Gizemlerin Efendisi romanı nihayet sona erdi</string>

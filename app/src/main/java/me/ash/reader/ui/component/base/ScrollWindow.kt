@@ -42,6 +42,7 @@ val LocalScrollWindowTop = compositionLocalOf<FloatState?> { null }
 fun ScrollWindow(
     color: Color,
     modifier: Modifier = Modifier,
+    radius: Dp = CardRadius,
     content: @Composable BoxScope.() -> Unit,
 ) {
     var top by remember { mutableFloatStateOf(0f) }
@@ -57,7 +58,7 @@ fun ScrollWindow(
                 .onGloballyPositioned { top = it.positionInWindow().y }
                 .drawWithContent {
                     drawContent()
-                    drawWindowCorners(color, 0f)
+                    drawWindowCorners(color, 0f, radius)
                 }
     ) {
         CompositionLocalProvider(LocalScrollWindowTop provides topState) { content() }
@@ -65,14 +66,14 @@ fun ScrollWindow(
 }
 
 /** Paints over the two corners below [top], which rounds off whatever is scrolling there. */
-fun DrawScope.drawWindowCorners(color: Color, top: Float) {
+fun DrawScope.drawWindowCorners(color: Color, top: Float, corner: Dp = CardRadius) {
     val inset = 16.dp.toPx()
-    val radius = CardRadius.toPx()
+    val radius = corner.toPx()
     val width = size.width - 2 * inset
     val window = Path()
     // Much taller than the corner, so only the top two corners fall inside the painted band.
     window.addOutline(
-        SmoothCornerShape(CardRadius)
+        SmoothCornerShape(corner)
             .createOutline(Size(width, radius * 4), layoutDirection, this)
     )
     val band = Path().apply { addRect(Rect(0f, 0f, width, radius * 2)) }
