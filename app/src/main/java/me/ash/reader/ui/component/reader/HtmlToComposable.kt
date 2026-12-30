@@ -22,6 +22,8 @@ package me.ash.reader.ui.component.reader
 
 import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -113,12 +115,27 @@ private fun LazyListScope.formatBody(
             val textStyle = bodyStyle().applyTextDirection(requiresBidi = requiresBidi)
             val contentWidth = LocalTextContentWidth.current
 
-            Text(
-                text = paragraph.marked(),
-                style = textStyle,
+            val tracked = rememberTrackedText(paragraph.text)
+
+            // The width the text really gets, which a narrow screen makes less than asked for.
+            BoxWithConstraints(
                 modifier =
-                    Modifier.width(contentWidth).padding(horizontal = textHorizontalPadding().dp),
-            )
+                    Modifier.width(contentWidth).padding(horizontal = textHorizontalPadding().dp)
+            ) {
+                val (spread, spreadStyle) =
+                    rememberSpread(
+                        paragraph.highlighted().marked(),
+                        textStyle,
+                        constraints.maxWidth,
+                    )
+
+                Text(
+                    text = spread,
+                    style = spreadStyle,
+                    onTextLayout = tracked.onTextLayout,
+                    modifier = Modifier.fillMaxWidth().then(tracked.modifier),
+                )
+            }
         }
     }
 
@@ -158,10 +175,14 @@ private fun LazyListScope.formatCodeBlock(
                             .padding(all = 8.dp)
                             .horizontalScroll(state = scrollState)
                 ) {
+                    val code = paragraphBuilder.toAnnotatedString()
+                    val tracked = rememberTrackedText(code.text)
                     Text(
-                        text = paragraphBuilder.toAnnotatedString().marked(),
+                        text = code.highlighted().marked(),
                         style = codeBlockStyle(),
                         softWrap = false,
+                        onTextLayout = tracked.onTextLayout,
+                        modifier = tracked.modifier,
                     )
                 }
             }

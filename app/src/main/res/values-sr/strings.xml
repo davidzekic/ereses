@@ -435,4 +435,15 @@
     <string name="next_match">Следеће поклапање</string>
     <string name="dismiss">Затвори</string>
     <string name="more_actions">Још радњи</string>
+    <string name="chapters">Поглавља</string>
+    <string name="highlights">Ознаке</string>
+    <string name="no_bookmarks">Још нема обиљеживача</string>
+    <string name="no_highlights">Изаберите текст у књизи да бисте га означили</string>
+    <string name="highlight_note">Додај биљешку</string>
+    <string name="highlight_note_hint">Напишите биљешку…</string>
+    <string name="highlight_yellow">Жута</string>
+    <string name="highlight_green">Зелена</string>
+    <string name="highlight_pink">Розе</string>
+    <string name="highlight_purple">Љубичаста</string>
+    <string name="highlight_failed">Овај избор није могуће означити</string>
 </resources>

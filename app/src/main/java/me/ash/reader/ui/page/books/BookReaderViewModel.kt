@@ -24,6 +24,10 @@ import me.ash.reader.infrastructure.book.BookRepository
 import me.ash.reader.infrastructure.book.BookSpeech
 import me.ash.reader.infrastructure.book.ChapterText
 import me.ash.reader.infrastructure.book.EpubBook
+import me.ash.reader.infrastructure.book.Highlight
+import me.ash.reader.infrastructure.book.HighlightText
+import me.ash.reader.infrastructure.book.TextRange
+import me.ash.reader.infrastructure.book.range
 import me.ash.reader.infrastructure.book.SearchHit
 import me.ash.reader.infrastructure.di.ApplicationScope
 import timber.log.Timber
@@ -93,6 +97,68 @@ constructor(
     var bookmarks by mutableStateOf(emptyList<Bookmark>())
         private set
 
+    var highlights by mutableStateOf(emptyList<Highlight>())
+        private set
+
+    /** How many bookmarks and highlights the book has. */
+    val placesKept
+        get() = bookmarks.size + highlights.size
+
+    /** The highlight whose note is open, with the note as it is being written. */
+    var editing by mutableStateOf<Highlight?>(null)
+        private set
+
+    fun edit(id: Long) {
+        editing = highlights.find { it.id == id }
+    }
+
+    fun draft(note: String? = null, color: Int? = null) {
+        val draft = editing ?: return
+        editing = draft.copy(note = note ?: draft.note, color = color ?: draft.color)
+    }
+
+    /** Keeps what was written and closes the note. */
+    fun closeEditor() {
+        val draft = editing ?: return
+        editing = null
+        applicationScope.launch { repository.updateHighlight(draft) }
+    }
+
+    fun removeHighlight(highlight: Highlight) {
+        if (editing?.id == highlight.id) editing = null
+        viewModelScope.launch { repository.removeHighlight(highlight.id) }
+    }
+
+    /**
+     * Picks out [range] of the chapter on screen. Highlights it runs into are joined with it, so no
+     * two lie over each other and no note is lost.
+     */
+    fun highlight(range: TextRange, color: Int, thenEdit: Boolean) {
+        val id = bookId ?: return
+        val chapter = _stateFlow.value.chapter ?: return
+        val joined =
+            highlights.filter { it.chapter == chapter.index && it.range.overlaps(range) }
+        val whole = joined.fold(range) { all, it -> all.union(it.range) }
+        val highlight =
+            Highlight(
+                bookId = id,
+                chapter = chapter.index,
+                block = whole.block,
+                start = whole.start,
+                endBlock = whole.endBlock,
+                end = whole.end,
+                quote = HighlightText.quote(chapter.blocks, whole),
+                color = color,
+                note = joined.map { it.note }.filter { it.isNotBlank() }.joinToString("\n\n"),
+                createdAt = System.currentTimeMillis(),
+            )
+        viewModelScope.launch {
+            joined.forEach { repository.removeHighlight(it.id) }
+            val added = repository.addHighlight(highlight)
+            if (thenEdit) editing = highlight.copy(id = added)
+        }
+    }
+
     var returnTo by mutableStateOf<Place?>(null)
         private set
 
@@ -146,6 +212,7 @@ constructor(
         if (bookId == id) return
         bookId = id
         viewModelScope.launch { repository.bookmarks(id).collect { bookmarks = it } }
+        viewModelScope.launch { repository.highlights(id).collect { highlights = it } }
         viewModelScope.launch {
             try {
                 val saved = repository.get(id) ?: error("No such book")

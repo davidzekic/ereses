@@ -2,6 +2,10 @@ package me.ash.reader.ui.page.books
 
 import androidx.compose.ui.text.style.TextOverflow
 import me.ash.reader.infrastructure.book.Bookmark
+import me.ash.reader.infrastructure.book.Highlight
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.BottomSheetDefaults
 import me.ash.reader.ui.component.base.ScrollWindow
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -28,6 +32,8 @@ import androidx.compose.animation.core.Animatable
 import me.ash.reader.ui.theme.ShapeTop32
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -110,6 +116,9 @@ fun ContentsSheet(
     chapterTitle: (Int) -> String,
     onBookmark: (Bookmark) -> Unit,
     onRemoveBookmark: (Bookmark) -> Unit,
+    highlights: List<Highlight>,
+    onHighlight: (Highlight) -> Unit,
+    onRemoveHighlight: (Highlight) -> Unit,
     current: Int,
     onSelect: (TocEntry) -> Unit,
     onDismiss: () -> Unit,
@@ -133,9 +142,17 @@ fun ContentsSheet(
                 scope.launch { sheetState.hide() }.invokeOnCompletion { onBookmark(bookmark) }
             },
             onRemoveBookmark = onRemoveBookmark,
+            highlights = highlights,
+            onHighlight = { highlight ->
+                scope.launch { sheetState.hide() }.invokeOnCompletion { onHighlight(highlight) }
+            },
+            onRemoveHighlight = onRemoveHighlight,
             current = current,
             color = BottomSheetDefaults.ContainerColor,
-            modifier = Modifier.heightIn(max = maxHeight).consumeWindowInsets(WindowInsets.statusBars),
+            // Not much shorter than it can be, so it does not jump between tabs.
+            modifier =
+                Modifier.heightIn(min = maxHeight * 0.75f, max = maxHeight)
+                    .consumeWindowInsets(WindowInsets.statusBars),
             onSelect = { entry ->
                 // Slides away first, so the jump does not cut the sheet off.
                 scope.launch { sheetState.hide() }.invokeOnCompletion { onSelect(entry) }
@@ -152,6 +169,9 @@ fun ContentsList(
     chapterTitle: (Int) -> String,
     onBookmark: (Bookmark) -> Unit,
     onRemoveBookmark: (Bookmark) -> Unit,
+    highlights: List<Highlight>,
+    onHighlight: (Highlight) -> Unit,
+    onRemoveHighlight: (Highlight) -> Unit,
     current: Int,
     color: Color,
     onSelect: (TocEntry) -> Unit,
@@ -161,6 +181,16 @@ fun ContentsList(
     val entered = remember { Animatable(0f) }
     LaunchedEffect(Unit) { entered.animateTo(1f, tween(500, easing = LinearEasing)) }
     val first = (current - 2).coerceAtLeast(0)
+    // A book without chapters opens at whatever it has of the reader's own.
+    var tab by rememberSaveable {
+        mutableStateOf(
+            when {
+                toc.isNotEmpty() -> ContentsTab.Chapters
+                bookmarks.isNotEmpty() -> ContentsTab.Bookmarks
+                else -> ContentsTab.Highlights
+            }
+        )
+    }
 
     Column(modifier) {
         Text(
@@ -169,6 +199,26 @@ fun ContentsList(
             style = BookHeroStyle.copy(fontSize = 40.sp),
             color = MaterialTheme.colorScheme.onSurface,
         )
+        Row(
+            modifier =
+                Modifier.horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ContentsChip(stringResource(R.string.chapters), tab == ContentsTab.Chapters) {
+                tab = ContentsTab.Chapters
+            }
+            ContentsChip(stringResource(R.string.bookmarks), tab == ContentsTab.Bookmarks) {
+                tab = ContentsTab.Bookmarks
+            }
+            ContentsChip(
+                stringResource(R.string.highlights) +
+                    if (highlights.isEmpty()) "" else " ${highlights.size}",
+                tab == ContentsTab.Highlights,
+            ) {
+                tab = ContentsTab.Highlights
+            }
+        }
         // Rounded off under the title, like the lists on the other pages.
         ScrollWindow(
             color = color,
@@ -176,15 +226,24 @@ fun ContentsList(
             // The same as the chapters that slide under it.
             radius = 16.dp,
         ) {
+            val chapters = rememberLazyListState(first)
+            val marks = rememberLazyListState()
+            val noted = rememberLazyListState()
             LazyColumn(
-                // Opened at the chapter being read, unless there are places of the reader's own.
-                state = rememberLazyListState(if (bookmarks.isEmpty()) first else 0),
-                modifier = Modifier.nestedScroll(StopAtEnd),
+                state =
+                    when (tab) {
+                        ContentsTab.Chapters -> chapters
+                        ContentsTab.Bookmarks -> marks
+                        ContentsTab.Highlights -> noted
+                    },
+                modifier = Modifier.fillMaxWidth().nestedScroll(StopAtEnd),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (bookmarks.isNotEmpty()) {
-                    item { ContentsHeading(stringResource(R.string.bookmarks)) }
+                if (tab == ContentsTab.Bookmarks) {
+                    if (bookmarks.isEmpty()) {
+                        item { ContentsHeading(stringResource(R.string.no_bookmarks)) }
+                    }
                     items(bookmarks) { bookmark ->
                         Row(
                             modifier =
@@ -219,11 +278,23 @@ fun ContentsList(
                             }
                         }
                     }
-                    if (toc.isNotEmpty()) {
-                        item { ContentsHeading(stringResource(R.string.contents)) }
+                }
+                if (tab == ContentsTab.Highlights) {
+                    if (highlights.isEmpty()) {
+                        item { ContentsHeading(stringResource(R.string.no_highlights)) }
+                    }
+                    highlights.groupBy { it.chapter }.forEach { (chapter, inChapter) ->
+                        item(key = "chapter $chapter") { ContentsHeading(chapterTitle(chapter)) }
+                        items(inChapter, key = { it.id }) { highlight ->
+                            HighlightCard(
+                                highlight = highlight,
+                                onClick = { onHighlight(highlight) },
+                                onRemove = { onRemoveHighlight(highlight) },
+                            )
+                        }
                     }
                 }
-                itemsIndexed(toc) { index, entry ->
+                itemsIndexed(if (tab == ContentsTab.Chapters) toc else emptyList()) { index, entry ->
                     val selected = index == current
                     val colors = MaterialTheme.colorScheme
                     val interaction = remember { MutableInteractionSource() }
@@ -282,6 +353,58 @@ fun ContentsList(
                     }
                 }
             }
+        }
+    }
+}
+
+private enum class ContentsTab {
+    Chapters,
+    Bookmarks,
+    Highlights,
+}
+
+@Composable
+private fun ContentsChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        text = text,
+        modifier =
+            Modifier.clip(SmoothCornerShape(20.dp))
+                .background(if (selected) colors.primary else colors.surfaceContainerHighest)
+                .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        style = MaterialTheme.typography.labelLarge,
+        color = if (selected) colors.onPrimary else colors.onSurface,
+    )
+}
+
+@Composable
+private fun HighlightCard(highlight: Highlight, onClick: () -> Unit, onRemove: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier =
+            Modifier.fillMaxWidth()
+                .clip(SmoothCornerShape(16.dp))
+                .background(colors.surfaceContainerHighest)
+                .clickable(onClick = onClick)
+                .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Quote(highlight, maxLines = 3)
+            if (highlight.note.isNotBlank()) {
+                Text(
+                    text = highlight.note,
+                    modifier = Modifier.padding(start = 16.dp, top = 6.dp),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+        IconButton(onClick = onRemove) {
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.delete))
         }
     }
 }

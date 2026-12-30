@@ -12,6 +12,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Update
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,6 +50,18 @@ data class Bookmark(
 
 @Dao
 interface BookDao {
+    @Query("SELECT * FROM highlight WHERE bookId = :bookId ORDER BY chapter, block, start")
+    fun observeHighlights(bookId: String): Flow<List<Highlight>>
+
+    @Insert suspend fun addHighlight(highlight: Highlight): Long
+
+    @Update suspend fun updateHighlight(highlight: Highlight)
+
+    @Query("DELETE FROM highlight WHERE id = :id") suspend fun removeHighlight(id: Long)
+
+    @Query("DELETE FROM highlight WHERE bookId = :bookId")
+    suspend fun removeHighlights(bookId: String)
+
     @Query("SELECT * FROM bookmark WHERE bookId = :bookId ORDER BY chapter, block")
     fun observeBookmarks(bookId: String): Flow<List<Bookmark>>
 
@@ -83,7 +96,7 @@ interface BookDao {
  * Apart from the feeds database: books belong to no account, and a separate file cannot collide
  * with the migrations of the app this one is forked from.
  */
-@Database(entities = [Book::class, Bookmark::class], version = 2)
+@Database(entities = [Book::class, Bookmark::class, Highlight::class], version = 3)
 abstract class BookDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
 }
@@ -95,6 +108,19 @@ private val AddBookmarks =
                 "CREATE TABLE IF NOT EXISTS `bookmark` (`bookId` TEXT NOT NULL, " +
                     "`chapter` INTEGER NOT NULL, `block` INTEGER NOT NULL, `snippet` TEXT NOT NULL, " +
                     "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`bookId`, `chapter`, `block`))"
+            )
+        }
+    }
+
+private val AddHighlights =
+    object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `highlight` (`id` INTEGER PRIMARY KEY AUTOINCREMENT " +
+                    "NOT NULL, `bookId` TEXT NOT NULL, `chapter` INTEGER NOT NULL, " +
+                    "`block` INTEGER NOT NULL, `start` INTEGER NOT NULL, `endBlock` INTEGER NOT NULL, " +
+                    "`end` INTEGER NOT NULL, `quote` TEXT NOT NULL, `color` INTEGER NOT NULL, " +
+                    "`note` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)"
             )
         }
     }
@@ -111,7 +137,7 @@ object BookDatabaseModule {
                 // Next to the books, which are too big for the system backup.
                 File(context.noBackupFilesDir, "books.db").absolutePath,
             )
-            .addMigrations(AddBookmarks)
+            .addMigrations(AddBookmarks, AddHighlights)
             .build()
             .bookDao()
 }
