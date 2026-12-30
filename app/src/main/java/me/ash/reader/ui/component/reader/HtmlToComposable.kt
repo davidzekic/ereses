@@ -114,7 +114,7 @@ private fun LazyListScope.formatBody(
             val contentWidth = LocalTextContentWidth.current
 
             Text(
-                text = paragraph,
+                text = paragraph.marked(),
                 style = textStyle,
                 modifier =
                     Modifier.width(contentWidth).padding(horizontal = textHorizontalPadding().dp),
@@ -159,7 +159,7 @@ private fun LazyListScope.formatCodeBlock(
                             .horizontalScroll(state = scrollState)
                 ) {
                     Text(
-                        text = paragraphBuilder.toAnnotatedString(),
+                        text = paragraphBuilder.toAnnotatedString().marked(),
                         style = codeBlockStyle(),
                         softWrap = false,
                     )
@@ -532,7 +532,7 @@ private fun TextComposer.appendTextChildren(
                                     Modifier.width(contentWidth)
                                         .padding(horizontal = textHorizontalPadding().dp)
                                         .padding(bottom = 24.dp),
-                                text = element.text(),
+                                text = AnnotatedString(element.text()).marked(),
                                 style = captionStyle(),
                             )
                         }

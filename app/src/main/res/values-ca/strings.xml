@@ -123,7 +123,6 @@
     <string name="on">Activa</string>
     <string name="off">Desactiva</string>
     <string name="other">Altres</string>
-    <string name="tonal_elevation">Elevació tonal</string>
     <string name="reading_fonts">Llegint fonts</string>
     <string name="basic_fonts">Fonts bàsiques</string>
     <string name="feeds_page">Pàgina de fonts</string>
@@ -167,9 +166,6 @@
     <string name="icons">Icones</string>
     <string name="icons_and_labels">Icones i etiquetes</string>
     <string name="icons_and_label_only_selected">Icones i etiquetes (només actives)</string>
-    <string name="tips_top_bar_tonal_elevation">L\'elevació tonal de la llista de la barra superior només està disponible quan es desplaça</string>
-    <string name="tips_article_list_tonal_elevation">L\'elevació tonal de la llista d\'articles només està disponible al tema lluminós</string>
-    <string name="tips_group_list_tonal_elevation">L\'elevació tonal de la llista de grups només està disponible al tema lluminós</string>
     <string name="share">Compartir</string>
     <string name="touch_to_play_video">Toca per reproduir el video</string>
     <string name="text">Text</string>

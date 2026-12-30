@@ -29,6 +29,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -72,7 +74,14 @@ fun onSurfaceVariantColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 @Stable
 @Composable
 @ReadOnlyComposable
-fun textHorizontalPadding(): Int = LocalReadingTextHorizontalPadding.current
+fun textHorizontalPadding(): Int =
+    if (isLandscape()) LocalReadingTextLandscapePadding.current
+    else LocalReadingTextHorizontalPadding.current
+
+@Composable
+@ReadOnlyComposable
+fun isLandscape(): Boolean =
+    LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
 @Stable @Composable @ReadOnlyComposable fun bodyForeground(): Color = onSurfaceVariantColor()
 

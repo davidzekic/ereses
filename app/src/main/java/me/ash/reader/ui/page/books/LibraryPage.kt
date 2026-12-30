@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import androidx.compose.material3.FloatingActionButtonDefaults
 import android.net.Uri
 import androidx.compose.ui.draw.clip
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -117,6 +118,7 @@ fun LibraryPage(
         containerColor = MaterialTheme.colorScheme.surface,
         floatingActionButton = {
             FloatingActionButton(
+                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                 shape = SmoothCornerShape(22.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,

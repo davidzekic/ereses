@@ -126,7 +126,6 @@
     <string name="off">Apagado</string>
     <string name="other">Otros</string>
     <string name="amoled_dark_theme">Tema negro oscuro</string>
-    <string name="tonal_elevation">Elevación del tono</string>
     <string name="reading_fonts">Letras lectura</string>
     <string name="basic_fonts">Letras básicas</string>
     <string name="feeds_page">Página de fuentes</string>
@@ -170,9 +169,6 @@
     <string name="icons">Íconos</string>
     <string name="icons_and_labels">Iconos y etiquetas</string>
     <string name="icons_and_label_only_selected">Iconos y etiquetas (sólo activos)</string>
-    <string name="tips_top_bar_tonal_elevation">La elevación del tono de la lista de la barra superior sólo está disponible al desplazarse</string>
-    <string name="tips_article_list_tonal_elevation">La elevación del tono de la lista de artículos sólo está disponible con el tema claro</string>
-    <string name="tips_group_list_tonal_elevation">La elevación del tono de la lista de grupos sólo está disponible en el tema claro</string>
     <string name="share">Compartir</string>
     <string name="touch_to_play_video">Pulse para reproducir un vídeo</string>
     <string name="text">Text</string>

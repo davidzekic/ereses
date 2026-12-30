@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.component.reader.LocalSearchMark
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
@@ -9,13 +11,19 @@ class CountingLazyListScope(private val list: LazyListScope) : LazyListScope by 
     var count = 0
         private set
 
+    /** Searched words to pick out in whatever is put into the list from now on. */
+    var mark: String? = null
+
     override fun item(
         key: Any?,
         contentType: Any?,
         content: @Composable LazyItemScope.() -> Unit,
     ) {
         count++
-        list.item(key, contentType, content)
+        val marked = mark
+        list.item(key, contentType) {
+            CompositionLocalProvider(LocalSearchMark provides marked) { content() }
+        }
     }
 
     override fun items(
@@ -25,7 +33,10 @@ class CountingLazyListScope(private val list: LazyListScope) : LazyListScope by 
         itemContent: @Composable LazyItemScope.(index: Int) -> Unit,
     ) {
         this.count += count
-        list.items(count, key, contentType, itemContent)
+        val marked = mark
+        list.items(count, key, contentType) { index ->
+            CompositionLocalProvider(LocalSearchMark provides marked) { itemContent(index) }
+        }
     }
 }
 

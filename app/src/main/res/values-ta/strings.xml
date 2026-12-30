@@ -155,7 +155,6 @@
     <string name="every_6_hours">ஒவ்வொரு 6 மணித்தியாலங்கள்</string>
     <string name="add_accounts">கணக்குகளை சேர்</string>
     <string name="always">எப்பொழுதும்</string>
-    <string name="tips_article_list_tonal_elevation">கட்டுரை பட்டியலுக்கான தொனி உயர்வு, வெளிர் திணையில் மட்டுமே கிடைக்கும்</string>
     <string name="for_2_weeks">2 கிழமைகள்</string>
     <string name="synchronous">ஒத்திசைக்கிறது</string>
     <string name="sync_interval">ஒத்திசை</string>
@@ -232,7 +231,6 @@
     <string name="on">நிகழ்</string>
     <string name="other">ஏனைய</string>
     <string name="amoled_dark_theme">கருப்பு அடர் தீம்</string>
-    <string name="tonal_elevation">உயர்வு தொனி</string>
     <string name="reading_fonts">வாசிப்பு எழுத்துருக்கள்</string>
     <string name="basic_fonts">அடிப்படை எழுத்துருக்கள்</string>
     <string name="flow_page">பாய்வு பக்கம்</string>
@@ -262,8 +260,6 @@
     <string name="top_bar">மேல் பட்டை</string>
     <string name="fill_selected_icon">தற்போதைய வடிகட்டி வடிவுருவை நிரப்பு</string>
     <string name="filter_bar">வடிகட்டி பட்டை</string>
-    <string name="tips_top_bar_tonal_elevation">மேற்பட்டை பட்டியலுக்கான தொனி உயர்வு, உருட்டும் போது மட்டுமே கிடைக்கும்</string>
-    <string name="tips_group_list_tonal_elevation">குழு பட்டியலுக்கான தொனி உயர்வு, வெளிர் திணையில் மட்டுமே கிடைக்கும்</string>
     <string name="touch_to_play_video">காணொளியை இயக்க தட்டு</string>
     <string name="text">சொற்சரம்</string>
     <string name="font_size">எழுத்துரு அளவு</string>

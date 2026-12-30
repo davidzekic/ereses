@@ -94,7 +94,6 @@
     <string name="icons">Ikonok</string>
     <string name="icons_and_labels">Ikonok és címkék</string>
     <string name="icons_and_label_only_selected">Ikonok és címkék (csak aktívak)</string>
-    <string name="tips_top_bar_tonal_elevation">A tónusos emelkedés csak görgetéskor érhető el a felső sáv listájánál</string>
     <string name="add_accounts">Fiókok hozzáadása</string>
     <string name="add_accounts_desc">Helyi, szolgáltatói, saját üzemeltetésű</string>
     <string name="display">Megjelenítés</string>
@@ -169,7 +168,6 @@
     <string name="off">Ki</string>
     <string name="other">Egyéb</string>
     <string name="amoled_dark_theme">Fekete sötét téma</string>
-    <string name="tonal_elevation">Tónusos emelkedés</string>
     <string name="reading_page">Olvasási oldal</string>
     <string name="sponsor">Adományozás</string>
     <string name="open_source_licenses">Nyílt forráskódú licencek</string>
@@ -192,8 +190,6 @@
     <string name="horizontal_padding">Vízszintes térköz</string>
     <string name="article_date">Cikk közzétételének ideje</string>
     <string name="group_list">Csoportlista</string>
-    <string name="tips_article_list_tonal_elevation">A tónusos emelkedés csak a világos témában érhető el a cikklistánál</string>
-    <string name="tips_group_list_tonal_elevation">A tónusos emelkedés csak a világos témában érhető el a csoportlistánál</string>
     <string name="share">Megosztás</string>
     <string name="touch_to_play_video">Koppintson egy videó lejátszásához</string>
     <string name="text">Szöveg</string>

@@ -95,7 +95,6 @@
     <string name="off">Apagado</string>
     <string name="other">Outros</string>
     <string name="amoled_dark_theme">Tema escuro negro</string>
-    <string name="tonal_elevation">Elevación tonal</string>
     <string name="reading_fonts">Fontes de lectura</string>
     <string name="basic_fonts">Fontes básicas</string>
     <string name="feeds_page">Páxina de fontes</string>
@@ -133,7 +132,6 @@
     <string name="fill_selected_icon">Encher a icona de filtro actual</string>
     <string name="filter_bar">Barra de filtro</string>
     <string name="icons">Iconas</string>
-    <string name="tips_group_list_tonal_elevation">A elevación tonal para a listaxe de grupos só está dispoñible no tema claro</string>
     <string name="share">Compartir</string>
     <string name="touch_to_play_video">Presiona para ver un vídeo</string>
     <string name="text">Texto</string>
@@ -253,8 +251,6 @@
     <string name="mark_as_read_button_position">Posición do botón «Marcar como lido»</string>
     <string name="top_bar">Barra superior</string>
     <string name="icons_and_labels">Iconas e etiquetas</string>
-    <string name="tips_article_list_tonal_elevation">A elevación tonal para a listaxe de artigos só está dispoñible no tema claro</string>
-    <string name="tips_top_bar_tonal_elevation">A elevación tonal para a listaxe da barra superior só está dispoñible ao desprazarse</string>
     <string name="justify">Xustificar</string>
     <string name="every_6_hours">Cada 6 horas</string>
     <string name="center_text">Centrar texto</string>

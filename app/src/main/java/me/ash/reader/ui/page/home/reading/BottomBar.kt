@@ -1,27 +1,28 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.page.reader.ReaderActionButton
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.Modifier
+
 import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.material.icons.rounded.WatchLater
 import me.ash.reader.ui.theme.SmoothCornerShape
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import android.view.HapticFeedbackConstants
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.automirrored.rounded.Article
@@ -32,139 +33,142 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import me.ash.reader.ui.ext.showToast
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import me.ash.reader.R
-import me.ash.reader.infrastructure.preference.LocalReadingRenderer
-import me.ash.reader.infrastructure.preference.ReadingRendererPreference
-import me.ash.reader.ui.component.base.CanBeDisabledIconButton
-import me.ash.reader.ui.component.webview.BoldCharactersIcon
 
 /** Every button in the bar and its player shares one corner radius. */
 val ToolbarButtonShape = SmoothCornerShape(16.dp)
 
-private val ToolbarPadding = 8.dp
-
-/** Concentric with the buttons: their radius plus the padding around them. */
-private val ToolbarShape = SmoothCornerShape(16.dp + ToolbarPadding)
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The buttons of an article, for the toolbar across the bottom and the rail of a wide screen. */
 @Composable
-fun BottomBar(
-    isShow: Boolean,
+fun ArticleButtons(
+    isFullContent: Boolean,
+    isAutoScrolling: Boolean,
+    ttsButton: @Composable () -> Unit,
+    onFullContent: (isFullContent: Boolean) -> Unit,
+    onStyle: () -> Unit,
+    // Null where the text cannot be searched.
+    onSearch: (() -> Unit)?,
+    onAutoScroll: () -> Unit,
+) {
+    val feedback = rememberFeedback()
+    if (onSearch != null) {
+        IconButton(onClick = onSearch) {
+            Icon(
+                Icons.Rounded.Search,
+                contentDescription = stringResource(R.string.search_in_article),
+            )
+        }
+    }
+    IconButton(onClick = onStyle) {
+        Icon(
+            Icons.Rounded.FormatSize,
+            contentDescription = stringResource(R.string.reading_page),
+        )
+    }
+    ttsButton()
+    ToolbarToggle(
+        checked = isAutoScrolling,
+        onIcon = Icons.Rounded.KeyboardDoubleArrowDown,
+        offIcon = Icons.Rounded.KeyboardDoubleArrowDown,
+        contentDescription =
+            stringResource(
+                if (isAutoScrolling) R.string.auto_scroll_stop else R.string.auto_scroll
+            ),
+        onToggle = onAutoScroll,
+    )
+    ToolbarToggle(
+        checked = isFullContent,
+        onIcon = Icons.AutoMirrored.Rounded.Article,
+        offIcon = Icons.AutoMirrored.Outlined.Article,
+        contentDescription = stringResource(R.string.parse_full_content),
+    ) {
+        feedback(if (isFullContent) R.string.toast_summary_content else R.string.toast_full_content)
+        onFullContent(!isFullContent)
+    }
+}
+
+@Composable
+private fun rememberFeedback(): (Int) -> Unit {
+    val view = LocalView.current
+    val context = LocalContext.current
+    return { message ->
+        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        context.showToast(context.getString(message))
+    }
+}
+
+/** What is done to an article rather than while reading it, behind a button at the top. */
+@Composable
+fun ArticleMenu(
     isUnread: Boolean,
     isStarred: Boolean,
     isReadLater: Boolean,
-    isFullContent: Boolean,
-    isBoldCharacters: Boolean,
-    ttsButton: @Composable () -> Unit,
-    ttsPlayer: @Composable () -> Unit = {},
-    onUnread: (isUnread: Boolean) -> Unit = {},
-    onStarred: (isStarred: Boolean) -> Unit = {},
-    onReadLater: (isReadLater: Boolean) -> Unit = {},
-    onFullContent: (isFullContent: Boolean) -> Unit = {},
-    onBoldCharacters: () -> Unit = {},
-    onReadAloud: () -> Unit = {},
+    onUnread: (isUnread: Boolean) -> Unit,
+    onStarred: (isStarred: Boolean) -> Unit,
+    onReadLater: (isReadLater: Boolean) -> Unit,
 ) {
-    val renderer = LocalReadingRenderer.current
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .zIndex(1f),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        AnimatedVisibility(
-            visible = isShow,
-            enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it },
-            exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
+    val feedback = rememberFeedback()
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        ReaderActionButton(
+            icon = Icons.Rounded.MoreVert,
+            description = stringResource(R.string.more_actions),
+            onClick = { expanded = true },
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = SmoothCornerShape(24.dp),
+            shadowElevation = 0.dp,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            val view = LocalView.current
-            val context = LocalContext.current
-            fun feedback(@androidx.annotation.StringRes message: Int) {
-                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                context.showToast(context.getString(message))
+            @Composable
+            fun item(icon: ImageVector, label: Int, toast: Int, onClick: () -> Unit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        feedback(toast)
+                        onClick()
+                    },
+                )
             }
-            Column(
-                modifier = Modifier.navigationBarsPadding().padding(bottom = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            item(
+                if (isUnread) Icons.Outlined.MarkEmailRead else Icons.Rounded.MarkEmailUnread,
+                if (isUnread) R.string.mark_as_read else R.string.mark_as_unread,
+                if (isUnread) R.string.toast_marked_read else R.string.toast_marked_unread,
             ) {
-                ttsPlayer()
-                HorizontalFloatingToolbar(
-                    expanded = true,
-                    colors =
-                        FloatingToolbarDefaults.standardFloatingToolbarColors(
-                            toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            toolbarContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                    shape = ToolbarShape,
-                    contentPadding = PaddingValues(ToolbarPadding),
-                ) {
-                    ToolbarToggle(
-                        checked = isUnread,
-                        onIcon = Icons.Rounded.MarkEmailUnread,
-                        offIcon = Icons.Outlined.MarkEmailRead,
-                        contentDescription =
-                            stringResource(if (isUnread) R.string.mark_as_read else R.string.mark_as_unread),
-                    ) {
-                        feedback(if (isUnread) R.string.toast_marked_read else R.string.toast_marked_unread)
-                        onUnread(!isUnread)
-                    }
-                    ToolbarToggle(
-                        checked = isStarred,
-                        onIcon = Icons.Rounded.Star,
-                        offIcon = Icons.Rounded.StarOutline,
-                        contentDescription =
-                            stringResource(if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred),
-                    ) {
-                        feedback(if (isStarred) R.string.toast_unstarred else R.string.toast_starred)
-                        onStarred(!isStarred)
-                    }
-                    ToolbarToggle(
-                        checked = isReadLater,
-                        onIcon = Icons.Rounded.WatchLater,
-                        offIcon = Icons.Outlined.WatchLater,
-                        contentDescription =
-                            stringResource(
-                                if (isReadLater) R.string.remove_from_read_later
-                                else R.string.read_later
-                            ),
-                    ) {
-                        feedback(if (isReadLater) R.string.toast_removed_read_later else R.string.toast_added_read_later)
-                        onReadLater(!isReadLater)
-                    }
-                    ttsButton()
-                    ToolbarToggle(
-                        checked = isFullContent,
-                        onIcon = Icons.AutoMirrored.Rounded.Article,
-                        offIcon = Icons.AutoMirrored.Outlined.Article,
-                        contentDescription = stringResource(R.string.parse_full_content),
-                    ) {
-                        feedback(if (isFullContent) R.string.toast_summary_content else R.string.toast_full_content)
-                        onFullContent(!isFullContent)
-                    }
-                }
+                onUnread(!isUnread)
+            }
+            item(
+                if (isStarred) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                if (isStarred) R.string.mark_as_unstar else R.string.mark_as_starred,
+                if (isStarred) R.string.toast_unstarred else R.string.toast_starred,
+            ) {
+                onStarred(!isStarred)
+            }
+            item(
+                if (isReadLater) Icons.Rounded.WatchLater else Icons.Outlined.WatchLater,
+                if (isReadLater) R.string.remove_from_read_later else R.string.read_later,
+                if (isReadLater) R.string.toast_removed_read_later
+                else R.string.toast_added_read_later,
+            ) {
+                onReadLater(!isReadLater)
             }
         }
     }
@@ -187,7 +191,7 @@ private fun ToolbarToggle(
         colors =
             IconButtonDefaults.filledIconToggleButtonColors(
                 containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 checkedContainerColor = MaterialTheme.colorScheme.primary,
                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
             ),

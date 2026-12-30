@@ -41,7 +41,7 @@ fun ScrollToLastReadFab(visible: Boolean, modifier: Modifier = Modifier, onClick
         FloatingActionButton(
             onClick = onClick,
             shape = CircleShape,
-            elevation = FloatingActionButtonDefaults.loweredElevation(),
+            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
             containerColor = MaterialTheme.colorScheme.primaryFixedDim,
             contentColor = MaterialTheme.colorScheme.onPrimaryFixedVariant
         ) {
@@ -71,7 +71,7 @@ fun ScrollToTopFab(visible: Boolean, modifier: Modifier = Modifier, onClick: () 
         FloatingActionButton(
             onClick = onClick,
             shape = CircleShape,
-            elevation = FloatingActionButtonDefaults.loweredElevation(),
+            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
             containerColor = MaterialTheme.colorScheme.primaryFixedDim,
             contentColor = MaterialTheme.colorScheme.onPrimaryFixedVariant
         ) {

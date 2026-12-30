@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.ui.unit.Dp
 import me.ash.reader.ui.page.home.flow.FeedChip
 import androidx.compose.foundation.interaction.InteractionSource
@@ -563,6 +564,7 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
 fun SubscribeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val view = LocalView.current
     FloatingActionButton(
+        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         modifier = modifier,
         shape = SmoothCornerShape(BottomBarRadius),
         containerColor = MaterialTheme.colorScheme.primary,

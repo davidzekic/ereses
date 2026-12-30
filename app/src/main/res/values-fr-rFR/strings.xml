@@ -126,7 +126,6 @@
     <string name="off">Désactivé</string>
     <string name="other">Autres options</string>
     <string name="amoled_dark_theme">Thème sombre noir</string>
-    <string name="tonal_elevation">Intensité</string>
     <string name="reading_fonts">Polices de lecture</string>
     <string name="basic_fonts">Polices de base</string>
     <string name="feeds_page">Page des flux</string>
@@ -168,9 +167,6 @@
     <string name="icons">Icônes</string>
     <string name="icons_and_labels">Icônes et étiquettes</string>
     <string name="icons_and_label_only_selected">Icônes et étiquettes (sélectionné uniquement)</string>
-    <string name="tips_top_bar_tonal_elevation">L’intensité de la liste de la barre supérieure n’est disponible que lors du défilement</string>
-    <string name="tips_article_list_tonal_elevation">L’intensité de la liste d’articles est uniquement disponible pour le thème clair</string>
-    <string name="tips_group_list_tonal_elevation">L’intensité de la liste des groupes est uniquement disponible pour le thème clair</string>
     <string name="share">Partager</string>
     <string name="touch_to_play_video">Appuyez pour lire la vidéo</string>
     <string name="text">Texte</string>

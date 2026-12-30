@@ -9,7 +9,6 @@
     <string name="on">Til</string>
     <string name="other">Andre</string>
     <string name="amoled_dark_theme">Sort mørkt tema</string>
-    <string name="tonal_elevation">Tonal højde</string>
     <string name="reading_fonts">Læseskrifttyper</string>
     <string name="basic_fonts">Grundskrifttyper</string>
     <string name="feeds_page">Kanalside</string>
@@ -186,7 +185,6 @@
     <string name="subhead">Underrubrik</string>
     <string name="advanced">Avanceret</string>
     <string name="maximize">Maximer</string>
-    <string name="tips_group_list_tonal_elevation">Tonal højde for gruppelisten er kun tilgængelig i det lyse tema</string>
     <string name="images">Billeder</string>
     <string name="align_start">Venstrejuster</string>
     <string name="rearrange_buttons">Omarranger knapper</string>
@@ -208,8 +206,6 @@
     <string name="system_default">System</string>
     <string name="synchronous_tips">Genstart krævet, før ændringerne træder i kraft</string>
     <string name="accounts_tips">Tryk på kontonavnet på feedsiden for at skifte mellem konti</string>
-    <string name="tips_top_bar_tonal_elevation">Tonal højde for den øverste bjælkeliste er kun tilgængelig, når du scroller</string>
-    <string name="tips_article_list_tonal_elevation">Tonal højde for artikellisten er kun tilgængelig i det lyse tema</string>
     <string name="auto_hide_toolbars">Skjul automatisk værktøjslinjer</string>
     <string name="use_app_theme">Anvend app tema</string>
     <string name="title_desc">Fed, store bogstaver, justering</string>

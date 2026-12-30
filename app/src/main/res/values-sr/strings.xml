@@ -16,7 +16,6 @@
     <string name="subscribe">Претплатите се</string>
     <string name="reading_page">Страница за читање</string>
     <string name="feeds">Фидови</string>
-    <string name="tips_group_list_tonal_elevation">Тонско узвишење за листу категорија доступно је само у светлој теми</string>
     <string name="title">Наслов</string>
     <string name="date_at_time">%1$s у %2$s</string>
     <string name="interaction_desc">Почетни филтер, покрети, везе</string>
@@ -32,7 +31,6 @@
     <string name="terms_of_service">Услови коришћења</string>
     <string name="delete_account_tips">Желите ли заиста да избришете овај налог\?</string>
     <string name="feed_favicons">Омиљене иконице фида</string>
-    <string name="tonal_elevation">Тонско узвишење</string>
     <string name="images_desc">Заобљени углови, хоризонтални испун</string>
     <string name="open_link_ask_dialog_title">Отвори са…</string>
     <string name="on_start">На почетку</string>
@@ -127,6 +125,8 @@
     <string name="style">Стил</string>
     <string name="help_translate">Помози у превођењу</string>
     <string name="horizontal_padding">Хоризонтални испун</string>
+    <string name="orientation_portrait">усправно</string>
+    <string name="orientation_landscape">водоравно</string>
     <string name="other">Остало</string>
     <string name="rearrange_buttons">Преуреди дугмад</string>
     <string name="manually">Ручно</string>
@@ -143,7 +143,6 @@
     <string name="open_source_licenses">Лиценце отвореног кода</string>
     <string name="paste">Налепи</string>
     <string name="group_list">Листа категорија</string>
-    <string name="tips_top_bar_tonal_elevation">Тонско узвишење за листу горњих трака доступно је само када превлачите</string>
     <string name="use_device_theme">Користи тему уређаја</string>
     <string name="primary_color_hint">Као #666666 или 666666</string>
     <string name="open_with">Отвори %1$s</string>
@@ -184,7 +183,6 @@
     <string name="dark_theme">Тамна тема</string>
     <string name="cancel">Откажи</string>
     <string name="yesterday">Јуче</string>
-    <string name="tips_article_list_tonal_elevation">Тонско узвишење за листу чланака доступно је само у светлој теми</string>
     <string name="refresh">Освежи</string>
     <string name="mark_all_as_read">Означи све као прочитано</string>
     <string name="export_as_opml">Извези као OPML</string>
@@ -424,4 +422,17 @@
     <string name="hidden_categories">Скривене категорије</string>
     <string name="no_hidden_categories">Нема их. Задржите картицу на почетној па отворите њена подешавања да је сакријете.</string>
     <string name="card_settings">Подешавања картице</string>
+    <string name="bookmarks">Обележивачи</string>
+    <string name="bookmark_add">Обележи ово место</string>
+    <string name="bookmark_remove">Уклони обележивач</string>
+    <string name="return_to_place">Назад на претходно место</string>
+    <string name="auto_scroll">Аутоматско померање</string>
+    <string name="auto_scroll_stop">Заустави померање</string>
+    <string name="slower">Спорије</string>
+    <string name="faster">Брже</string>
+    <string name="search_in_article">Претрага у чланку</string>
+    <string name="previous_match">Претходно поклапање</string>
+    <string name="next_match">Следеће поклапање</string>
+    <string name="dismiss">Затвори</string>
+    <string name="more_actions">Још радњи</string>
 </resources>

@@ -136,8 +136,6 @@
     <string name="change_log">سجل التغييرات</string>
     <string name="update">حدِّث</string>
     <string name="horizontal_padding">الإزاحة الأفقيَّة</string>
-    <string name="tips_article_list_tonal_elevation">يتوفَّر ارتفاع الطابَع للشريط العلويِّ في السمة الفاتحة فقط</string>
-    <string name="tips_group_list_tonal_elevation">يتوفَّر ارتفاع الطابَع للشريط العلويِّ في السمة الفاتحة فقط</string>
     <string name="touch_to_play_video">المس لتشغِّل مقطعًا</string>
     <string name="text">نصٌّ</string>
     <string name="images">الصور</string>
@@ -172,7 +170,6 @@
     <string name="terms_of_service">شروط الخدمة</string>
     <string name="primary_color">اللون الرئيسي</string>
     <string name="primary_color_hint">مثل 666666# أو 666666</string>
-    <string name="tonal_elevation">ارتفاع الطابَع</string>
     <string name="update_link">https://api.github.com/repos/ReadYouApp/ReadYou/releases/latest</string>
     <string name="is_latest_version">هذا أحدث إصدار للتطبيق</string>
     <string name="rate_limit">معدَّل الطلب محدود</string>
@@ -245,7 +242,6 @@
     <string name="basic_colors">الألوان الأساس</string>
     <string name="reading_fonts">خطوط القراءة</string>
     <string name="initial_filter">التصفية المبدئية</string>
-    <string name="tips_top_bar_tonal_elevation">يتوفَّر ارتفاع الطابَع للشريط العلويِّ عند التمرير فقط</string>
     <string name="rearrange_buttons">أعِد ترتيب الأزرار</string>
     <string name="for_1_day">يوم</string>
     <string name="align_start">محاذاة تلقائية</string>

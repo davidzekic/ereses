@@ -46,10 +46,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -107,12 +105,6 @@ fun TipsAndSupportPage(
     val polygonShape = remember { ShapeGacha.random() }
     val circle = MaterialShapes.Circle
     val morph = Morph(polygonShape, circle)
-
-    val shadowShape by remember {
-        derivedStateOf {
-            MorphPolygonShape(morph, morphProgress.value)
-        }
-    }
 
     val bgShape by remember {
         derivedStateOf {
@@ -200,16 +192,7 @@ fun TipsAndSupportPage(
                         Box(
                             modifier = Modifier
                                 .size(240.dp)
-                                .background(color = logoBGColor, shape = bgShape)
-                                .dropShadow(
-                                    shape = shadowShape,
-                                    Shadow(
-                                        radius = 24.dp,
-                                        spread = 16.dp,
-                                        alpha = .1f,
-                                        color = logoBGColor
-                                    )
-                                ),
+                                .background(color = logoBGColor, shape = bgShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Image(

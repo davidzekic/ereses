@@ -109,7 +109,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         floatingActionButton = {
                             MediumFloatingActionButton(
                                 shape = CircleShape,
-                                elevation = FloatingActionButtonDefaults.loweredElevation(),
+                                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                                 containerColor = MaterialTheme.colorScheme.primaryFixed,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryFixedVariant,
                                 onClick = { updateWidget(config, glanceId, appWidgetId, isCard) },

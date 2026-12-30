@@ -143,34 +143,29 @@ sealed interface PreferencesKey {
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
         const val feedsFilterBarPadding = "feedsFilterBarPadding"
-        const val feedsFilterBarTonalElevation = "feedsFilterBarTonalElevation"
-        const val feedsTopBarTonalElevation = "feedsTopBarTonalElevation"
         const val feedsGroupListExpand = "feedsGroupListExpand"
-        const val feedsGroupListTonalElevation = "feedsGroupListTonalElevation"
 
         // Flow page
         const val flowFilterBarStyle = "flowFilterBarStyle"
         const val flowFilterBarPadding = "flowFilterBarPadding"
-        const val flowFilterBarTonalElevation = "flowFilterBarTonalElevation"
-        const val flowTopBarTonalElevation = "flowTopBarTonalElevation"
         const val flowArticleListFeedIcon = "flowArticleListFeedIcon"
         const val flowArticleListFeedName = "flowArticleListFeedName"
         const val flowArticleListImage = "flowArticleListImage"
         const val flowArticleListDesc = "flowArticleListDescription"
         const val flowArticleListTime = "flowArticleListTime"
         const val flowArticleListDateStickyHeader = "flowArticleListDateStickyHeader"
-        const val flowArticleListTonalElevation = "flowArticleListTonalElevation"
         const val flowArticleListReadIndicator = "flowArticleListReadStatusIndicator"
         const val flowSortUnreadArticles = "flowArticleListSortUnreadArticles"
 
         // Reading page
         const val readingRenderer = "readingRender"
         const val readingBoldCharacters = "readingBoldCharacters"
-        const val readingPageTonalElevation = "readingPageTonalElevation"
         const val readingTextFontSize = "readingTextFontSize"
         const val readingTextLineHeight = "readingTextLineHeight"
         const val readingTextLetterSpacing = "readingTextLetterSpacing"
         const val readingTextHorizontalPadding = "readingTextHorizontalPadding"
+        const val readingTextLandscapePadding = "readingTextLandscapePadding"
+        const val readingAutoScrollSpeed = "readingAutoScrollSpeed"
         const val readingTextBold = "readingTextBold"
         const val readingTextAlign = "readingTextAlign"
         const val readingTitleAlign = "readingTitleAlign"
@@ -229,32 +224,27 @@ sealed interface PreferencesKey {
                 // Feeds page
                 IntKey(feedsFilterBarStyle),
                 IntKey(feedsFilterBarPadding),
-                IntKey(feedsFilterBarTonalElevation),
-                IntKey(feedsTopBarTonalElevation),
                 BooleanKey(feedsGroupListExpand),
-                IntKey(feedsGroupListTonalElevation),
                 // Flow page
                 IntKey(flowFilterBarStyle),
                 IntKey(flowFilterBarPadding),
-                IntKey(flowFilterBarTonalElevation),
-                IntKey(flowTopBarTonalElevation),
                 BooleanKey(flowArticleListFeedIcon),
                 BooleanKey(flowArticleListFeedName),
                 BooleanKey(flowArticleListImage),
                 BooleanKey(flowArticleListDesc),
                 BooleanKey(flowArticleListTime),
                 BooleanKey(flowArticleListDateStickyHeader),
-                IntKey(flowArticleListTonalElevation),
                 IntKey(flowArticleListReadIndicator),
                 BooleanKey(flowSortUnreadArticles),
                 // Reading page
                 IntKey(readingRenderer),
                 BooleanKey(readingBoldCharacters),
-                IntKey(readingPageTonalElevation),
                 IntKey(readingTextFontSize),
                 FloatKey(readingTextLineHeight),
                 FloatKey(readingTextLetterSpacing),
                 IntKey(readingTextHorizontalPadding),
+                IntKey(readingTextLandscapePadding),
+                IntKey(readingAutoScrollSpeed),
                 BooleanKey(readingTextBold),
                 IntKey(readingTextAlign),
                 IntKey(readingTitleAlign),
@@ -319,34 +309,29 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
         // Feeds page
         const val feedsFilterBarStyle = "feedsFilterBarStyle"
         const val feedsFilterBarPadding = "feedsFilterBarPadding"
-        const val feedsFilterBarTonalElevation = "feedsFilterBarTonalElevation"
-        const val feedsTopBarTonalElevation = "feedsTopBarTonalElevation"
         const val feedsGroupListExpand = "feedsGroupListExpand"
-        const val feedsGroupListTonalElevation = "feedsGroupListTonalElevation"
 
         // Flow page
         const val flowFilterBarStyle = "flowFilterBarStyle"
         const val flowFilterBarPadding = "flowFilterBarPadding"
-        const val flowFilterBarTonalElevation = "flowFilterBarTonalElevation"
-        const val flowTopBarTonalElevation = "flowTopBarTonalElevation"
         const val flowArticleListFeedIcon = "flowArticleListFeedIcon"
         const val flowArticleListFeedName = "flowArticleListFeedName"
         const val flowArticleListImage = "flowArticleListImage"
         const val flowArticleListDesc = "flowArticleListDescription"
         const val flowArticleListTime = "flowArticleListTime"
         const val flowArticleListDateStickyHeader = "flowArticleListDateStickyHeader"
-        const val flowArticleListTonalElevation = "flowArticleListTonalElevation"
         const val flowArticleListReadIndicator = "flowArticleListReadStatusIndicator"
         const val flowSortUnreadArticles = "flowArticleListSortUnreadArticles"
 
         // Reading page
         const val readingRenderer = "readingRender"
         const val readingBoldCharacters = "readingBoldCharacters"
-        const val readingPageTonalElevation = "readingPageTonalElevation"
         const val readingTextFontSize = "readingTextFontSize"
         const val readingTextLineHeight = "readingTextLineHeight"
         const val readingTextLetterSpacing = "readingTextLetterSpacing"
         const val readingTextHorizontalPadding = "readingTextHorizontalPadding"
+        const val readingTextLandscapePadding = "readingTextLandscapePadding"
+        const val readingAutoScrollSpeed = "readingAutoScrollSpeed"
         const val readingTextBold = "readingTextBold"
         const val readingTextAlign = "readingTextAlign"
         const val readingTitleAlign = "readingTitleAlign"
@@ -421,23 +406,13 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                     DataStoreKey(intPreferencesKey(feedsFilterBarStyle), Int::class.java),
                 feedsFilterBarPadding to
                     DataStoreKey(intPreferencesKey(feedsFilterBarPadding), Int::class.java),
-                feedsFilterBarTonalElevation to
-                    DataStoreKey(intPreferencesKey(feedsFilterBarTonalElevation), Int::class.java),
-                feedsTopBarTonalElevation to
-                    DataStoreKey(intPreferencesKey(feedsTopBarTonalElevation), Int::class.java),
                 feedsGroupListExpand to
                     DataStoreKey(booleanPreferencesKey(feedsGroupListExpand), Boolean::class.java),
-                feedsGroupListTonalElevation to
-                    DataStoreKey(intPreferencesKey(feedsGroupListTonalElevation), Int::class.java),
                 // Flow page
                 flowFilterBarStyle to
                     DataStoreKey(intPreferencesKey(flowFilterBarStyle), Int::class.java),
                 flowFilterBarPadding to
                     DataStoreKey(intPreferencesKey(flowFilterBarPadding), Int::class.java),
-                flowFilterBarTonalElevation to
-                    DataStoreKey(intPreferencesKey(flowFilterBarTonalElevation), Int::class.java),
-                flowTopBarTonalElevation to
-                    DataStoreKey(intPreferencesKey(flowTopBarTonalElevation), Int::class.java),
                 flowArticleListFeedIcon to
                     DataStoreKey(
                         booleanPreferencesKey(flowArticleListFeedIcon),
@@ -459,8 +434,6 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                         booleanPreferencesKey(flowArticleListDateStickyHeader),
                         Boolean::class.java,
                     ),
-                flowArticleListTonalElevation to
-                    DataStoreKey(intPreferencesKey(flowArticleListTonalElevation), Int::class.java),
                 flowArticleListReadIndicator to
                     DataStoreKey(intPreferencesKey(flowArticleListReadIndicator), Int::class.java),
                 flowSortUnreadArticles to
@@ -473,8 +446,6 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                     DataStoreKey(intPreferencesKey(readingRenderer), Int::class.java),
                 readingBoldCharacters to
                     DataStoreKey(booleanPreferencesKey(readingBoldCharacters), Boolean::class.java),
-                readingPageTonalElevation to
-                    DataStoreKey(intPreferencesKey(readingPageTonalElevation), Int::class.java),
                 readingTextFontSize to
                     DataStoreKey(intPreferencesKey(readingTextFontSize), Int::class.java),
                 readingTextLineHeight to
@@ -483,6 +454,10 @@ data class DataStoreKey<T>(val key: Preferences.Key<T>, val type: Class<T>) {
                     DataStoreKey(floatPreferencesKey(readingTextLetterSpacing), Float::class.java),
                 readingTextHorizontalPadding to
                     DataStoreKey(intPreferencesKey(readingTextHorizontalPadding), Int::class.java),
+                readingTextLandscapePadding to
+                    DataStoreKey(intPreferencesKey(readingTextLandscapePadding), Int::class.java),
+                readingAutoScrollSpeed to
+                    DataStoreKey(intPreferencesKey(readingAutoScrollSpeed), Int::class.java),
                 readingTextBold to
                     DataStoreKey(booleanPreferencesKey(readingTextBold), Boolean::class.java),
                 readingTextAlign to

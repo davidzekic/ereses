@@ -1,5 +1,11 @@
 package me.ash.reader.ui.page.home.reading
 
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import me.ash.reader.ui.component.webview.PageFind
 import me.ash.reader.ui.component.base.TopBarHeight
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
@@ -23,7 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import me.ash.reader.ui.component.reader.isLandscape
+import me.ash.reader.ui.component.reader.textHorizontalPadding
 import java.util.Date
 import me.ash.reader.infrastructure.preference.LocalReadingRenderer
 import me.ash.reader.infrastructure.preference.LocalReadingSubheadUpperCase
@@ -51,8 +60,14 @@ fun Content(
     listState: LazyListState,
     isLoading: Boolean,
     contentPadding: PaddingValues = PaddingValues(),
+    topBarHeight: Dp = TopBarHeight,
     onImageClick: ((imgUrl: String, altText: String) -> Unit)? = null,
+    onTap: () -> Unit = {},
+    find: PageFind? = null,
+    // With where the current occurrence is in the whole of the scrolled text.
+    onFound: (count: Int, top: Float) -> Unit = { _, _ -> },
 ) {
+    var pageTop by remember { mutableFloatStateOf(0f) }
     val context = LocalContext.current
     val subheadUpperCase = LocalReadingSubheadUpperCase.current
     val renderer = LocalReadingRenderer.current
@@ -60,6 +75,9 @@ fun Content(
     val textContentWidth = LocalTextContentWidth.current
     val maxWidthModifier = Modifier.widthIn(max = textContentWidth)
     val uriHandler = LocalUriHandler.current
+    // On a wide screen the headline starts where the text does, whatever margin was chosen.
+    val headlineMargin =
+        if (isLandscape()) (textHorizontalPadding() - 12).coerceAtLeast(0).dp else 12.dp
     val shownSubtitle =
         remember(subtitle, content) {
             subtitle.takeUnless { it.isBlank() || isSubtitleRepeated(it, content) }
@@ -67,7 +85,7 @@ fun Content(
 
     val headline =
         @Composable {
-            Column(modifier = Modifier.then(maxWidthModifier).padding(horizontal = 12.dp)) {
+            Column(modifier = Modifier.then(maxWidthModifier).padding(horizontal = headlineMargin)) {
                 DisableSelection {
                     Metadata(
                         feedName = feedName,
@@ -90,11 +108,10 @@ fun Content(
                 Column(
                     modifier =
                         modifier
-                            .padding(top = contentPadding.calculateTopPadding())
                             .fillMaxSize()
                             .drawVerticalScrollIndicator(
                                 scrollState,
-                                topInset = TopBarHeight,
+                                topInset = contentPadding.calculateTopPadding() + topBarHeight,
                                 bottomInset = contentPadding.calculateBottomPadding() + 96.dp,
                             )
                 ) {
@@ -103,16 +120,26 @@ fun Content(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Column(modifier = Modifier.then(maxWidthModifier)) {
-                            // Top bar height
-                            Spacer(modifier = Modifier.height(TopBarHeight))
-                            // padding
+                            // Status and top bar height, scrolled away with the text
+                            Spacer(
+                                modifier =
+                                    Modifier.height(
+                                        contentPadding.calculateTopPadding() + topBarHeight
+                                    )
+                            )
                             headline()
 
                             RYWebView(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier =
+                                    Modifier.fillMaxSize().onGloballyPositioned {
+                                        pageTop = it.positionInParent().y
+                                    },
+                                find = find,
+                                onFound = { count, top -> onFound(count, pageTop + top) },
                                 content = content,
                                 refererDomain = link.extractDomain(),
                                 onImageClick = onImageClick,
+                                onTap = onTap,
                             )
                             Spacer(modifier = Modifier.height(128.dp))
                             Spacer(
@@ -132,7 +159,7 @@ fun Content(
                                 .drawVerticalScrollIndicator(
                                     listState,
                                     topInset =
-                                        contentPadding.calculateTopPadding() + TopBarHeight,
+                                        contentPadding.calculateTopPadding() + topBarHeight,
                                     bottomInset =
                                         contentPadding.calculateBottomPadding() + 96.dp,
                                 ),
@@ -141,7 +168,7 @@ fun Content(
                     ) {
                         item {
                             // Top bar height
-                            Spacer(modifier = Modifier.height(TopBarHeight))
+                            Spacer(modifier = Modifier.height(topBarHeight))
                             // padding
                             Spacer(modifier = Modifier.height(contentPadding.calculateTopPadding()))
                             headline()

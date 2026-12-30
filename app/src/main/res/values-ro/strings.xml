@@ -16,7 +16,6 @@
     <string name="subscribe">Abonează-te</string>
     <string name="reading_page">Pagina de citire</string>
     <string name="feeds">Feed-rui</string>
-    <string name="tips_group_list_tonal_elevation">Elevația tonală pentru lista grupurilor este disponibilă doar în temă luminoasă</string>
     <string name="title">Tutlu</string>
     <string name="date_at_time">%1$s la %2$s</string>
     <string name="interaction_desc">Pagina inițială, feedback haptic</string>
@@ -32,7 +31,6 @@
     <string name="terms_of_service">Termenii serviciului</string>
     <string name="delete_account_tips">Ești sigur că vrei să ștergi acest cont\?</string>
     <string name="feed_favicons">Favicon-uri fluxuri</string>
-    <string name="tonal_elevation">Elevație tonală</string>
     <string name="images_desc">Colțuri rotunjite, padding orizontal</string>
     <string name="open_link_ask_dialog_title">Deschide cu…</string>
     <string name="on_start">La deschidere</string>
@@ -143,7 +141,6 @@
     <string name="open_source_licenses">Licențe open source</string>
     <string name="paste">Lipește</string>
     <string name="group_list">Lista grupurilor</string>
-    <string name="tips_top_bar_tonal_elevation">Elevația tonală pentru bara de sus este disponibilă doar când derulați</string>
     <string name="use_device_theme">Folosește tema dispozitivului</string>
     <string name="primary_color_hint">Ca #666666 sau 666666</string>
     <string name="open_with">Deschide %1$s</string>
@@ -184,7 +181,6 @@
     <string name="dark_theme">Tema întunecată</string>
     <string name="cancel">Anulează</string>
     <string name="yesterday">Ieri</string>
-    <string name="tips_article_list_tonal_elevation">Elevația tonală pentru lista articolelor este disponibilă doar în temă luminoasă</string>
     <string name="refresh">Reîncarcă</string>
     <string name="mark_all_as_read">Marchează tot ca citit</string>
     <string name="export_as_opml">Exportează ca OPML</string>

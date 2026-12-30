@@ -144,6 +144,7 @@ fun ReaderImageViewer(
 
                 Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
                     DropdownMenu(
+                        shadowElevation = 0.dp,
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
                         shape = SmoothCornerShape(20.dp),

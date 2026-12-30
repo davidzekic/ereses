@@ -123,7 +123,6 @@
     <string name="off">बंद</string>
     <string name="other">अन्य </string>
     <string name="amoled_dark_theme">काला गहरा विषय</string>
-    <string name="tonal_elevation">टोनल एलिवेशन</string>
     <string name="reading_fonts">पठन मोड</string>
     <string name="basic_fonts">बेसिक फॉन्ट</string>
     <string name="feeds_page">फीड पृष्ठ</string>
@@ -165,9 +164,6 @@
     <string name="icons">आइकन</string>
     <string name="icons_and_labels">आइकन ऐवं लेबल</string>
     <string name="icons_and_label_only_selected">आइकन और लेबल (केवल सक्रिय)</string>
-    <string name="tips_top_bar_tonal_elevation">शीर्ष बार सूची के लिए टोनल ऊंचाई केवल स्क्रॉल करते समय उपलब्ध है</string>
-    <string name="tips_article_list_tonal_elevation">लेख सूची के लिए टोनल ऊंचाई केवल हल्की थीम में उपलब्ध है</string>
-    <string name="tips_group_list_tonal_elevation">समूह सूची के लिए टोनल एलिवेशन केवल हल्की थीम में उपलब्ध है</string>
     <string name="share">साझा करें</string>
     <string name="touch_to_play_video">विडियो चलने हेतु टैप करें</string>
     <string name="text">पाठ</string>

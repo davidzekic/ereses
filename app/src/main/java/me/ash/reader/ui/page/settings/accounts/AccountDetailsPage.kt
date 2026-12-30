@@ -114,8 +114,6 @@ fun AccountDetailsPage(
         }
 
     RYScaffold(
-        containerColor =
-            MaterialTheme.colorScheme.surface onLight MaterialTheme.colorScheme.inverseOnSurface,
         navigationIcon = {
             FeedbackIconButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,

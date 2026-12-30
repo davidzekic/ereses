@@ -48,7 +48,6 @@
     <string name="off">オフ</string>
     <string name="other">その他</string>
     <string name="amoled_dark_theme">黒のダークテーマ</string>
-    <string name="tonal_elevation">色調</string>
     <string name="basic_fonts">基本フォント</string>
     <string name="open_source_licenses">オープンソースライセンス</string>
     <string name="update_link">https://api.github.com/repos/ReadYouApp/ReadYou/releases/latest</string>
@@ -161,9 +160,6 @@
     <string name="icons">アイコン</string>
     <string name="icons_and_labels">アイコンとラベル</string>
     <string name="icons_and_label_only_selected">アイコンとラベル (選択済みのみ)</string>
-    <string name="tips_top_bar_tonal_elevation">色調設定はスクロール時にのみ反映されます</string>
-    <string name="tips_article_list_tonal_elevation">色調設定はライトテーマでのみ使用できます</string>
-    <string name="tips_group_list_tonal_elevation">色調設定はライト テーマでのみ使用できます</string>
     <string name="share">共有</string>
     <string name="touch_to_play_video">タップして動画を再生</string>
     <string name="text">テキスト</string>

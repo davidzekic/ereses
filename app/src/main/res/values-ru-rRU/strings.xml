@@ -148,7 +148,6 @@
     <string name="auto_hide_toolbars">Автоматически скрывать панели инструментов</string>
     <string name="rearrange_buttons">Переназначение кнопок</string>
     <string name="bold">Жирный шрифт</string>
-    <string name="tonal_elevation">Цветовой переход</string>
     <string name="upper_case">Верхний регистр</string>
     <string name="title_desc">Жирный, верхний регистр, выравнивание</string>
     <string name="text_desc">Размер, межбуквенное расстояние, выравнивание</string>
@@ -167,9 +166,6 @@
     <string name="article_date_sticky_header">Закреплённый заголовок даты публикации</string>
     <string name="feed_favicons">Значки для лент</string>
     <string name="all_parse_full_content_toast">Разрешен полный разбор содержимого всех статей в группе \"%1$s\"</string>
-    <string name="tips_top_bar_tonal_elevation">Цветовой отступ для верхнего списка панели доступен только при прокрутке</string>
-    <string name="tips_article_list_tonal_elevation">Цветовой отступ для списка статей доступен только в светлой теме</string>
-    <string name="tips_group_list_tonal_elevation">Цветовой отступ доступен только в светлой теме</string>
     <string name="icons_and_label_only_selected">Значки и заголовок (только активные)</string>
     <string name="mark_as_starred">Добавить в избранные</string>
     <string name="mark_as_unstar">Удалить из избранных</string>

@@ -1,6 +1,6 @@
 package me.ash.reader.ui.page.settings.color.reading
 
-import me.ash.reader.infrastructure.preference.ReadingPageTonalElevationPreference
+import me.ash.reader.ui.component.reader.isLandscape
 import me.ash.reader.infrastructure.preference.ReadingRendererPreference
 import me.ash.reader.infrastructure.preference.ReadingFontsPreference
 import androidx.compose.foundation.border
@@ -92,9 +92,9 @@ fun ReadingStylePage(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val landscape = isLandscape()
 
     val readingTheme = LocalReadingTheme.current
-    val tonalElevation = LocalReadingPageTonalElevation.current
     val fonts = LocalReadingFonts.current
     val autoHideToolbar = LocalReadingAutoHideToolbar.current
     val pullToSwitchArticle = LocalPullToSwitchArticle.current
@@ -104,6 +104,7 @@ fun ReadingStylePage(
     val lineHeight = LocalReadingTextLineHeight.current
     val letterSpacing = LocalReadingTextLetterSpacing.current
     val margin = LocalReadingTextHorizontalPadding.current
+    val landscapeMargin = LocalReadingTextLandscapePadding.current
     val roundness = LocalReadingTextRoundness.current
     val align = LocalReadingTextAlign.current
     val bold = LocalReadingTextBold.current
@@ -115,7 +116,6 @@ fun ReadingStylePage(
     val customTextColor = parseHexColor(customText) ?: Color.Black
     fun markCustom() = ReadingThemePreference.Custom.put(context, scope)
 
-    var tonalElevationDialogVisible by remember { mutableStateOf(false) }
     var rendererDialogVisible by remember { mutableStateOf(false) }
     var fontsDialogVisible by remember { mutableStateOf(false) }
     var styleDialogVisible by remember { mutableStateOf(false) }
@@ -149,12 +149,18 @@ fun ReadingStylePage(
             },
         content = {
             LazyColumn {
-                item {
-                    DisplayText(text = stringResource(R.string.reading_page), desc = "")
+                // In a panel the settings start at once, as in the other panels.
+                if (onBack != null || !landscape) {
+                    item {
+                        DisplayText(text = stringResource(R.string.reading_page), desc = "")
+                    }
                 }
 
-                // Stays on screen so every change below can be seen as it is made.
-                stickyHeader { ArticlePreview() }
+                // Stays on screen so every change below can be seen as it is made. In a panel
+                // beside the text there is the text itself to look at.
+                if (onBack != null || !landscape) {
+                    stickyHeader { ArticlePreview() }
+                }
 
                 item {
                     SectionTitle(stringResource(R.string.reading_colors))
@@ -239,13 +245,29 @@ fun ReadingStylePage(
                             markCustom()
                         }
                         SliderItem(
-                            title = stringResource(R.string.horizontal_padding),
+                            title =
+                                stringResource(R.string.horizontal_padding) +
+                                    " · " +
+                                    stringResource(R.string.orientation_portrait),
                             value = margin.toFloat(),
                             range = 0f..48f,
                             step = 4f,
                             label = { "${it.roundToInt()}dp" },
                         ) {
                             ReadingTextHorizontalPaddingPreference.put(context, scope, it.roundToInt())
+                            markCustom()
+                        }
+                        SliderItem(
+                            title =
+                                stringResource(R.string.horizontal_padding) +
+                                    " · " +
+                                    stringResource(R.string.orientation_landscape),
+                            value = landscapeMargin.toFloat(),
+                            range = 0f..160f,
+                            step = 8f,
+                            label = { "${it.roundToInt()}dp" },
+                        ) {
+                            ReadingTextLandscapePaddingPreference.put(context, scope, it.roundToInt())
                             markCustom()
                         }
                         SettingItem(
@@ -337,11 +359,6 @@ fun ReadingStylePage(
                             }
                         }
                         SettingItem(
-                            title = stringResource(R.string.tonal_elevation),
-                            desc = "${tonalElevation.value}dp",
-                            onClick = { tonalElevationDialogVisible = true },
-                        ) {}
-                        SettingItem(
                             title = stringResource(R.string.reset_text),
                             onClick = {
                                 ReadingThemePreference.MaterialYou.put(context, scope)
@@ -428,19 +445,6 @@ fun ReadingStylePage(
         rendererDialogVisible = false
     }
 
-    RadioDialog(
-        visible = tonalElevationDialogVisible,
-        title = stringResource(R.string.tonal_elevation),
-        options =
-            ReadingPageTonalElevationPreference.values.map {
-                RadioDialogOption(text = it.toDesc(context), selected = it == tonalElevation) {
-                    it.put(context, scope)
-                }
-            },
-    ) {
-        tonalElevationDialogVisible = false
-    }
-
     if (backgroundDialogVisible) {
         ColorWheelDialog(
             title = stringResource(R.string.palette_background),
@@ -493,7 +497,8 @@ private fun ArticlePreview() {
             Column(
                 modifier =
                     Modifier.fillMaxWidth()
-                        .height(200.dp)
+                        // Pinned, so it must leave room for the settings on a low screen.
+                    .height(if (isLandscape()) 112.dp else 200.dp)
                         .clip(SmoothCornerShape(CardRadius))
                         // The very background of the reader, told apart from the page by a rim.
                         .background(MaterialTheme.colorScheme.surface)
@@ -502,7 +507,7 @@ private fun ArticlePreview() {
                             color = MaterialTheme.colorScheme.outlineVariant,
                             shape = SmoothCornerShape(CardRadius),
                         )
-                        .padding(vertical = 20.dp, horizontal = 8.dp)
+                        .padding(vertical = if (isLandscape()) 8.dp else 20.dp, horizontal = 8.dp)
             ) {
                 val padding = Modifier.padding(horizontal = textHorizontalPadding().dp)
                 Text(

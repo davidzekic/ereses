@@ -57,7 +57,6 @@
     <string name="mark_as_read_button_position">Розташування кнопки \"Позначити як Прочитане\"</string>
     <string name="use_app_theme">Використовувати тему застосунку</string>
     <string name="every_3_hours">Кожні 3 години</string>
-    <string name="tips_top_bar_tonal_elevation">Підвищення тону для списку верхнього рядка доступне лише під час прокрутки</string>
     <string name="every_1_day">Кожен день</string>
     <string name="clear_all_articles_tips">Ви впевнені, що хочете очистити список статей для цього облікового запису\?</string>
     <string name="delete_account_toast">Обліковий запис видалено</string>
@@ -148,7 +147,6 @@
     <string name="off">Вимк</string>
     <string name="other">Інше</string>
     <string name="amoled_dark_theme">Чорна темна тема</string>
-    <string name="tonal_elevation">Підвищення тону</string>
     <string name="reading_fonts">Читання шрифтів</string>
     <string name="basic_fonts">Основні шрифти</string>
     <string name="feeds_page">Сторінка каналів</string>
@@ -187,7 +185,6 @@
     <string name="icons">Іконки</string>
     <string name="icons_and_labels">Іконки та заголовки</string>
     <string name="icons_and_label_only_selected">Іконки та мітки (тільки активні)</string>
-    <string name="tips_article_list_tonal_elevation">Підвищення тону для списку статей доступне лише у світлій темі</string>
     <string name="share">Поділитися</string>
     <string name="touch_to_play_video">Натисніть, щоб відтворити відео</string>
     <string name="text">Текст</string>
@@ -245,7 +242,6 @@
     <string name="must_have_an_account">Ви повинні мати принаймні 1 обліковий запис</string>
     <string name="clear_all_articles_toast"> Очистив список статей</string>
     <string name="synchronous_tips">Щоб зміни набули чинності, потрібне перезавантаження</string>
-    <string name="tips_group_list_tonal_elevation">Підвищення тону для списку груп доступне лише у світлій темі</string>
     <string name="switch_account">Змінити</string>
     <string name="add">Додати</string>
     <string name="accounts_tips">Ви можете перемикатися між обліковими записами, торкнувшись назви облікового запису на сторінці стрічки</string>

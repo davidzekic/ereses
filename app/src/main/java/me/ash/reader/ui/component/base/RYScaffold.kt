@@ -20,16 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import me.ash.reader.ui.ext.surfaceColorAtElevation
 import me.ash.reader.ui.theme.palette.onDark
 
 @Deprecated("Use m3 Scaffold instead")
 @Composable
 fun RYScaffold(
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    topBarTonalElevation: Dp = 0.dp,
-    containerTonalElevation: Dp = 0.dp,
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
@@ -39,19 +35,10 @@ fun RYScaffold(
     floatingActionButton: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit = {},
 ) {
-    val pageColor =
-        MaterialTheme.colorScheme.surfaceColorAtElevation(
-            containerTonalElevation,
-            color = containerColor,
-        ) onDark MaterialTheme.colorScheme.surface
+    val pageColor = MaterialTheme.colorScheme.surface
     Scaffold(
         modifier =
-            modifier.background(
-                MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    topBarTonalElevation,
-                    color = containerColor,
-                )
-            ),
+            modifier.background(pageColor),
         containerColor = pageColor,
         topBar = {
             if (topBar != null) topBar()
@@ -60,11 +47,7 @@ fun RYScaffold(
                     Row(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceColorAtElevation(
-                                        topBarTonalElevation
-                                    )
-                                )
+                                .background(pageColor)
                                 .statusBarsPadding()
                                 .height(TopBarHeight)
                                 .padding(horizontal = 16.dp),

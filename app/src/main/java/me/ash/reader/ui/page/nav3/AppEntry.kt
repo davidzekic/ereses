@@ -15,6 +15,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -84,13 +85,29 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
         if (backStack.size == 1) backStack[0] = Route.Feeds else backStack.removeLastOrNull()
     }
 
-    val scaffoldDirective = calculatePaneScaffoldDirective(currentWindowAdaptiveInfo())
+    // A phone on its side is wide enough for two panes by the numbers, but too low to use them:
+    // what is being read gets the whole screen, as a book does.
+    val isPhone = LocalConfiguration.current.smallestScreenWidthDp < 600
+    val scaffoldDirective =
+        calculatePaneScaffoldDirective(currentWindowAdaptiveInfo()).let {
+            if (isPhone) it.copy(maxHorizontalPartitions = 1) else it
+        }
 
     val navigator =
         rememberListDetailPaneScaffoldNavigator<ArticleData>(
             scaffoldDirective = scaffoldDirective,
             isDestinationHistoryAware = false,
         )
+
+    // The reading page settings, where a reader shows them itself: in a sheet or beside the text.
+    val stylePanel: @Composable () -> Unit = {
+        ReadingStylePage(
+            onBack = null,
+            navigateToReadingBoldCharacters = { backStack.add(Route.ReadingBoldCharacters) },
+            navigateToReadingPageTitle = { backStack.add(Route.ReadingPageTitle) },
+            navigateToReadingPageImage = { backStack.add(Route.ReadingPageImage) },
+        )
+    }
 
     SharedTransitionLayout {
         NavDisplay(
@@ -168,7 +185,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                                 viewModel = viewModel,
                                 onBack = onBack,
-                                onNavigateToStylePage = { backStack.add(Route.ReadingPageStyle) },
+                                stylePage = stylePanel,
                             )
                         }
                     }
@@ -210,20 +227,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             BookReaderPage(
                                 bookId = key.bookId,
                                 onBack = onBack,
-                                stylePage = {
-                                    ReadingStylePage(
-                                        onBack = null,
-                                        navigateToReadingBoldCharacters = {
-                                            backStack.add(Route.ReadingBoldCharacters)
-                                        },
-                                        navigateToReadingPageTitle = {
-                                            backStack.add(Route.ReadingPageTitle)
-                                        },
-                                        navigateToReadingPageImage = {
-                                            backStack.add(Route.ReadingPageImage)
-                                        },
-                                    )
-                                },
+                                stylePage = stylePanel,
                             )
                         }
                     Route.Settings ->

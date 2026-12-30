@@ -126,7 +126,6 @@
     <string name="off">Vyp</string>
     <string name="other">Ostatní</string>
     <string name="amoled_dark_theme">Tmavý motiv černý</string>
-    <string name="tonal_elevation">Zvýraznění tónů</string>
     <string name="reading_fonts">Přečtení písma</string>
     <string name="basic_fonts">Základní písma</string>
     <string name="feeds_page">Stránka se zdroji</string>
@@ -168,9 +167,6 @@
     <string name="icons">Ikony</string>
     <string name="icons_and_labels">Ikony a štítky</string>
     <string name="icons_and_label_only_selected">Ikony a štítek (pouze aktivní)</string>
-    <string name="tips_top_bar_tonal_elevation">Zvýšení tónu seznamu horní lišty je k dispozici pouze při posouvání</string>
-    <string name="tips_article_list_tonal_elevation">Zvýšení tónu seznamu článků je dostupné pouze ve světlém režimu</string>
-    <string name="tips_group_list_tonal_elevation">Zvýšení tónu seznamu skupin je dostupné pouze ve světlém režimu</string>
     <string name="share">Sdílet</string>
     <string name="touch_to_play_video">Klepněte pro přehrání videa</string>
     <string name="text">Text</string>

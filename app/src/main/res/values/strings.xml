@@ -147,7 +147,6 @@
     <string name="off">Off</string>
     <string name="other">Other</string>
     <string name="amoled_dark_theme">Black dark theme</string>
-    <string name="tonal_elevation">Tonal elevation</string>
     <string name="reading_fonts">Reading fonts</string>
     <string name="basic_fonts">Basic fonts</string>
     <string name="google_sans" translatable="false">Google Sans Flex</string>
@@ -178,6 +177,8 @@
     <string name="preview_feed_name">Reddit</string>
     <string name="value">value</string>
     <string name="horizontal_padding">Horizontal padding</string>
+    <string name="orientation_portrait">portrait</string>
+    <string name="orientation_landscape">landscape</string>
     <string name="article_date">Article publication time</string>
     <string name="article_desc">Article descriptions</string>
     <string name="article_images">Article images</string>
@@ -195,9 +196,6 @@
     <string name="icons">Icons</string>
     <string name="icons_and_labels">Icons and labels</string>
     <string name="icons_and_label_only_selected">Icons and label (only active)</string>
-    <string name="tips_top_bar_tonal_elevation">Tonal elevation for the top bar list is only available when scrolling</string>
-    <string name="tips_article_list_tonal_elevation">Tonal elevation for the article list is only available in the light theme</string>
-    <string name="tips_group_list_tonal_elevation">Tonal elevation for the category list is only available in the light theme</string>
     <string name="share">Share</string>
     <string name="touch_to_play_video">Tap to play a video</string>
     <string name="text">Text</string>
@@ -504,4 +502,17 @@
     <string name="hidden_categories">Hidden categories</string>
     <string name="no_hidden_categories">None. Hold a card on home, then open its settings to hide it.</string>
     <string name="card_settings">Card settings</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="bookmark_add">Bookmark this place</string>
+    <string name="bookmark_remove">Remove bookmark</string>
+    <string name="return_to_place">Back to where you were</string>
+    <string name="auto_scroll">Auto scroll</string>
+    <string name="auto_scroll_stop">Stop auto scroll</string>
+    <string name="slower">Slower</string>
+    <string name="faster">Faster</string>
+    <string name="search_in_article">Search in article</string>
+    <string name="previous_match">Previous match</string>
+    <string name="next_match">Next match</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="more_actions">More actions</string>
 </resources>

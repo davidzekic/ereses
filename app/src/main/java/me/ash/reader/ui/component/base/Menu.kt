@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -15,6 +16,7 @@ fun Menu(
 ) {
     Box {
         DropdownMenu(
+            shadowElevation = 0.dp,
 //        modifier = Modifier.offset(offset.x.dp, offset.y.dp),
             offset = offset,
             expanded = expanded,

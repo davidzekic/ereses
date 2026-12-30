@@ -129,7 +129,6 @@
     <string name="off">Wyłączony</string>
     <string name="other">Inne</string>
     <string name="amoled_dark_theme">Czarny motyw ciemny</string>
-    <string name="tonal_elevation">Odcień</string>
     <string name="reading_fonts">Czcionka artykułu</string>
     <string name="basic_fonts">Podstawowe czcionki</string>
     <string name="feeds_page">Strona kanałów</string>
@@ -171,9 +170,6 @@
     <string name="icons">Ikony</string>
     <string name="icons_and_labels">Ikony z tekstem</string>
     <string name="icons_and_label_only_selected">Ikony z tekstem (tylko aktywne)</string>
-    <string name="tips_top_bar_tonal_elevation">Odcień górnego paska jest dostępny tylko podczas przewijania</string>
-    <string name="tips_article_list_tonal_elevation">Odcień listy artykułów jest dostępny tylko w jasnym motywie</string>
-    <string name="tips_group_list_tonal_elevation">Odcień listy grup jest dostępny tylko w jasnym motywie</string>
     <string name="share">Udostępnij</string>
     <string name="touch_to_play_video">Stuknij, aby odtworzyć film</string>
     <string name="text">Tekst</string>

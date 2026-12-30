@@ -120,7 +120,6 @@
     <string name="off">Matikan</string>
     <string name="other">Lainnya</string>
     <string name="amoled_dark_theme">Tema gelap hitam</string>
-    <string name="tonal_elevation">Elevasi nada warna</string>
     <string name="reading_fonts">Fon bacaan</string>
     <string name="basic_fonts">Fon dasar</string>
     <string name="feeds_page">Halaman umpan</string>
@@ -162,9 +161,6 @@
     <string name="icons">Ikon</string>
     <string name="icons_and_labels">Ikon dan Label</string>
     <string name="icons_and_label_only_selected">Ikon dan label (hanya yang aktif)</string>
-    <string name="tips_top_bar_tonal_elevation">Perubahan nada warna untuk daftar bilah atas hanya tersedia saat menggulir</string>
-    <string name="tips_article_list_tonal_elevation">Perubahan nada warna untuk daftar artikel hanya tersedia dalam tema terang</string>
-    <string name="tips_group_list_tonal_elevation">Perubahan nada warna untuk daftar grup hanya tersedia dalam tema terang</string>
     <string name="share">Bagikan</string>
     <string name="touch_to_play_video">Ketuk untuk memutar sebuah video</string>
     <string name="text">Teks</string>
