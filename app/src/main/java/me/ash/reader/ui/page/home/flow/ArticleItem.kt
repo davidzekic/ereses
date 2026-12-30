@@ -1,6 +1,5 @@
 package me.ash.reader.ui.page.home.flow
 
-import androidx.compose.runtime.compositionLocalOf
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.material.icons.rounded.WatchLater
@@ -128,7 +127,6 @@ fun ArticleItem(
         isReadLater = article.isReadLater,
         isUnread = isUnread,
         featured = featured,
-        selected = LocalSelectedArticle.current == article.id,
         onClick = { onClick(articleWithFeed) },
         onLongClick = onLongClick,
     )
@@ -149,14 +147,13 @@ fun ArticleItem(
     isReadLater: Boolean = false,
     isUnread: Boolean = false,
     featured: Boolean = false,
-    selected: Boolean = false,
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
     if (isPhoneLandscape()) {
         CompactArticleItem(
             modifier, feedName, feedIconUrl, title, shortDescription, timeString, imgData,
-            isStarred, isReadLater, isUnread, selected, onClick, onLongClick,
+            isStarred, isReadLater, isUnread, onClick, onLongClick,
         )
         return
     }
@@ -396,10 +393,7 @@ fun ArticleItem(
     }
 }
 
-/** The article open beside the list, for its card to stand out. */
-val LocalSelectedArticle = compositionLocalOf<String?> { null }
-
-/** A row for the narrow list beside the article: picture first, everything else small. */
+/** The card for a phone on its side, where two stand in a row: picture first, the rest small. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CompactArticleItem(
@@ -413,7 +407,6 @@ private fun CompactArticleItem(
     isStarred: Boolean,
     isReadLater: Boolean,
     isUnread: Boolean,
-    selected: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
@@ -427,9 +420,9 @@ private fun CompactArticleItem(
     val readIndicator = LocalFlowArticleListReadIndicator.current
     val interaction = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
-    val content = if (selected) colors.onPrimary else colors.onSurface
-    val sub = if (selected) colors.onPrimary.copy(alpha = 0.8f) else colors.onSurfaceVariant
-    val mark = if (selected) colors.onPrimary else colors.primary
+    val content = colors.onSurface
+    val sub = colors.onSurfaceVariant
+    val mark = colors.primary
 
     Row(
         modifier =
@@ -437,7 +430,7 @@ private fun CompactArticleItem(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 3.dp)
                 .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
-                .background(if (selected) colors.primary else colors.surfaceContainerHigh)
+                .background(colors.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = ripple(),
@@ -446,7 +439,7 @@ private fun CompactArticleItem(
                 )
                 .alpha(
                     when {
-                        selected || readIndicator == FlowArticleReadIndicatorPreference.None -> 1f
+                        readIndicator == FlowArticleReadIndicatorPreference.None -> 1f
                         readIndicator == FlowArticleReadIndicatorPreference.ExcludingStarred &&
                             isStarred -> 1f
                         isUnread -> 1f

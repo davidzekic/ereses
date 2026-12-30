@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.activity.compose.BackHandler
 import me.ash.reader.ui.page.settings.settingsCategory
 import me.ash.reader.ui.page.settings.SettingsFrame
-import androidx.compose.ui.unit.dp
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -132,17 +131,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
         }
     val scaffoldDirective =
         calculatePaneScaffoldDirective(currentWindowAdaptiveInfo()).let {
-            when {
-                // On its side the list and the article stand next to each other.
-                phoneOnItsSide ->
-                    it.copy(
-                        maxHorizontalPartitions = 2,
-                        horizontalPartitionSpacerSize = 0.dp,
-                        defaultPanePreferredWidth = 360.dp,
-                    )
-                isPhone -> it.copy(maxHorizontalPartitions = 1)
-                else -> it
-            }
+            if (isPhone) it.copy(maxHorizontalPartitions = 1) else it
         }
 
     val navigator =

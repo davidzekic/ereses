@@ -1,6 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -33,12 +34,13 @@ fun LazyListScope.ArticleList(
     onShare: ((ArticleWithFeed) -> Unit)? = null,
     collapsedDates: Set<String> = emptySet(),
     onToggleDate: (String) -> Unit = {},
+    columns: Int = 1,
 ) {
     // https://issuetracker.google.com/issues/193785330
     // FIXME: Using sticky header with paging-compose need to iterate through the entire list
     //  to figure out where to add sticky headers, which significantly impacts the performance
     // Collapsed days are left out of the list altogether, which also needs the full iteration.
-    if (!isShowStickyHeader && collapsedDates.isEmpty()) {
+    if (!isShowStickyHeader && collapsedDates.isEmpty() && columns == 1) {
         items(
             count = pagingItems.itemCount,
             key = pagingItems.itemKey(::key),
@@ -81,31 +83,55 @@ fun LazyListScope.ArticleList(
         }
     } else {
         var collapsed = false
+        // How many articles of the current day came before, to tell where a row starts.
+        var inDay = 0
         for (index in 0 until pagingItems.itemCount) {
             val featured = index == 1 && pagingItems.peek(0) is ArticleFlowItem.Date
             when (val item = pagingItems.peek(index)) {
                 is ArticleFlowItem.Article -> {
                     if (collapsed) continue
+                    // The rest of a row is drawn with its first article.
+                    if (inDay++ % columns != 0) continue
                     item(key = key(item), contentType = contentType(item)) {
-                        val article = item.articleWithFeed.article
-                        Box(Modifier.animateItem()) {
-                            SwipeableArticleItem(
-                                articleWithFeed = item.articleWithFeed,
-                                isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
-                            featured = featured,
-                                onClick = { onClick(it, index) },
-                                isSwipeEnabled = isSwipeEnabled,
-                                isMenuEnabled = isMenuEnabled,
-                                onToggleStarred = onToggleStarred,
-                                onToggleReadLater = onToggleReadLater,
-                                onToggleRead = onToggleRead,
-                                onMarkAboveAsRead =
-                                    if (index == 1) null
-                                    else onMarkAboveAsRead, // index == 0 -> ArticleFlowItem.Date
-                                onMarkBelowAsRead =
-                                    if (index == pagingItems.itemCount - 1) null else onMarkBelowAsRead,
-                                onShare = onShare,
-                            )
+                        val card: @Composable (ArticleFlowItem.Article, Int) -> Unit =
+                            { cardItem, cardIndex ->
+                                val article = cardItem.articleWithFeed.article
+                                SwipeableArticleItem(
+                                    articleWithFeed = cardItem.articleWithFeed,
+                                    isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
+                                    featured = featured,
+                                    onClick = { onClick(it, cardIndex) },
+                                    isSwipeEnabled = isSwipeEnabled,
+                                    isMenuEnabled = isMenuEnabled,
+                                    onToggleStarred = onToggleStarred,
+                                    onToggleReadLater = onToggleReadLater,
+                                    onToggleRead = onToggleRead,
+                                    onMarkAboveAsRead =
+                                        if (cardIndex == 1) null
+                                        else onMarkAboveAsRead, // index 0 -> ArticleFlowItem.Date
+                                    onMarkBelowAsRead =
+                                        if (cardIndex == pagingItems.itemCount - 1) null
+                                        else onMarkBelowAsRead,
+                                    onShare = onShare,
+                                )
+                            }
+                        if (columns == 1) {
+                            Box(Modifier.animateItem()) { card(item, index) }
+                        } else {
+                            Row(Modifier.animateItem()) {
+                                var more = true
+                                for (column in 0 until columns) {
+                                    val other = index + column
+                                    val neighbor =
+                                        if (more && other < pagingItems.itemCount) {
+                                            pagingItems.peek(other) as? ArticleFlowItem.Article
+                                        } else null
+                                    more = neighbor != null
+                                    Box(Modifier.weight(1f)) {
+                                        neighbor?.let { card(it, other) }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -117,6 +143,7 @@ fun LazyListScope.ArticleList(
                     }
                     val isCollapsed = item.date in collapsedDates
                     collapsed = isCollapsed
+                    inDay = 0
                     val header: @Composable () -> Unit = {
                         StickyHeader(item.date, isCollapsed) { onToggleDate(item.date) }
                     }
@@ -131,6 +158,28 @@ fun LazyListScope.ArticleList(
             }
         }
     }
+}
+
+/** Where [ArticleList] puts the article at [index], given folded days and the cards in a row. */
+fun List<ArticleFlowItem?>.lazyIndexOf(index: Int, collapsedDates: Set<String>, columns: Int): Int {
+    if (columns == 1) return index - countCollapsedBefore(index, collapsedDates)
+    var position = 0
+    var collapsed = false
+    var inDay = 0
+    for (i in 0 until index) {
+        when (val item = this[i]) {
+            is ArticleFlowItem.Date -> {
+                if (item.showSpacer && !collapsed) position++
+                position++
+                collapsed = item.date in collapsedDates
+                inDay = 0
+            }
+            is ArticleFlowItem.Article -> if (!collapsed && inDay++ % columns == 0) position++
+            else -> {}
+        }
+    }
+    // An article that does not start its row is in the row before.
+    return if (inDay % columns == 0) position else position - 1
 }
 
 private fun key(item: ArticleFlowItem): String {

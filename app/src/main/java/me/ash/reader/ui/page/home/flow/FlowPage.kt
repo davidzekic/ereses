@@ -1,7 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.runtime.CompositionLocalProvider
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.component.base.hideOnScroll
 import me.ash.reader.ui.component.base.rememberHideOnScrollState
@@ -270,8 +269,9 @@ fun FlowPage(
     }
 
     val readerState = viewModel.readerStateStateFlow.collectAsStateValue()
-    // A phone on its side has the list as a narrow column beside the article.
+    // A phone on its side is short and wide: a low header and the articles two in a row.
     val compact = isPhoneLandscape()
+    val columns = if (compact) 2 else 1
 
     var pagingItems: LazyPagingItems<ArticleFlowItem>? by remember { mutableStateOf(null) }
 
@@ -289,7 +289,7 @@ fun FlowPage(
 
                 if (index != -1) {
                     listState.animateScrollToItem(
-                        index - itemList!!.countCollapsedBefore(index, collapsedDates),
+                        itemList!!.lazyIndexOf(index, collapsedDates, columns),
                         scrollOffset = -200,
                     )
                 }
@@ -309,7 +309,7 @@ fun FlowPage(
 
                 if (index != -1) {
                     listState.requestScrollToItem(
-                        index - itemList!!.countCollapsedBefore(index, collapsedDates),
+                        itemList!!.lazyIndexOf(index, collapsedDates, columns),
                         scrollOffset = -400,
                     )
                 }
@@ -344,9 +344,6 @@ fun FlowPage(
     val topInset =
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + topBarContentHeight
 
-    CompositionLocalProvider(
-        LocalSelectedArticle provides readerState.articleId.takeIf { compact && isTwoPane }
-    ) {
     Box(modifier = Modifier.fillMaxSize()) {
         RYScaffold(
             contentBehindTopBar = true,
@@ -379,7 +376,7 @@ fun FlowPage(
                                 )
                         },
                     focusRequester = focusRequester,
-                    onBack = if (isTwoPane && !compact) null else onNavigateUp,
+                    onBack = if (isTwoPane) null else onNavigateUp,
                     onTitleClick = { scope.launch { listState.animateScrollToItem(0) } },
                     onOpenSearch = {
                         scope
@@ -668,6 +665,7 @@ fun FlowPage(
                                 onMarkBelowAsRead = onMarkBelowAsRead,
                                 onShare = onShare,
                                 collapsedDates = collapsedDates,
+                                columns = columns,
                                 onToggleDate = { date ->
                                     if (date in collapsedDates) {
                                         collapsedDates = collapsedDates - date
@@ -759,11 +757,10 @@ fun FlowPage(
             )
         }
     }
-    }
 }
 
 /** How many articles of collapsed days come before [index], and so are missing from the list. */
-private fun List<ArticleFlowItem?>.countCollapsedBefore(
+internal fun List<ArticleFlowItem?>.countCollapsedBefore(
     index: Int,
     collapsedDates: Set<String>,
 ): Int {
