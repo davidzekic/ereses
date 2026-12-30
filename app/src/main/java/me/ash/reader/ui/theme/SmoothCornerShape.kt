@@ -16,11 +16,15 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
-private const val Smoothing = 0.6f
+// The full squircle, as the designs have it.
+private const val Smoothing = 1f
+
+// Small elements give up some radius rather than lose the smoothing altogether.
+private const val MinSmoothing = 0.6f
 
 /**
  * Rounded rectangle with continuous curvature: each corner eases from the straight edge into the
- * arc with a cubic Bezier. Falls back to a plain circular corner where there is no room to ease.
+ * arc with a cubic Bezier. A radius too large to leave room for that is made smaller.
  */
 class SmoothCornerShape(
     topStart: CornerSize,
@@ -83,7 +87,7 @@ class SmoothCornerShape(
         fun begin(point: Offset) =
             if (first) moveTo(point.x, point.y) else lineTo(point.x, point.y)
 
-        val r = radius.coerceAtMost(budget)
+        val r = radius.coerceAtMost(budget / (1f + MinSmoothing))
         if (r <= 0f) {
             begin(corner)
             return

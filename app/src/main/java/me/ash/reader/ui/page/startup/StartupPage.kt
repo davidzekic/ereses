@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.startup
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import me.ash.reader.ui.component.base.DialogButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -92,6 +93,7 @@ fun StartupPage(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 modifier = Modifier.navigationBarsPadding(),
+                shape = SmoothCornerShape(22.dp),
                 onClick = {
                     onNavigateToFeeds()
                     scope.launch { context.dataStore.put(DataStoreKey.isFirstLaunch, false) }
