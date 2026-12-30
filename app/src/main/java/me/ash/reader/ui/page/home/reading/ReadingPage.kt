@@ -163,7 +163,8 @@ fun ReadingPage(
     var currentImageData by remember { mutableStateOf(ImageData()) }
 
     val isShowToolBar = chrome || !LocalReadingAutoHideToolbar.current.value
-    val landscape = isLandscape()
+    // Beside the list the article is laid out as when upright.
+    val landscape = onItsSide && navigationAction != NavigationAction.HideList
     var textVisible by rememberSaveable { mutableStateOf(false) }
     // Saved, so it is still open after coming back from one of its own pages.
     var styleVisible by rememberSaveable { mutableStateOf(false) }
@@ -636,7 +637,7 @@ fun ReadingPage(
                             }
                         }
 
-                        if (landscape) {
+                        if (onItsSide) {
                             Box(Modifier.fillMaxSize().zIndex(2f)) {
                                 SidePanel(
                                     visible = textVisible,
@@ -658,7 +659,7 @@ fun ReadingPage(
                             }
                         }
                     }
-            if (textVisible && !landscape) {
+            if (textVisible && !onItsSide) {
                 TextSheet(
                     onMore = {
                         textVisible = false
@@ -688,7 +689,7 @@ fun ReadingPage(
         }
 
         // Outside the reading colors, since this is a settings page.
-        if (landscape) {
+        if (onItsSide) {
             StylePanel(
                 visible = styleVisible,
                 onDismiss = { styleVisible = false },

@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds.drawer.feed
 
+import androidx.compose.ui.unit.Dp
+import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -90,7 +92,10 @@ fun FeedOptionSheet(
 ) {
     // A new feed starts at the top again.
     val scrollState = key(feed.id) { rememberScrollState() }
-    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
+    // A side panel is as tall as the screen and bounds the list itself.
+    val maxHeight =
+        if (isPhoneLandscape()) Dp.Infinity
+        else (LocalConfiguration.current.screenHeightDp * 0.85f).dp
 
     Column(modifier = Modifier.heightIn(max = maxHeight).verticalScroll(scrollState)) {
         Row(

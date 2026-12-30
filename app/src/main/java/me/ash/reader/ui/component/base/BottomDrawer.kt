@@ -1,5 +1,9 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +33,30 @@ fun BottomDrawer(
     horizontalPadding: Dp = 28.dp,
     content: @Composable () -> Unit = {},
 ) {
+    if (isPhoneLandscape()) {
+        val scope = rememberCoroutineScope()
+        // The layout stays, empty and unseen, for the state to open and close as it always does.
+        androidx.compose.material.ModalBottomSheetLayout(
+            modifier = modifier,
+            sheetState = drawerState,
+            sheetElevation = 0.dp,
+            sheetBackgroundColor = Color.Transparent,
+            scrimColor = Color.Transparent,
+            sheetContent = { Spacer(Modifier.height(1.dp)) },
+            content = content,
+        )
+        if (drawerState.targetValue != ModalBottomSheetValue.Hidden) {
+            PanelDialog(
+                onDismiss = { scope.launch { drawerState.hide() } },
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Column(Modifier.padding(horizontal = horizontalPadding).padding(top = 16.dp)) {
+                    sheetContent()
+                }
+            }
+        }
+        return
+    }
     androidx.compose.material.ModalBottomSheetLayout(
         modifier = modifier,
         sheetShape = SmoothCornerShape(

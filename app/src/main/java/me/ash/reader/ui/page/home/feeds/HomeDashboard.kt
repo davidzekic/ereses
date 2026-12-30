@@ -489,14 +489,21 @@ fun BooksTile(
 /** The filters as a row of pills under the account row. Only the chosen one carries its icon. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifier = Modifier) {
+fun HomeFilterChips(
+    filter: Filter,
+    onFilter: (Filter) -> Unit,
+    modifier: Modifier = Modifier,
+    perRow: Int = Filter.values.size,
+) {
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Filter.values.toList().chunked(perRow).forEach { row ->
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Filter.values.forEach { item ->
+        row.forEach { item ->
             val selected = item == filter
             val name = item.toName()
             val interaction = remember { MutableInteractionSource() }
@@ -555,6 +562,8 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+    }
         }
     }
 }

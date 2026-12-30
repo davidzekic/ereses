@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds.drawer.group
 
+import androidx.compose.ui.unit.Dp
+import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.component.base.ConnectedChoice
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Visibility
@@ -77,7 +79,10 @@ fun GroupOptionSheet(
     onSizeChange: ((Boolean) -> Unit)? = null,
 ) {
     val scrollState = key(group.id) { rememberScrollState() }
-    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
+    // A side panel is as tall as the screen and bounds the list itself.
+    val maxHeight =
+        if (isPhoneLandscape()) Dp.Infinity
+        else (LocalConfiguration.current.screenHeightDp * 0.85f).dp
 
     Column(modifier = Modifier.heightIn(max = maxHeight).verticalScroll(scrollState)) {
         Row(

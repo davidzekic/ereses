@@ -1,5 +1,13 @@
 package me.ash.reader.ui.page.nav3
 
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.activity.compose.BackHandler
+import me.ash.reader.ui.page.settings.settingsCategory
+import me.ash.reader.ui.page.settings.SettingsFrame
+import androidx.compose.ui.unit.dp
+import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.navigation3.scene.Scene
@@ -88,9 +96,53 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
     // A phone on its side is wide enough for two panes by the numbers, but too low to use them:
     // what is being read gets the whole screen, as a book does.
     val isPhone = LocalConfiguration.current.smallestScreenWidthDp < 600
+    val phoneOnItsSide = isPhoneLandscape()
+    // Leaving from beside the list leaves the settings as a whole.
+    val leaveSettings: () -> Unit = {
+        while (backStack.size > 1 && settingsCategory(backStack.last()) != null) {
+            backStack.removeLastOrNull()
+        }
+        if (settingsCategory(backStack.last()) != null) backStack[0] = Route.Feeds
+    }
+    val selectCategory: (Route) -> Unit = { category ->
+        if (backStack.lastOrNull() != category) {
+            while (backStack.size > 1 && settingsCategory(backStack.last()) != null) {
+                backStack.removeLastOrNull()
+            }
+            backStack.add(Route.Settings)
+            backStack.add(category)
+        }
+    }
+    // The list of categories is on both ends of these, so they only fade.
+    val paneTransition =
+        if (!phoneOnItsSide) emptyMap()
+        else
+            NavDisplay.transitionSpec { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) } +
+                NavDisplay.popTransitionSpec {
+                    fadeIn(tween(200)) togetherWith fadeOut(tween(200))
+                } +
+                NavDisplay.predictivePopTransitionSpec {
+                    fadeIn(tween(200)) togetherWith fadeOut(tween(200))
+                }
+    fun settingsEntry(route: Route, content: @Composable () -> Unit) =
+        NavEntry<NavKey>(route, metadata = paneTransition) {
+            val root = phoneOnItsSide && route == settingsCategory(route)
+            BackHandler(root) { leaveSettings() }
+            SettingsFrame(route, selectCategory, leaveSettings, content)
+        }
     val scaffoldDirective =
         calculatePaneScaffoldDirective(currentWindowAdaptiveInfo()).let {
-            if (isPhone) it.copy(maxHorizontalPartitions = 1) else it
+            when {
+                // On its side the list and the article stand next to each other.
+                phoneOnItsSide ->
+                    it.copy(
+                        maxHorizontalPartitions = 2,
+                        horizontalPartitionSpacerSize = 0.dp,
+                        defaultPanePreferredWidth = 360.dp,
+                    )
+                isPhone -> it.copy(maxHorizontalPartitions = 1)
+                else -> it
+            }
         }
 
     val navigator =
@@ -231,21 +283,32 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.Settings ->
-                        NavEntry(key) {
-                            SettingsPage(
-                                onBack = onBack,
-                                navigateToAccounts = { backStack.add(Route.Accounts) },
-                                navigateToColorAndStyle = { backStack.add(Route.ColorAndStyle) },
-                                navigateToInteraction = { backStack.add(Route.Interaction) },
-                                navigateToLanguages = { backStack.add(Route.Languages) },
-                                navigateToTroubleshooting = {
-                                    backStack.add(Route.Troubleshooting)
-                                },
-                                navigateToTipsAndSupport = { backStack.add(Route.TipsAndSupport) },
-                            )
+                        settingsEntry(key as Route) {
+                            // On its side the categories are always there, so one of them is too.
+                            if (phoneOnItsSide) {
+                                AccountsPage(
+                                    onBack = leaveSettings,
+                                    navigateToAddAccount = { backStack.add(Route.AddAccounts) },
+                                    navigateToAccountDetails = {
+                                        backStack.add(Route.AccountDetails(it))
+                                    },
+                                )
+                            } else {
+                                SettingsPage(
+                                    onBack = onBack,
+                                    navigateToAccounts = { backStack.add(Route.Accounts) },
+                                    navigateToColorAndStyle = { backStack.add(Route.ColorAndStyle) },
+                                    navigateToInteraction = { backStack.add(Route.Interaction) },
+                                    navigateToLanguages = { backStack.add(Route.Languages) },
+                                    navigateToTroubleshooting = {
+                                        backStack.add(Route.Troubleshooting)
+                                    },
+                                    navigateToTipsAndSupport = { backStack.add(Route.TipsAndSupport) },
+                                )
+                            }
                         }
                     Route.Accounts ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             AccountsPage(
                                 onBack = onBack,
                                 navigateToAddAccount = { backStack.add(Route.AddAccounts) },
@@ -255,7 +318,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     is Route.AccountDetails ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             AccountDetailsPage(
                                 viewModel =
                                     hiltViewModel<AccountViewModel>().also {
@@ -275,7 +338,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.AddAccounts ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             AddAccountsPage(
                                 onBack = onBack,
                                 navigateToAccountDetails = {
@@ -284,7 +347,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.ColorAndStyle ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             ColorAndStylePage(
                                 onBack = onBack,
                                 navigateToFlowPageStyle = { backStack.add(Route.FlowPageStyle) },
@@ -293,9 +356,9 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 },
                             )
                         }
-                    Route.FlowPageStyle -> NavEntry(key) { FlowPageStylePage(onBack = onBack) }
+                    Route.FlowPageStyle -> settingsEntry(key as Route) { FlowPageStylePage(onBack = onBack) }
                     Route.ReadingPageStyle ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             ReadingStylePage(
                                 onBack = onBack,
                                 navigateToReadingBoldCharacters = {
@@ -310,20 +373,20 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.ReadingBoldCharacters ->
-                        NavEntry(key) { BoldCharactersPage(onBack = onBack) }
-                    Route.ReadingPageTitle -> NavEntry(key) { ReadingTitlePage(onBack = onBack) }
-                    Route.ReadingPageImage -> NavEntry(key) { ReadingImagePage(onBack = onBack) }
-                    Route.Interaction -> NavEntry(key) { InteractionPage(onBack = onBack) }
-                    Route.Languages -> NavEntry(key) { LanguagesPage(onBack = onBack) }
-                    Route.Troubleshooting -> NavEntry(key) { TroubleshootingPage(onBack = onBack) }
+                        settingsEntry(key as Route) { BoldCharactersPage(onBack = onBack) }
+                    Route.ReadingPageTitle -> settingsEntry(key as Route) { ReadingTitlePage(onBack = onBack) }
+                    Route.ReadingPageImage -> settingsEntry(key as Route) { ReadingImagePage(onBack = onBack) }
+                    Route.Interaction -> settingsEntry(key as Route) { InteractionPage(onBack = onBack) }
+                    Route.Languages -> settingsEntry(key as Route) { LanguagesPage(onBack = onBack) }
+                    Route.Troubleshooting -> settingsEntry(key as Route) { TroubleshootingPage(onBack = onBack) }
                     Route.TipsAndSupport ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             TipsAndSupportPage(
                                 onBack = onBack,
                                 navigateToLicenseList = { backStack.add(Route.LicenseList) },
                             )
                         }
-                    Route.LicenseList -> NavEntry(key) { LicenseListPage(onBack = onBack) }
+                    Route.LicenseList -> settingsEntry(key as Route) { LicenseListPage(onBack = onBack) }
                     else -> NavEntry(key) { throw Exception("Unknown destination") }
                 }
             },

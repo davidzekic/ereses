@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.runtime.CompositionLocalProvider
+import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.component.base.hideOnScroll
 import me.ash.reader.ui.component.base.rememberHideOnScrollState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -267,6 +270,8 @@ fun FlowPage(
     }
 
     val readerState = viewModel.readerStateStateFlow.collectAsStateValue()
+    // A phone on its side has the list as a narrow column beside the article.
+    val compact = isPhoneLandscape()
 
     var pagingItems: LazyPagingItems<ArticleFlowItem>? by remember { mutableStateOf(null) }
 
@@ -335,17 +340,20 @@ fun FlowPage(
     // Scrolling to the top from code is not a gesture, so being there brings the bar back too.
     val isAtTop by remember(listState) { derivedStateOf { !listState.canScrollBackward } }
     val isHeaderScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    val topBarContentHeight = 72.dp
+    val topBarContentHeight = if (compact) 64.dp else 72.dp
     val topInset =
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + topBarContentHeight
 
+    CompositionLocalProvider(
+        LocalSelectedArticle provides readerState.articleId.takeIf { compact && isTwoPane }
+    ) {
     Box(modifier = Modifier.fillMaxSize()) {
         RYScaffold(
             contentBehindTopBar = true,
             topBar = {
                 FlowTopBar(
                     title = titleText,
-                    showTitle = isHeaderScrolledAway,
+                    showTitle = compact || isHeaderScrolledAway,
                     searching = onSearch,
                     value = filterUiState.searchContent ?: "",
                     placeholder =
@@ -371,7 +379,7 @@ fun FlowPage(
                                 )
                         },
                     focusRequester = focusRequester,
-                    onBack = if (isTwoPane) null else onNavigateUp,
+                    onBack = if (isTwoPane && !compact) null else onNavigateUp,
                     onTitleClick = { scope.launch { listState.animateScrollToItem(0) } },
                     onOpenSearch = {
                         scope
@@ -607,7 +615,7 @@ fun FlowPage(
                         ) {
                             if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
                                 Column {
-                                    FlowHeroHeader(
+                                    if (!compact) FlowHeroHeader(
                                         title = titleText,
                                         subtitle =
                                             if (filterState.group != null || filterState.feed != null) {
@@ -615,6 +623,7 @@ fun FlowPage(
                                             } else null,
                                         headingModifier = Modifier.fadeAtTop(restOffset = 8.dp),
                                     )
+                                    if (compact) Spacer(Modifier.height(8.dp))
                                     if (chipFeeds.isNotEmpty()) {
                                         FeedChips(
                                             feeds = chipFeeds,
@@ -698,7 +707,10 @@ fun FlowPage(
                         Modifier.fillMaxWidth()
                             .hideOnScroll(bottomBarState.hidden && !isAtTop && !markAsRead)
                             .windowInsetsPadding(WindowInsets.navigationBars)
-                            .padding(bottom = 16.dp),
+                            .windowInsetsPadding(
+                                WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
+                            )
+                            .padding(bottom = if (compact) 4.dp else 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     FlowToolbar(
@@ -746,6 +758,7 @@ fun FlowPage(
                         ),
             )
         }
+    }
     }
 }
 

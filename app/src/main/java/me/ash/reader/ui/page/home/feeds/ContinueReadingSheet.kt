@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import me.ash.reader.ui.component.base.AdaptiveSheet
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +15,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,7 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.ui.page.books.SheetOption
-import me.ash.reader.ui.theme.ShapeTop32
 
 /**
  * What can be done with the thing in the bar, short of opening it.
@@ -48,9 +49,11 @@ fun ContinueReadingSheet(
         action()
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, shape = ShapeTop32) {
+    AdaptiveSheet(onDismiss = onDismiss) {
         Column(
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
+            modifier =
+                Modifier.verticalScroll(rememberScrollState())
+                    .padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(

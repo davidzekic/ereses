@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
 import me.ash.reader.ui.component.base.BarButton
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.Crossfade
@@ -71,6 +76,7 @@ fun FlowTopBar(
     Row(
         modifier =
             Modifier.statusBarsPadding()
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .height(56.dp),

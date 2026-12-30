@@ -1,5 +1,15 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.component.reader.isPhoneLandscape
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +42,11 @@ import me.ash.reader.ui.theme.SmoothCornerShape
  * actions side by side underneath, the main one last. [DialogButton]s pick their style from the slot
  * they are placed in.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+)
 @Composable
 fun RYDialog(
     modifier: Modifier = Modifier,
@@ -47,21 +61,21 @@ fun RYDialog(
 ) {
     if (!visible) return
 
-    BasicAlertDialog(
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        properties = properties,
-    ) {
+    val card: @Composable (Modifier, Boolean) -> Unit = { surfaceModifier, cramped ->
         Surface(
-            modifier = Modifier.widthIn(min = 280.dp, max = 480.dp).fillMaxWidth(),
-            shape = SmoothCornerShape(36.dp),
+            modifier = surfaceModifier.widthIn(min = 280.dp, max = 480.dp).fillMaxWidth(),
+            shape = SmoothCornerShape(if (cramped) 24.dp else 36.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier =
+                    Modifier.padding(
+                        horizontal = if (cramped) 16.dp else 20.dp,
+                        vertical = if (cramped) 4.dp else 20.dp,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(if (cramped) 4.dp else 16.dp),
             ) {
-                if (icon != null || title != null) {
+                if (!cramped && (icon != null || title != null)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -112,6 +126,47 @@ fun RYDialog(
                     }
                 }
             }
+        }
+    }
+
+    if (!isPhoneLandscape()) {
+        BasicAlertDialog(
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            properties = properties,
+        ) {
+            card(Modifier, false)
+        }
+        return
+    }
+
+    // On a phone on its side the keyboard leaves room for little more than the field and the
+    // actions, so the dialog takes the whole window to move above it.
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties =
+            DialogProperties(
+                dismissOnBackPress = properties.dismissOnBackPress,
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+    ) {
+        val cramped = WindowInsets.isImeVisible
+        Box(
+            modifier =
+                Modifier.fillMaxSize()
+                    .pointerInput(properties.dismissOnClickOutside) {
+                        detectTapGestures {
+                            if (properties.dismissOnClickOutside) onDismissRequest()
+                        }
+                    }
+                    .imePadding()
+                    .then(if (cramped) Modifier else Modifier.systemBarsPadding())
+                    .padding(vertical = if (cramped) 0.dp else 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            // Taps on the card stay there.
+            card(Modifier.pointerInput(Unit) { detectTapGestures {} }, cramped)
         }
     }
 }
