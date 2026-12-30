@@ -73,22 +73,23 @@ class FeedsViewModel @Inject constructor(
     private val bookRepository: BookRepository,
 ) : ViewModel() {
 
+    // What the home cards depend on is null until read, so none shows up only to move or vanish.
     val hiddenGroupsFlow =
-        context.hiddenGroups().stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+        context.hiddenGroups().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun toggleHiddenGroup(id: String) {
         viewModelScope.launch { context.toggleHiddenGroup(id) }
     }
 
     val cardSizesFlow =
-        context.homeCardSizes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+        context.homeCardSizes().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setCardSize(id: String, large: Boolean) {
         viewModelScope.launch { context.setHomeCardSize(id, large) }
     }
 
     val cardOrderFlow =
-        context.homeCardOrder().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        context.homeCardOrder().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setCardOrder(ids: List<String>) {
         viewModelScope.launch { context.setHomeCardOrder(ids) }
@@ -138,7 +139,7 @@ class FeedsViewModel @Inject constructor(
     val syncWorkLiveData = workManager.getWorkInfosByTagLiveData(SyncWorker.SYNC_TAG)
 
     val filterStateFlow = filterStateUseCase.filterStateFlow
-    val groupWithFeedsListFlow = groupWithFeedsListUseCase.groupWithFeedListFlow
+    val loadedGroupsFlow = groupWithFeedsListUseCase.loadedFlow
 
     var currentJob: Job? = null
 

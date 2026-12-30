@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -45,7 +46,11 @@ class GroupWithFeedsListUseCase @Inject constructor(
         MutableStateFlow<List<GroupWithFeed>>(emptyList())
     val groupWithFeedListFlow: StateFlow<List<GroupWithFeed>> = _groupWithFeedsListFlow
 
-    private val feedsFlow: MutableStateFlow<List<GroupWithFeed>> = MutableStateFlow(emptyList())
+    // Null until the list has been read, which is not the same as there being nothing in it.
+    private val _loadedFlow: MutableStateFlow<List<GroupWithFeed>?> = MutableStateFlow(null)
+    val loadedFlow: StateFlow<List<GroupWithFeed>?> = _loadedFlow
+
+    private val feedsFlow: MutableStateFlow<List<GroupWithFeed>?> = MutableStateFlow(null)
 
     init {
         applicationScope.launch {
@@ -69,6 +74,11 @@ class GroupWithFeedsListUseCase @Inject constructor(
         }
     }
 
+    private fun publish(groups: List<GroupWithFeed>) {
+        _groupWithFeedsListFlow.value = groups
+        _loadedFlow.value = groups
+    }
+
     private val defaultGroupId get() = accountService.getCurrentAccountId().getDefaultGroupId()
 
     private val hideEmptyGroups get() = settingsProvider.settings.hideEmptyGroups.value
@@ -79,7 +89,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
             rssService.get().pullImportant(isStarred = false, isUnread = false)
 
         return applicationScope.launch {
-            feedsFlow.combine(articleCountMapFlow) { groupWithFeedsList, articleCountMap ->
+            feedsFlow.filterNotNull().combine(articleCountMapFlow) { groupWithFeedsList, articleCountMap ->
                 groupWithFeedsList.fastFilteredMap(predicate = {
                     it.group.id != defaultGroupId || it.feeds.isNotEmpty()
                 }, transform = {
@@ -88,7 +98,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
                     }
                     it.copy(feeds = feedList.toMutableList())
                 })
-            }.flowOn(ioDispatcher).collect { _groupWithFeedsListFlow.value = it }
+            }.flowOn(ioDispatcher).collect { publish(it) }
 
         }
     }
@@ -103,7 +113,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
 
         return applicationScope.launch {
 
-            feedsFlow.combine(starredCountMap) { groupWithFeedsList, starredCountMap ->
+            feedsFlow.filterNotNull().combine(starredCountMap) { groupWithFeedsList, starredCountMap ->
                 val result = mutableListOf<GroupWithFeed>()
                 for (groupItem in groupWithFeedsList) {
 
@@ -128,9 +138,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
                     }
                 }
                 result
-            }.flowOn(ioDispatcher).collect {
-                _groupWithFeedsListFlow.value = it
-            }
+            }.flowOn(ioDispatcher).collect { publish(it) }
         }
     }
 
@@ -139,7 +147,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
         val unreadCountMapFlow = rssService.get().pullImportant(isStarred = false, isUnread = true)
         return applicationScope.launch {
             combine(
-                feedsFlow, unreadCountMapFlow, diffMapHolder.diffMapSnapshotFlow
+                feedsFlow.filterNotNull(), unreadCountMapFlow, diffMapHolder.diffMapSnapshotFlow
             ) { groupWithFeedsList, unreadCountMap, diffMap ->
                 val result = mutableListOf<GroupWithFeed>()
                 val unreadDiffs = diffMap.values.filter { it.isUnread }
@@ -172,7 +180,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
 
                 }
                 result
-            }.debounce(200L).flowOn(ioDispatcher).collect { _groupWithFeedsListFlow.value = it }
+            }.debounce(200L).flowOn(ioDispatcher).collect { publish(it) }
         }
     }
 

@@ -180,7 +180,8 @@ fun FeedsPage(
     val feedsUiState = feedsViewModel.feedsUiState.collectAsStateValue()
     val filterState = feedsViewModel.filterStateFlow.collectAsStateValue()
     val importantSum = feedsUiState.importantSum
-    val groupWithFeedList = feedsViewModel.groupWithFeedsListFlow.collectAsStateValue()
+    val loadedGroups = feedsViewModel.loadedGroupsFlow.collectAsStateValue()
+    val groupWithFeedList = loadedGroups.orEmpty()
     val groupsVisible: SnapshotStateMap<String, Boolean> = feedsUiState.groupsVisible
     val hasGroupVisible by
         remember(groupWithFeedList) {
@@ -250,17 +251,26 @@ fun FeedsPage(
     val arranger = rememberCardArranger(gridState)
     val bottomBarState = rememberHideOnScrollState()
 
-    val hiddenGroups = feedsViewModel.hiddenGroupsFlow.collectAsStateValue()
+    val savedHidden = feedsViewModel.hiddenGroupsFlow.collectAsStateValue()
+    val hiddenGroups = savedHidden.orEmpty()
     val shownGroups = groupWithFeedList.filter { it.group.id !in hiddenGroups }
 
     // Books leads until the cards are arranged otherwise.
-    val cardSizes = feedsViewModel.cardSizesFlow.collectAsStateValue()
-    val savedOrder = feedsViewModel.cardOrderFlow.collectAsStateValue()
+    val savedSizes = feedsViewModel.cardSizesFlow.collectAsStateValue()
+    val savedCardOrder = feedsViewModel.cardOrderFlow.collectAsStateValue()
+    val cardSizes = savedSizes.orEmpty()
+    val savedOrder = savedCardOrder.orEmpty()
+    val cardsReady =
+        loadedGroups != null &&
+            savedHidden != null &&
+            savedSizes != null &&
+            savedCardOrder != null
     val fullOrder =
         arrangeCards(listOf(BooksCard) + groupWithFeedList.map { it.group.id }, savedOrder)
     val order = if (arranger.arranging) arranger.order else fullOrder
     val groupsById = shownGroups.associateBy { it.group.id }
-    val cards = order.filter { it == BooksCard || it in groupsById }
+    val cards =
+        if (cardsReady) order.filter { it == BooksCard || it in groupsById } else emptyList()
     val wide =
         wideCards(cards.map { cardSizes[it] ?: if (it == BooksCard) true else null })
     fun isWide(id: String) = wide.getOrNull(cards.indexOf(id)) == true
