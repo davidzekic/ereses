@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.page.home.feeds.drawer.group.CardSizeChoice
+import me.ash.reader.ui.theme.ShapeTop32
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.saveable.rememberSaveable
 import me.ash.reader.ui.motion.enterOnChange
 import me.ash.reader.ui.component.base.hideOnScroll
 import me.ash.reader.ui.component.base.rememberHideOnScrollState
@@ -7,6 +11,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.EnterExitState
 import me.ash.reader.domain.model.article.ArticleWithFeed
 import me.ash.reader.infrastructure.android.TextToSpeechManager
+import me.ash.reader.infrastructure.book.BookSpeech
+import me.ash.reader.ui.component.FeedIcon
+import me.ash.reader.ui.page.books.BookCover
 import androidx.compose.runtime.produceState
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -155,6 +162,8 @@ fun FeedsPage(
     navigateToSettings: () -> Unit,
     navigationToFlow: () -> Unit,
     navigateToArticle: (String) -> Unit,
+    navigateToLibrary: () -> Unit,
+    navigateToBook: (String) -> Unit,
     navigateToAccountList: () -> Unit,
     navigateToAddAccount: () -> Unit = {},
     navigateToAccountDetail: (Int) -> Unit,
@@ -225,6 +234,7 @@ fun FeedsPage(
         groupWithFeedList.forEach { groupWithFeed -> groupsVisible[groupWithFeed.group.id] = false }
     }
 
+
     val groupDrawerState =
         rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
     val feedDrawerState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
@@ -237,13 +247,35 @@ fun FeedsPage(
         if (importantSum.isEmpty()) null
         else groupWithFeedList.sumOf { (_, feeds) -> feeds.sumOf { it.important } }
     val gridState = rememberLazyGridState()
+    val arranger = rememberCardArranger(gridState)
     val bottomBarState = rememberHideOnScrollState()
+
+    val hiddenGroups = feedsViewModel.hiddenGroupsFlow.collectAsStateValue()
+    val shownGroups = groupWithFeedList.filter { it.group.id !in hiddenGroups }
+
+    // Books leads until the cards are arranged otherwise.
+    val cardSizes = feedsViewModel.cardSizesFlow.collectAsStateValue()
+    val savedOrder = feedsViewModel.cardOrderFlow.collectAsStateValue()
+    val fullOrder =
+        arrangeCards(listOf(BooksCard) + groupWithFeedList.map { it.group.id }, savedOrder)
+    val order = if (arranger.arranging) arranger.order else fullOrder
+    val groupsById = shownGroups.associateBy { it.group.id }
+    val cards = order.filter { it == BooksCard || it in groupsById }
+    val wide =
+        wideCards(cards.map { cardSizes[it] ?: if (it == BooksCard) true else null })
+    fun isWide(id: String) = wide.getOrNull(cards.indexOf(id)) == true
+    BackHandler(arranger.arranging) { arranger.stop() }
+    var booksOptionsVisible by rememberSaveable { mutableStateOf(false) }
+    var barOptionsVisible by remember { mutableStateOf(false) }
 
     // What is being listened to takes the bar over from what was opened last.
     val speakingId = feedsViewModel.speakingArticleIdFlow.collectAsStateValue()
     val lastId = feedsViewModel.lastArticleIdFlow.collectAsStateValue()
     val speechState = feedsViewModel.speechStateFlow.collectAsStateValue()
-    val barArticleId = speakingId ?: lastId
+    val books = feedsViewModel.booksFlow.collectAsStateValue(initial = emptyList())
+    val speakingBookId = BookSpeech.bookId(speakingId)
+    val barBook = books.firstOrNull { it.id == speakingBookId }
+    val barArticleId = if (speakingBookId != null) null else speakingId ?: lastId
     val barArticle by
         produceState<ArticleWithFeed?>(
             null,
@@ -308,6 +340,7 @@ fun FeedsPage(
                                 modifier = Modifier.enterOnChange(filterState.filter.index),
                                 text = stringResource(R.string.groups),
                                 count = totalCount,
+                                onDone = if (arranger.arranging) arranger::stop else null,
                             ) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = null, feed = null)
@@ -315,40 +348,84 @@ fun FeedsPage(
                                 navigationToFlow()
                             }
                         }
-                        val lastIndex = groupWithFeedList.lastIndex
                         itemsIndexed(
-                            groupWithFeedList,
-                            key = { _, it -> it.group.id },
+                            cards,
+                            key = { _, id -> id },
                             span = { index, _ ->
-                                // An odd tile out at the end takes the whole row.
-                                GridItemSpan(
-                                    if (index == lastIndex && groupWithFeedList.size % 2 == 1) {
-                                        maxLineSpan
-                                    } else 1
-                                )
+                                GridItemSpan(if (wide[index]) maxLineSpan else 1)
                             },
-                        ) { index, (group, feeds) ->
-                            GroupTile(
-                                modifier =
-                                    Modifier.animateItem()
-                                        .enterOnChange(filterState.filter.index),
-                                name = group.name,
-                                count = feeds.sumOf { it.important },
-                                feedCount = feeds.size,
-                                index = index,
-                                wide = index == lastIndex && groupWithFeedList.size % 2 == 1,
-                                onLongClick = {
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    scope.launch {
-                                        groupOptionViewModel.fetchGroup(groupId = group.id)
-                                        groupDrawerState.show()
-                                    }
-                                },
-                            ) {
-                                feedsViewModel.changeFilter(
-                                    filterState.copy(group = group, feed = null)
+                        ) { index, id ->
+                            // The held card follows the finger, the others make way for it.
+                            val place =
+                                if (arranger.dragged == id || arranger.settling == id) Modifier
+                                else Modifier.animateItem()
+                            val drag =
+                                arranger.modifier(
+                                    id = id,
+                                    current = fullOrder,
+                                    onLift = {
+                                        hapticFeedback.performHapticFeedback(
+                                            HapticFeedbackType.LongPress
+                                        )
+                                    },
+                                    onDrop = feedsViewModel::setCardOrder,
                                 )
-                                navigationToFlow()
+                            val entry = groupsById[id]
+                            val press = remember { MutableInteractionSource() }
+                            val corner = rememberTileRadius(press)
+                            Box(modifier = place.then(drag)) {
+                                if (entry == null) {
+                                    BooksTile(
+                                        books = books,
+                                        interaction = press,
+                                        coverFile = feedsViewModel::coverFile,
+                                        wide = wide[index],
+                                        arranging = arranger.arranging,
+                                        onClick = {
+                                            if (!arranger.arranging) navigateToLibrary()
+                                        },
+                                    )
+                                } else {
+                                    val (group, feeds) = entry
+                                    GroupTile(
+                                        interaction = press,
+                                        modifier =
+                                            Modifier.enterOnChange(filterState.filter.index),
+                                        name = group.name,
+                                        count = feeds.sumOf { it.important },
+                                        feedCount = feeds.size,
+                                        index =
+                                            groupWithFeedList.indexOfFirst {
+                                                it.group.id == group.id
+                                            },
+                                        wide = wide[index],
+                                        arranging = arranger.arranging,
+                                    ) {
+                                        if (!arranger.arranging) {
+                                            feedsViewModel.changeFilter(
+                                                filterState.copy(group = group, feed = null)
+                                            )
+                                            navigationToFlow()
+                                        }
+                                    }
+                                }
+                                if (arranger.arranging) {
+                                    ArrangeChrome(
+                                        radius = corner,
+                                        index =
+                                            entry?.let {
+                                                groupWithFeedList.indexOfFirst { it.group.id == id }
+                                            },
+                                    ) {
+                                        if (entry == null) booksOptionsVisible = true
+                                        else {
+                                            scope.launch {
+                                                groupOptionViewModel.fetchGroup(groupId = id)
+                                                groupDrawerState.show()
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -376,19 +453,47 @@ fun FeedsPage(
                     // The add button stays put while the bar grows into a player.
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    barArticle?.let { article ->
+                    val article = barArticle
+                    if (article != null || barBook != null) {
                         ContinueReadingBar(
-                            article = article,
+                            title = barBook?.title ?: article!!.article.title,
+                            leading = {
+                                if (barBook != null) {
+                                    BookCover(
+                                        id = barBook.id,
+                                        title = barBook.title,
+                                        author = barBook.author,
+                                        file = feedsViewModel.coverFile(barBook),
+                                        radius = 6.dp,
+                                        showText = false,
+                                        modifier = Modifier.size(width = 24.dp, height = 36.dp),
+                                    )
+                                } else {
+                                    FeedIcon(
+                                        feedName = article!!.feed.name,
+                                        iconUrl = article.feed.icon,
+                                        size = 32.dp,
+                                    )
+                                }
+                            },
                             speech =
-                                if (speakingId == article.article.id) speechState
+                                if (barBook != null || speakingId == article?.article?.id)
+                                    speechState
                                 else TextToSpeechManager.State.Idle,
                             modifier = Modifier.weight(1f),
                             onClick = {
-                                // The list behind the article should not be a stale category.
-                                feedsViewModel.changeFilter(
-                                    filterState.copy(group = null, feed = null)
-                                )
-                                navigateToArticle(article.article.id)
+                                if (barBook != null) navigateToBook(barBook.id)
+                                else {
+                                    // The list behind the article should not be a stale category.
+                                    feedsViewModel.changeFilter(
+                                        filterState.copy(group = null, feed = null)
+                                    )
+                                    navigateToArticle(article!!.article.id)
+                                }
+                            },
+                            onLongClick = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                barOptionsVisible = true
                             },
                             onPause = feedsViewModel::pauseSpeech,
                             onResume = feedsViewModel::resumeSpeech,
@@ -413,7 +518,39 @@ fun FeedsPage(
 
     SubscribeDialog(subscribeViewModel = subscribeViewModel)
 
-    GroupOptionDrawer(drawerState = groupDrawerState)
+    GroupOptionDrawer(
+        drawerState = groupDrawerState,
+        isHidden = { it in hiddenGroups },
+        onToggleHidden = feedsViewModel::toggleHiddenGroup,
+        isLarge = ::isWide,
+        onSizeChange = feedsViewModel::setCardSize,
+    )
+
+    if (barOptionsVisible && (barBook != null || barArticle != null)) {
+        val speaking = speakingId != null
+        ContinueReadingSheet(
+            title = barBook?.title ?: barArticle!!.article.title,
+            link = if (barBook != null) null else barArticle!!.article.link,
+            onOpenLibrary = navigateToLibrary,
+            onStop = if (speaking) feedsViewModel::stopSpeech else null,
+            onRemove = {
+                // What is being listened to leaves the bar only once the voice stops.
+                if (speaking) feedsViewModel.stopSpeech()
+                if (barBook == null) feedsViewModel.forgetLastArticle()
+            },
+            onDismiss = { barOptionsVisible = false },
+        )
+    }
+
+    if (booksOptionsVisible) {
+        ModalBottomSheet(onDismissRequest = { booksOptionsVisible = false }, shape = ShapeTop32) {
+            CardSizeChoice(
+                large = isWide(BooksCard),
+                onChange = { feedsViewModel.setCardSize(BooksCard, it) },
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+    }
     FeedOptionDrawer(drawerState = feedDrawerState)
 
     val currentAccountId = feedsUiState.account?.id

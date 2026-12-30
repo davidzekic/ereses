@@ -1,5 +1,19 @@
 package me.ash.reader.ui.page.settings.interaction
 
+import me.ash.reader.ui.component.base.DialogButton
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import me.ash.reader.ui.component.base.RYDialog
+import me.ash.reader.domain.model.group.Group
+import me.ash.reader.ui.page.home.feeds.HiddenGroupsViewModel
+import me.ash.reader.ui.ext.collectAsStateValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
@@ -54,7 +68,10 @@ import me.ash.reader.ui.theme.palette.onLight
 @Composable
 fun InteractionPage(
     onBack: () -> Unit,
+    hiddenViewModel: HiddenGroupsViewModel = hiltViewModel(),
 ) {
+    val hiddenGroups = hiddenViewModel.hiddenFlow.collectAsStateValue()
+    var hiddenGroupsVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val initialFilter = LocalInitialFilter.current
     val swipeToStartAction = LocalArticleListSwipeStartAction.current
@@ -81,6 +98,13 @@ fun InteractionPage(
     var sharedContentDialogVisible by remember { mutableStateOf(false) }
     var showSortUnreadArticlesDialog by remember { mutableStateOf(false) }
     var showPullToLoadDialog by remember { mutableStateOf(false) }
+
+    HiddenGroupsDialog(
+        visible = hiddenGroupsVisible,
+        groups = hiddenGroups,
+        onShow = hiddenViewModel::show,
+        onDismiss = { hiddenGroupsVisible = false },
+    )
 
     RYScaffold(
         navigationIcon = {
@@ -128,6 +152,14 @@ fun InteractionPage(
                                 hideEmptyGroups.toggle(context, scope)
                             }
                         }
+                        SettingItem(
+                            title = stringResource(R.string.hidden_categories),
+                            desc =
+                                if (hiddenGroups.isEmpty()) {
+                                    stringResource(R.string.no_hidden_categories)
+                                } else hiddenGroups.joinToString { it.name },
+                            onClick = { hiddenGroupsVisible = true },
+                        ) {}
                     }
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -373,5 +405,40 @@ fun InteractionPage(
         onDismissRequest = {
             showPullToLoadDialog = false
         }
+    )
+}
+
+/** Lists what is hidden from home; categories are hidden by holding them there. */
+@Composable
+private fun HiddenGroupsDialog(
+    visible: Boolean,
+    groups: List<Group>,
+    onShow: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    RYDialog(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.hidden_categories)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (groups.isEmpty()) Text(stringResource(R.string.no_hidden_categories))
+                groups.forEach { group ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = group.name,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        TextButton(onClick = { onShow(group.id) }) {
+                            Text(stringResource(R.string.show_on_home))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            DialogButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
     )
 }

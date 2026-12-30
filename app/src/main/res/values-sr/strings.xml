@@ -414,4 +414,14 @@
     <string name="cover_from_file">Корица из фајла</string>
     <string name="crop_cover">Исеци корицу</string>
     <string name="use_picture">Употреби</string>
+    <string name="hide_from_home">Сакриј са почетне</string>
+    <string name="show_on_home">Прикажи на почетној</string>
+    <string name="card_size">Величина картице</string>
+    <string name="card_small">Мала</string>
+    <string name="card_large">Велика</string>
+    <string name="stop_reading_aloud">Заустави читање наглас</string>
+    <string name="remove_from_bar">Склони одавде</string>
+    <string name="hidden_categories">Скривене категорије</string>
+    <string name="no_hidden_categories">Нема их. Задржите картицу на почетној па отворите њена подешавања да је сакријете.</string>
+    <string name="card_settings">Подешавања картице</string>
 </resources>

@@ -118,6 +118,8 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 navigateToArticle = {
                                     backStack.add(Route.Reading(it, standalone = true))
                                 },
+                                navigateToLibrary = { backStack.add(Route.Library()) },
+                                navigateToBook = { backStack.add(Route.BookReader(it)) },
                                 navigateToAccountList = { backStack.add(Route.Accounts) },
                                 navigateToAddAccount = { backStack.add(Route.AddAccounts) },
                                 navigateToAccountDetail = {

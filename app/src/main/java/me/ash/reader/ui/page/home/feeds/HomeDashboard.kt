@@ -1,14 +1,28 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.ui.unit.Dp
+import me.ash.reader.ui.page.home.flow.FeedChip
+import androidx.compose.foundation.interaction.InteractionSource
+import me.ash.reader.ui.interaction.rememberPressRadius
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.IconButton
+import android.view.SoundEffectConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import me.ash.reader.ui.motion.popOnSelect
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
-import android.view.SoundEffectConstants
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -16,13 +30,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Settings
@@ -40,24 +56,31 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import java.io.File
 import me.ash.reader.R
 import me.ash.reader.domain.model.general.Filter
-import me.ash.reader.ui.component.base.BarButton
+import me.ash.reader.infrastructure.book.Book
 import me.ash.reader.ui.interaction.rememberPressShape
-import me.ash.reader.ui.page.home.flow.FeedChip
+import me.ash.reader.ui.motion.popOnSelect
+import me.ash.reader.ui.page.books.BookCover
 import me.ash.reader.ui.theme.HeroFontFamily
 import me.ash.reader.ui.theme.SmoothCornerShape
 
@@ -130,11 +153,13 @@ fun HomeHeader(
                 )
             }
         }
-        BarButton(onClick = onSettings) {
+        IconButton(onClick = onSettings) {
             BadgedBox(badge = { if (showSettingsBadge) Badge() }) {
                 Icon(
                     Icons.Outlined.Settings,
                     contentDescription = stringResource(R.string.settings),
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
                 )
             }
         }
@@ -150,11 +175,12 @@ fun HomeSectionHeader(
     text: String,
     count: Int?,
     modifier: Modifier = Modifier,
+    onDone: (() -> Unit)? = null,
     onViewAll: () -> Unit,
 ) {
     val view = LocalView.current
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 8.dp, top = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(start = 8.dp, top = 4.dp).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -163,28 +189,49 @@ fun HomeSectionHeader(
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        FeedChip(
-            selected = false,
-            onClick = {
-                view.playSoundEffect(SoundEffectConstants.CLICK)
-                onViewAll()
-            },
+        val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+        // While the cards are being arranged, this is the way out.
+        if (onDone != null) {
+            FeedChip(
+                selected = false,
+                onClick = {
+                    view.playSoundEffect(SoundEffectConstants.CLICK)
+                    onDone()
+                },
+            ) {
+                Text(
+                    text = stringResource(R.string.done),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
+        } else Row(
+            modifier =
+                Modifier.clip(CircleShape)
+                    .clickable {
+                        view.playSoundEffect(SoundEffectConstants.CLICK)
+                        onViewAll()
+                    }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.view_all),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelLarge,
+                color = color,
             )
             count?.let {
                 Text(
                     text = it.toString(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = LocalContentColor.current.copy(alpha = 0.7f),
+                    color = color,
                 )
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(16.dp),
+                tint = color,
             )
         }
     }
@@ -212,13 +259,13 @@ fun GroupTile(
     feedCount: Int,
     index: Int,
     wide: Boolean,
+    arranging: Boolean,
     modifier: Modifier = Modifier,
-    onLongClick: () -> Unit,
+    interaction: MutableInteractionSource = remember { MutableInteractionSource() },
     onClick: () -> Unit,
 ) {
     val view = LocalView.current
     val style = tileStyle(index)
-    val interaction = remember { MutableInteractionSource() }
     val badgeShape =
         listOf(
                 MaterialShapes.Sunny,
@@ -229,52 +276,216 @@ fun GroupTile(
             )[index.mod(5)]
             .toShape()
 
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .then(if (wide) Modifier.heightIn(min = 168.dp) else Modifier.aspectRatio(0.86f))
-                .clip(rememberPressShape(interaction, rest = 32.dp, pressed = 18.dp))
-                .background(style.container)
-                .combinedClickable(
-                    interactionSource = interaction,
-                    indication = ripple(),
-                    onLongClick = onLongClick,
-                    onClick = {
-                        view.playSoundEffect(SoundEffectConstants.CLICK)
-                        onClick()
-                    },
-                )
-                .padding(18.dp)
-    ) {
+    val badge: @Composable () -> Unit = {
         Box(
-            modifier = Modifier.size(56.dp).background(style.badge, badgeShape),
+            modifier =
+                Modifier.size(if (wide) 56.dp else SmallBadge).background(style.badge, badgeShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = if (count > 999) "999+" else count.toString(),
-                style = MaterialTheme.typography.titleMedium,
+                style =
+                    if (wide) MaterialTheme.typography.titleMedium
+                    else MaterialTheme.typography.labelMedium,
                 color = style.onBadge,
                 maxLines = 1,
             )
         }
-        Spacer(Modifier.weight(1f).heightIn(min = 16.dp))
+    }
+    val title: @Composable () -> Unit = {
         Text(
             text = name,
-            style = heroStyle.copy(fontSize = if (wide) 52.sp else 40.sp, color = style.content),
-            maxLines = 2,
+            style =
+                heroStyle.copy(
+                    fontSize = if (wide) 52.sp else SmallTitleSize,
+                    color = style.content,
+                ),
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.feeds) + " · $feedCount",
             style = MaterialTheme.typography.labelLarge,
             color = style.content.copy(alpha = 0.8f),
         )
     }
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(CardHeight)
+                .clip(rememberPressShape(interaction, rest = TileRadius, pressed = TilePressedRadius))
+                .background(style.container)
+                .combinedClickable(
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    onClick = {
+                        view.playSoundEffect(SoundEffectConstants.CLICK)
+                        onClick()
+                    },
+                )
+                .padding(if (wide) 18.dp else SmallPadding)
+    ) {
+        if (wide) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f)) { title() }
+                Box(Modifier.padding(end = if (arranging) 36.dp else 0.dp)) { badge() }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                badge()
+                Spacer(Modifier.weight(1f))
+                title()
+            }
+        }
+    }
 }
 
-/** The filters as a row of equal chips under the account row. */
+private val TileRadius = 32.dp
+private val TilePressedRadius = 18.dp
+
+/**
+ * The corner of a card as it is pressed and let go. It has to be watching before the press: the
+ * arrange chrome only appears once a card is already held, too late to hear of it.
+ */
+@Composable
+fun rememberTileRadius(card: InteractionSource): Dp =
+    rememberPressRadius(card, rest = TileRadius, pressed = TilePressedRadius)
+
+/** Every card is this tall; a large one takes the whole row, a small one half of it. */
+private val CardHeight = 132.dp
+private val SmallPadding = 16.dp
+private val SmallBadge = 36.dp
+private val SmallTitleSize = 30.sp
+
+/** Leads to the library, with a few of the books peeking out. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun BooksTile(
+    books: List<Book>,
+    coverFile: (Book) -> File?,
+    wide: Boolean,
+    arranging: Boolean,
+    modifier: Modifier = Modifier,
+    interaction: MutableInteractionSource = remember { MutableInteractionSource() },
+    onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    val colors = MaterialTheme.colorScheme
+    val reading = books.count { it.openedAt > 0 && it.progress < 0.99f }
+    // The fan of covers shrinks to fit above the title of a small card.
+    val scale = if (wide) 1f else 0.46f
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(CardHeight)
+                .clip(rememberPressShape(interaction, rest = TileRadius, pressed = TilePressedRadius))
+                .background(colors.primaryContainer)
+                .combinedClickable(
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    onClick = {
+                        view.playSoundEffect(SoundEffectConstants.CLICK)
+                        onClick()
+                    },
+                )
+    ) {
+        Column(
+            modifier =
+                Modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomStart)
+                    .padding(
+                        start = if (wide) 18.dp else SmallPadding,
+                        end = if (wide) 18.dp else SmallPadding,
+                        bottom = if (wide) 0.dp else SmallPadding,
+                    )
+        ) {
+            Text(
+                text = stringResource(R.string.books),
+                style =
+                    heroStyle.copy(
+                        fontSize = if (wide) 56.sp else SmallTitleSize,
+                        color = colors.onPrimaryContainer,
+                    ),
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(4.dp))
+            val count = pluralStringResource(R.plurals.book_count, books.size, books.size)
+            Text(
+                text =
+                    if (reading == 0) count
+                    else count + " · " + stringResource(R.string.books_in_progress, reading),
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.onPrimaryContainer.copy(alpha = 0.8f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        // A fan of three, the last book opened on top. Blank cards fill in while there are fewer.
+        Box(
+            modifier =
+                (if (wide) // Clear of the settings button while arranging.
+                    Modifier.align(Alignment.CenterEnd)
+                            .padding(end = if (arranging) 62.dp else 24.dp)
+                    else
+                        Modifier.align(Alignment.TopStart)
+                            // Room for the card that tilts out to the left.
+                            .padding(start = SmallPadding + 4.dp, top = SmallPadding - 4.dp))
+                    .size(width = 124.dp * scale, height = 86.dp * scale)
+        ) {
+            val spots =
+                listOf(
+                    Triple(35.dp, 0.dp, 0f),
+                    Triple(0.dp, 4.dp, -8f),
+                    Triple(70.dp, 4.dp, 8f),
+                )
+            val blanks =
+                listOf(
+                    colors.primary,
+                    lerp(colors.primary, colors.onPrimaryContainer, 0.3f),
+                    lerp(colors.primary, colors.onPrimaryContainer, 0.7f),
+                )
+            listOf(2, 1, 0).forEach { index ->
+                val (x, y, tilt) = spots[index]
+                val book = books.getOrNull(index)
+                val card =
+                    Modifier.offset(x = x * scale, y = y * scale)
+                        .rotate(tilt)
+                        .size(width = 54.dp * scale, height = 82.dp * scale)
+                // The rim keeps overlapping cards apart.
+                val rim = card.background(colors.primaryContainer, SmoothCornerShape(12.dp * scale))
+                Box(modifier = rim.padding(if (wide) 2.dp else 1.dp)) {
+                    // A cover drawn from the theme can be the tile's own color.
+                    if (book == null || coverFile(book) == null) {
+                        Box(
+                            Modifier.fillMaxSize()
+                                .background(blanks[index], SmoothCornerShape(10.dp * scale))
+                        )
+                    } else {
+                        BookCover(
+                            id = book.id,
+                            title = book.title,
+                            author = book.author,
+                            file = coverFile(book),
+                            radius = 10.dp * scale,
+                            showText = false,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The filters as a row of pills under the account row. Only the chosen one carries its icon. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifier = Modifier) {
@@ -282,10 +493,11 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Filter.values.forEach { item ->
             val selected = item == filter
+            val name = item.toName()
             val interaction = remember { MutableInteractionSource() }
             val motion = MaterialTheme.motionScheme
             val content by
@@ -300,24 +512,18 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
                     motion.defaultEffectsSpec(),
                     label = "chipContainer",
                 )
-            // The chosen tile takes room from its neighbours and rounds off a little more.
+            // Longer names get more of the row, and the chosen one room for its icon.
             val weight by
                 animateFloatAsState(
-                    if (selected) 1.3f else 1f,
+                    name.length + if (selected) 8f else 4f,
                     motion.fastSpatialSpec(),
                     label = "chipWeight",
                 )
-            Column(
+            Row(
                 modifier =
                     Modifier.weight(weight)
-                        .height(68.dp)
-                        .clip(
-                            rememberPressShape(
-                                interaction,
-                                rest = if (selected) 24.dp else 20.dp,
-                                pressed = 12.dp,
-                            )
-                        )
+                        .height(40.dp)
+                        .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
                         .background(container)
                         .selectable(
                             selected = selected,
@@ -327,19 +533,22 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
                         ) {
                             view.playSoundEffect(SoundEffectConstants.CLICK)
                             onFilter(item)
-                        },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                        }
+                        .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (selected) item.iconFilled else item.iconOutline,
-                    contentDescription = null,
-                    tint = content,
-                    modifier = Modifier.size(22.dp).popOnSelect(selected),
-                )
+                if (selected) {
+                    Icon(
+                        imageVector = item.iconFilled,
+                        contentDescription = null,
+                        tint = content,
+                        modifier = Modifier.size(16.dp).popOnSelect(selected),
+                    )
+                }
                 Text(
-                    text = item.toName(),
-                    style = MaterialTheme.typography.labelMedium,
+                    text = name,
+                    style = MaterialTheme.typography.labelLarge,
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -364,5 +573,73 @@ fun SubscribeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
         },
     ) {
         Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.subscribe))
+    }
+}
+
+/**
+ * What a card wears while the cards are arranged: a dashed outline just off its edge, and the way
+ * into its settings in the card's own badge colors.
+ *
+ * @param radius the card's corner as it is now, from [rememberTileRadius].
+ * @param index the tile's place among the categories, null for the books card.
+ */
+@Composable
+fun BoxScope.ArrangeChrome(index: Int?, radius: Dp, onSettings: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val style = index?.let { tileStyle(it) }
+    val outline = colors.primaryContainer
+    Box(
+        Modifier.matchParentSize().drawBehind {
+            val away = 4.dp.toPx()
+            // The card's corner as SmoothCornerShape draws it, moved out with the same smoothing
+            // so the line stays parallel to it.
+            val half = size.minDimension / 2
+            val corner = radius.toPx().coerceAtMost(half / 1.6f)
+            val smoothing = (half / corner - 1f).coerceIn(0f, 1f)
+            val outer = (corner + away).coerceAtMost((half + away) / (1f + smoothing))
+            val path =
+                Path().apply {
+                    addOutline(
+                        SmoothCornerShape(outer.toDp())
+                            .createOutline(
+                                Size(size.width + 2 * away, size.height + 2 * away),
+                                layoutDirection,
+                                this@drawBehind,
+                            )
+                    )
+                    translate(Offset(-away, -away))
+                }
+            // Whole dashes all the way round, so none is cut short where the line meets itself.
+            val length = PathMeasure().apply { setPath(path, false) }.length
+            val period = length / (length / 18.dp.toPx()).roundToInt().coerceAtLeast(1)
+            drawPath(
+                path = path,
+                color = outline,
+                style =
+                    Stroke(
+                        width = 2.5.dp.toPx(),
+                        pathEffect =
+                            PathEffect.dashPathEffect(floatArrayOf(period * 0.74f, period * 0.26f)),
+                    ),
+            )
+        }
+    )
+    Box(
+        modifier =
+            Modifier.align(Alignment.TopEnd)
+                // Well inside the rounded corner.
+                .padding(14.dp)
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(style?.badge ?: colors.onPrimaryContainer)
+                .clickable(onClick = onSettings),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Tune,
+            contentDescription = stringResource(R.string.card_settings),
+            modifier = Modifier.size(20.dp),
+            tint = style?.onBadge ?: colors.primaryContainer,
+        )
     }
 }

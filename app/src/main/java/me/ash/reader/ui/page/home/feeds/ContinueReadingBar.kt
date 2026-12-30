@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -37,9 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
-import me.ash.reader.domain.model.article.ArticleWithFeed
 import me.ash.reader.infrastructure.android.TextToSpeechManager
-import me.ash.reader.ui.component.FeedIcon
 import me.ash.reader.ui.page.home.reading.tts.TtsControls
 import me.ash.reader.ui.theme.SmoothCornerShape
 
@@ -52,13 +52,15 @@ val BottomBarRadius = 22.dp
  *
  * @param speech the state of reading [article] aloud, idle if it is not the one being read.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun ContinueReadingBar(
-    article: ArticleWithFeed,
+    title: String,
+    leading: @Composable () -> Unit,
     speech: TextToSpeechManager.State,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     rate: Float,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
@@ -85,12 +87,12 @@ fun ContinueReadingBar(
             modifier =
                 Modifier.fillMaxWidth()
                     .height(BottomBarHeight)
-                    .clickable(onClick = onClick)
+                    .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                     .padding(start = 16.dp, end = if (playing) 4.dp else 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FeedIcon(feedName = article.feed.name, iconUrl = article.feed.icon, size = 32.dp)
+            leading()
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text =
@@ -102,7 +104,7 @@ fun ContinueReadingBar(
                     maxLines = 1,
                 )
                 Text(
-                    text = article.article.title,
+                    text = title,
                     style = MaterialTheme.typography.titleSmall,
                     color = colors.onSurface,
                     maxLines = 1,

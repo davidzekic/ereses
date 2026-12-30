@@ -23,6 +23,12 @@ class LastArticleStore @Inject constructor(@ApplicationContext context: Context)
         _articleId.value = articleId
     }
 
+    /** Until another article is opened, there is none to go back to. */
+    fun forget() {
+        prefs.edit { remove(KEY) }
+        _articleId.value = null
+    }
+
     private companion object {
         const val KEY = "articleId"
     }

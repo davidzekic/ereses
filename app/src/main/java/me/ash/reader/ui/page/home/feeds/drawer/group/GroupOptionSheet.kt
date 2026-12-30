@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.feeds.drawer.group
 
+import me.ash.reader.ui.component.base.ConnectedChoice
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +71,10 @@ fun GroupOptionSheet(
     feedCount: Int,
     moveTargets: List<Group>,
     actions: GroupActions,
+    hidden: Boolean = false,
+    onToggleHidden: (() -> Unit)? = null,
+    large: Boolean = false,
+    onSizeChange: ((Boolean) -> Unit)? = null,
 ) {
     val scrollState = key(group.id) { rememberScrollState() }
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
@@ -118,6 +125,25 @@ fun GroupOptionSheet(
             }
         }
         Spacer(Modifier.height(20.dp))
+
+        onSizeChange?.let {
+            CardSizeChoice(large = large, onChange = it)
+            Spacer(Modifier.height(20.dp))
+        }
+
+        onToggleHidden?.let { toggle ->
+            SettingsGroup {
+                SettingItem(
+                    title =
+                        stringResource(
+                            if (hidden) R.string.show_on_home else R.string.hide_from_home
+                        ),
+                    icon = if (hidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                    onClick = toggle,
+                )
+            }
+            Spacer(Modifier.height(20.dp))
+        }
 
         SectionTitle(stringResource(R.string.apply_to_all_feeds))
         SettingsGroup {
@@ -173,6 +199,22 @@ fun GroupOptionSheet(
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
+        }
+    }
+}
+
+/** Small or large, for a card on the home page. */
+@Composable
+fun CardSizeChoice(large: Boolean, onChange: (Boolean) -> Unit) {
+    Column {
+        SectionTitle(stringResource(R.string.card_size))
+        ConnectedChoice(
+            options =
+                listOf(stringResource(R.string.card_small), stringResource(R.string.card_large)),
+            selected = if (large) 1 else 0,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        ) {
+            onChange(it == 1)
         }
     }
 }
