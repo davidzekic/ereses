@@ -12,10 +12,31 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalFocusManager
+import me.ash.reader.infrastructure.book.Highlight
+import me.ash.reader.infrastructure.book.HighlightText
+import me.ash.reader.infrastructure.book.range
+import me.ash.reader.ui.component.reader.BlockHighlights
+import me.ash.reader.ui.component.reader.DrawnTexts
+import me.ash.reader.ui.component.reader.HighlightSpan
+import me.ash.reader.ui.component.reader.highlighted
+import me.ash.reader.ui.component.reader.rememberTrackedText
+import me.ash.reader.ui.theme.ShapeTop32
 import me.ash.reader.ui.component.reader.marked
 import androidx.compose.ui.text.AnnotatedString
 import me.ash.reader.ui.page.reader.StylePanel
-import me.ash.reader.ui.page.reader.onPageTap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
@@ -119,7 +140,11 @@ import me.ash.reader.ui.page.home.reading.tts.TtsButton
 import me.ash.reader.ui.page.home.reading.tts.TtsPlayer
 import me.ash.reader.ui.theme.SmoothCornerShape
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3Api::class,
+)
 @Composable
 fun BookReaderPage(
     bookId: String,
@@ -222,7 +247,8 @@ fun BookReaderPage(
                             onScrolled = { value -> scrolled = value },
                             autoScrolling =
                                 autoScrolling && it.jump == chapter.jump && !textVisible &&
-                                    !styleVisible && !contentsVisible && !searchVisible,
+                                    !styleVisible && !contentsVisible && !searchVisible &&
+                                    viewModel.editing == null,
                             autoScrollSpeed = autoScrollSpeed,
                             onAutoScrollEnd = { autoScrolling = false },
                         )
@@ -296,7 +322,10 @@ fun BookReaderPage(
                             BookButtons(
                                 hasPrevious = chapter.index > 0,
                                 hasNext = chapter.index < book.chapters.lastIndex,
-                                hasContents = book.toc.isNotEmpty() || viewModel.bookmarks.isNotEmpty(),
+                                hasContents =
+                                                    book.toc.isNotEmpty() ||
+                                                        viewModel.bookmarks.isNotEmpty() ||
+                                                        viewModel.highlights.isNotEmpty(),
                                 isAutoScrolling = autoScrolling,
                                 onAutoScroll = toggleAutoScroll,
                                 onPrevious = { viewModel.show(chapter.index - 1) },
@@ -347,7 +376,10 @@ fun BookReaderPage(
                         BookButtons(
                             hasPrevious = chapter.index > 0,
                             hasNext = chapter.index < book.chapters.lastIndex,
-                            hasContents = book.toc.isNotEmpty() || viewModel.bookmarks.isNotEmpty(),
+                            hasContents =
+                                                    book.toc.isNotEmpty() ||
+                                                        viewModel.bookmarks.isNotEmpty() ||
+                                                        viewModel.highlights.isNotEmpty(),
                                 isAutoScrolling = autoScrolling,
                                 onAutoScroll = toggleAutoScroll,
                             onPrevious = { viewModel.show(chapter.index - 1) },
@@ -391,8 +423,17 @@ fun BookReaderPage(
                             },
                             onRemoveBookmark = {
                                 // Nothing is left to show once the last one of a book without chapters goes.
-                                if (book.toc.isEmpty() && viewModel.bookmarks.size == 1) contentsVisible = false
+                                if (book.toc.isEmpty() && viewModel.placesKept == 1) contentsVisible = false
                                 viewModel.removeBookmark(it)
+                            },
+                            highlights = viewModel.highlights,
+                            onHighlight = {
+                                contentsVisible = false
+                                viewModel.jump(it.chapter, it.block)
+                            },
+                            onRemoveHighlight = {
+                                if (book.toc.isEmpty() && viewModel.placesKept == 1) contentsVisible = false
+                                viewModel.removeHighlight(it)
                             },
                             toc = book.toc,
                             current =
@@ -413,6 +454,15 @@ fun BookReaderPage(
                 }
             }
 
+            if (landscape) {
+                // Kept while the panel slides away, so it does not empty first.
+                var last by remember { mutableStateOf(viewModel.editing) }
+                viewModel.editing?.let { last = it }
+                SidePanel(visible = viewModel.editing != null, onDismiss = viewModel::closeEditor) {
+                    last?.let { NoteEditor(viewModel, it, Modifier.padding(top = 16.dp)) }
+                }
+            }
+
             if (searchVisible && book != null) {
                 BackHandler { searchVisible = false }
                 BookSearch(
@@ -425,6 +475,18 @@ fun BookReaderPage(
                     },
                     onClose = { searchVisible = false },
                 )
+            }
+        }
+
+        val editing = viewModel.editing
+        if (editing != null && !landscape) {
+            ModalBottomSheet(
+                onDismissRequest = viewModel::closeEditor,
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                shape = ShapeTop32,
+                containerColor = BottomSheetDefaults.ContainerColor,
+            ) {
+                NoteEditor(viewModel, editing)
             }
         }
 
@@ -448,8 +510,17 @@ fun BookReaderPage(
                 },
                 onRemoveBookmark = {
                     // Nothing is left to show once the last one of a book without chapters goes.
-                    if (book.toc.isEmpty() && viewModel.bookmarks.size == 1) contentsVisible = false
+                    if (book.toc.isEmpty() && viewModel.placesKept == 1) contentsVisible = false
                     viewModel.removeBookmark(it)
+                },
+                highlights = viewModel.highlights,
+                onHighlight = {
+                    contentsVisible = false
+                    viewModel.jump(it.chapter, it.block)
+                },
+                onRemoveHighlight = {
+                    if (book.toc.isEmpty() && viewModel.placesKept == 1) contentsVisible = false
+                    viewModel.removeHighlight(it)
                 },
                 toc = book.toc,
                 current =
@@ -525,10 +596,38 @@ private fun ChapterContent(
     AutoScroll(listState, autoScrolling, autoScrollSpeed, onAutoScrollEnd)
 
     val lineHeight = (fontSize * 1.5f * spacing).sp
-    Box(modifier = Modifier.fillMaxSize().onPageTap(onTap)) {
+    val menu = remember(chapter.jump) { SelectionMenu() }
+    val systemClipboard = LocalClipboard.current
+    val clipboard = remember(systemClipboard) { CapturingClipboard(systemClipboard) }
+    val focus = LocalFocusManager.current
+    val texts = remember(chapter.jump) { DrawnTexts() }
+    var host by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val spans =
+        viewModel.highlights
+            .filter { it.chapter == chapter.index }
+            .map { HighlightSpan(it.id, it.range, it.color, it.note.isNotBlank()) }
+    val density = LocalDensity.current
+    val tapped by rememberUpdatedState(onTap)
+    Box(
+        modifier =
+            Modifier.fillMaxSize()
+                .onGloballyPositioned { host = it }
+                // A tap on a highlight opens it; anywhere else it is a tap on the page.
+                .pointerInput(chapter.jump) {
+                    detectTapGestures(
+                        onLongPress = {},
+                        onTap = { point ->
+                            val highlight = host?.let { texts.at(point, it, density) }
+                            if (highlight != null) viewModel.edit(highlight) else tapped()
+                        },
+                    )
+                }
+    ) {
         CompositionLocalProvider(
             LocalTextStyle provides LocalTextStyle.current.merge(lineHeight = lineHeight),
             LocalTextContentWidth provides textWidth,
+            LocalTextContextMenuToolbarProvider provides menu,
+            LocalClipboard provides clipboard,
         ) {
         SelectionContainer {
             LazyColumn(
@@ -551,17 +650,28 @@ private fun ChapterContent(
                 val starts = IntArray(chapter.blocks.size)
                 chapter.blocks.forEachIndexed { index, block ->
                     starts[index] = counting.count
+                    counting.highlights =
+                        BlockHighlights(
+                            block = index,
+                            blockText = block.text,
+                            spans =
+                                spans.filter { index in it.range.block..it.range.endBlock },
+                            texts = texts,
+                        )
                     counting.mark =
                         viewModel.mark
                             ?.takeIf { it.chapter == chapter.index && it.block == index }
                             ?.query
                     if (block.isTitle) {
                         counting.item {
+                            val tracked = rememberTrackedText(block.text)
                             Text(
-                                text = AnnotatedString(block.text).marked(),
+                                text = AnnotatedString(block.text).highlighted().marked(),
+                                onTextLayout = tracked.onTextLayout,
                                 modifier =
                                     Modifier.width(textWidth)
-                                        .padding(horizontal = margin.dp, vertical = 16.dp),
+                                        .padding(horizontal = margin.dp, vertical = 16.dp)
+                                        .then(tracked.modifier),
                                 style = BookHeroStyle,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -585,12 +695,56 @@ private fun ChapterContent(
                     counting.item { Spacer(modifier = Modifier.height((fontSize * 0.7f).dp)) }
                 }
                 counting.mark = null
+                counting.highlights = null
                 layout.update(starts)
                 counting.item { Spacer(modifier = Modifier.height(bottom + 160.dp)) }
             }
         }
         }
+
+        val selection = menu.data
+        val coordinates = host
+        if (selection != null && coordinates != null && coordinates.isAttached) {
+            val bounds = selection.contentBounds(coordinates)
+            // Takes the selected words and finds where in the chapter they were selected.
+            fun pick(color: Int, thenEdit: Boolean) {
+                clipboard.captureNext { selected ->
+                    val places = HighlightText.find(chapter.blocks, selected)
+                    val place = texts.closest(places, bounds.topLeft, coordinates)
+                    if (place == null) context.showToast(context.getString(R.string.highlight_failed))
+                    else viewModel.highlight(place, color, thenEdit)
+                    focus.clearFocus()
+                }
+                menu.copy()
+            }
+            HighlightBar(
+                selection = bounds,
+                top = top + barHeight,
+                onColor = { pick(it, thenEdit = false) },
+                onNote = { pick(0, thenEdit = true) },
+                onCopy = {
+                    menu.copy()
+                    focus.clearFocus()
+                },
+            )
+        }
     }
+}
+
+@Composable
+private fun NoteEditor(
+    viewModel: BookReaderViewModel,
+    highlight: Highlight,
+    modifier: Modifier = Modifier,
+) {
+    HighlightEditor(
+        highlight = highlight,
+        onNote = { viewModel.draft(note = it) },
+        onColor = { viewModel.draft(color = it) },
+        onDelete = { viewModel.removeHighlight(highlight) },
+        onDone = viewModel::closeEditor,
+        modifier = modifier,
+    )
 }
 
 @Composable

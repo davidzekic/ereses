@@ -52,6 +52,14 @@ constructor(
     suspend fun removeBookmark(bookmark: Bookmark) =
         dao.removeBookmark(bookmark.bookId, bookmark.chapter, bookmark.block)
 
+    fun highlights(id: String) = dao.observeHighlights(id)
+
+    suspend fun addHighlight(highlight: Highlight): Long = dao.addHighlight(highlight)
+
+    suspend fun updateHighlight(highlight: Highlight) = dao.updateHighlight(highlight)
+
+    suspend fun removeHighlight(id: Long) = dao.removeHighlight(id)
+
     suspend fun setOpened(id: String) = dao.setOpened(id, System.currentTimeMillis())
 
     /** Copies the book in and returns its id. */
@@ -161,6 +169,7 @@ constructor(
         withContext(ioDispatcher) {
             dao.delete(id)
             dao.removeBookmarks(id)
+            dao.removeHighlights(id)
             folder(id).deleteRecursively()
         }
 }

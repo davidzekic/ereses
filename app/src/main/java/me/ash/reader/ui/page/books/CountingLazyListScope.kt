@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.component.reader.BlockHighlights
+import me.ash.reader.ui.component.reader.LocalBlockHighlights
 import me.ash.reader.ui.component.reader.LocalSearchMark
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -14,6 +16,9 @@ class CountingLazyListScope(private val list: LazyListScope) : LazyListScope by 
     /** Searched words to pick out in whatever is put into the list from now on. */
     var mark: String? = null
 
+    /** The highlights of the block now being put into the list. */
+    var highlights: BlockHighlights? = null
+
     override fun item(
         key: Any?,
         contentType: Any?,
@@ -21,8 +26,14 @@ class CountingLazyListScope(private val list: LazyListScope) : LazyListScope by 
     ) {
         count++
         val marked = mark
+        val highlighted = highlights
         list.item(key, contentType) {
-            CompositionLocalProvider(LocalSearchMark provides marked) { content() }
+            CompositionLocalProvider(
+                LocalSearchMark provides marked,
+                LocalBlockHighlights provides highlighted,
+            ) {
+                content()
+            }
         }
     }
 
@@ -34,8 +45,14 @@ class CountingLazyListScope(private val list: LazyListScope) : LazyListScope by 
     ) {
         this.count += count
         val marked = mark
+        val highlighted = highlights
         list.items(count, key, contentType) { index ->
-            CompositionLocalProvider(LocalSearchMark provides marked) { itemContent(index) }
+            CompositionLocalProvider(
+                LocalSearchMark provides marked,
+                LocalBlockHighlights provides highlighted,
+            ) {
+                itemContent(index)
+            }
         }
     }
 }
