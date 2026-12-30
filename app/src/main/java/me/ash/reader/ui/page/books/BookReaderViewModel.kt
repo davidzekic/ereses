@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.infrastructure.book.Bookmark
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +35,12 @@ data class ChapterState(
     val blocks: List<Block>,
     val jump: Int,
 )
+
+/** A search result that was gone to, picked out until the page is next tapped. */
+data class SearchMark(val chapter: Int, val block: Int, val query: String)
+
+/** Where the reader was before jumping elsewhere in the book. */
+data class Place(val chapter: Int, val block: Int)
 
 data class SearchState(
     val query: String = "",
@@ -73,6 +83,59 @@ constructor(
 
     private var atEnd = false
     private var jumps = 0
+
+    var mark by mutableStateOf<SearchMark?>(null)
+        private set
+
+    fun clearMark() {
+        mark = null
+    }
+    var bookmarks by mutableStateOf(emptyList<Bookmark>())
+        private set
+
+    var returnTo by mutableStateOf<Place?>(null)
+        private set
+
+    fun toggleBookmark() {
+        val id = bookId ?: return
+        val chapter = _stateFlow.value.chapter ?: return
+        val block = currentBlock
+        val there = bookmarks.find { it.chapter == chapter.index && it.block == block }
+        viewModelScope.launch {
+            if (there != null) repository.removeBookmark(there)
+            else {
+                // A picture has no words, so the ones after it name the place.
+                val words = chapter.blocks.drop(block).firstOrNull { it.text.isNotBlank() }?.text
+                repository.addBookmark(id, chapter.index, block, words.orEmpty().take(120))
+            }
+        }
+    }
+
+    fun removeBookmark(bookmark: Bookmark) {
+        viewModelScope.launch { repository.removeBookmark(bookmark) }
+    }
+
+    /** Goes elsewhere in the book, remembering the way back. */
+    fun jump(
+        chapter: Int,
+        block: Int = 0,
+        anchor: String? = null,
+        found: String? = null,
+    ) {
+        _stateFlow.value.chapter?.let { returnTo = Place(it.index, currentBlock) }
+        show(chapter, block, anchor, found = found)
+    }
+
+    fun goBack() {
+        val place = returnTo ?: return
+        returnTo = null
+        show(place.chapter, place.block)
+    }
+
+    fun forgetWayBack() {
+        returnTo = null
+    }
+
     private var loading: Job? = null
     private var searching: Job? = null
 
@@ -82,6 +145,7 @@ constructor(
     fun open(id: String) {
         if (bookId == id) return
         bookId = id
+        viewModelScope.launch { repository.bookmarks(id).collect { bookmarks = it } }
         viewModelScope.launch {
             try {
                 val saved = repository.get(id) ?: error("No such book")
@@ -130,7 +194,13 @@ constructor(
     }
 
     /** Opens a chapter at a block, or at the block holding [anchor]. */
-    fun show(chapter: Int, block: Int = 0, anchor: String? = null, atEnd: Boolean = false) {
+    fun show(
+        chapter: Int,
+        block: Int = 0,
+        anchor: String? = null,
+        atEnd: Boolean = false,
+        found: String? = null,
+    ) {
         val book = _stateFlow.value.book ?: return
         val index = chapter.coerceIn(book.chapters.indices)
         loading?.cancel()
@@ -141,6 +211,7 @@ constructor(
                     anchor?.let { a -> blocks.indexOfFirst { a in it.anchors } }?.takeIf { it >= 0 }
                 val target = (anchored ?: block).coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
                 currentBlock = target
+                mark = found?.let { query -> SearchMark(index, target, query) }
                 this@BookReaderViewModel.atEnd = atEnd
                 _stateFlow.update {
                     it.copy(
@@ -162,7 +233,7 @@ constructor(
         val book = _stateFlow.value.book ?: return
         val path = runCatching { java.net.URI(url.substringBefore('#')).path }.getOrNull() ?: return
         val index = book.chapters.indexOf(File(path).canonicalFile)
-        if (index >= 0) show(index, anchor = url.substringAfter('#', "").ifEmpty { null })
+        if (index >= 0) jump(index, anchor = url.substringAfter('#', "").ifEmpty { null })
     }
 
     fun onBlockReached(block: Int, atEnd: Boolean) {

@@ -99,7 +99,6 @@
     <string name="only_android_8.1_plus">ಆಂಡ್ರಾಯ್ಡ್ 8.1+ ಮಾತ್ರ</string>
     <string name="dark_theme">ಡಾರ್ಕ್ ಥೀಮ್</string>
     <string name="amoled_dark_theme">ಕಪ್ಪು ಗಾಢ ಥೀಮ್</string>
-    <string name="tonal_elevation">ಟೋನಲ್ ಎಲಿವೇಶನ್</string>
     <string name="reading_page">ಓದುವ ಪುಟ</string>
     <string name="sponsor">ಪ್ರಾಯೋಜಕರು</string>
     <string name="skip_this_version">ಈ ಆವೃತ್ತಿಯನ್ನು ಸ್ಕಿಪ್ ಮಾಡಿ</string>
@@ -208,9 +207,6 @@
     <string name="icons">ಚಿಹ್ನೆಗಳು</string>
     <string name="icons_and_labels">ಚಿಹ್ನೆಗಳು ಮತ್ತು ಲೇಬಲ್‌ಗಳು</string>
     <string name="icons_and_label_only_selected">ಚಿಹ್ನೆಗಳು ಮತ್ತು ಲೇಬಲ್ (ಕೇವಲ ಸಕ್ರಿಯ)</string>
-    <string name="tips_top_bar_tonal_elevation">ಸ್ಕ್ರಾಲ್ ಮಾಡುವಾಗ ಮಾತ್ರ ಟಾಪ್ ಬಾರ್ ಪಟ್ಟಿಗೆ ಟೋನಲ್ ಎಲಿವೇಶನ್ ಲಭ್ಯವಿರುತ್ತದೆ</string>
-    <string name="tips_article_list_tonal_elevation">ಲೇಖನ ಪಟ್ಟಿಗಾಗಿ ಟೋನಲ್ ಎಲಿವೇಶನ್ ಲೈಟ್ ಥೀಮ್‌ನಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ</string>
-    <string name="tips_group_list_tonal_elevation">ಗುಂಪಿನ ಪಟ್ಟಿಗೆ ಟೋನಲ್ ಎಲಿವೇಶನ್ ಲೈಟ್ ಥೀಮ್‌ನಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ</string>
     <string name="touch_to_play_video">ವೀಡಿಯೊವನ್ನು ಪ್ಲೇ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="text">ಪಠ್ಯ</string>
     <string name="font_size">ಫಾಂಟ್ ಗಾತ್ರ</string>

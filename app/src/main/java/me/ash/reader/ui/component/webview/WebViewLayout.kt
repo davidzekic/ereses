@@ -15,8 +15,10 @@ object WebViewLayout {
         readingFontsPreference: ReadingFontsPreference,
         webViewClient: WebViewClient,
         onImageClick: ((imgUrl: String, altText: String) -> Unit)? = null,
+        onTap: () -> Unit = {},
     ) =
         WebView(context).apply {
+            val webView = this
             this.webViewClient = webViewClient
             scrollBarSize = 0
             isHorizontalScrollBarEnabled = false
@@ -48,6 +50,12 @@ object WebViewLayout {
                             if (onImageClick != null && imgUrl != null) {
                                 onImageClick.invoke(imgUrl, alt ?: "")
                             }
+                        }
+
+                        // Called off the main thread.
+                        @JavascriptInterface
+                        override fun onPageTap() {
+                            webView.post { onTap() }
                         }
                     },
                     JavaScriptInterface.NAME,

@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.books
 
+import androidx.compose.ui.text.style.TextOverflow
+import me.ash.reader.infrastructure.book.Bookmark
 import androidx.compose.material3.BottomSheetDefaults
 import me.ash.reader.ui.component.base.ScrollWindow
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -36,6 +38,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -98,16 +106,16 @@ fun currentTocIndex(
 @Composable
 fun ContentsSheet(
     toc: List<TocEntry>,
+    bookmarks: List<Bookmark>,
+    chapterTitle: (Int) -> String,
+    onBookmark: (Bookmark) -> Unit,
+    onRemoveBookmark: (Bookmark) -> Unit,
     current: Int,
     onSelect: (TocEntry) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    // Entries rise in one after another, once; scrolling to more of them does not repeat it.
-    val entered = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { entered.animateTo(1f, tween(500, easing = LinearEasing)) }
-    val first = (current - 2).coerceAtLeast(0)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -117,7 +125,44 @@ fun ContentsSheet(
         // Short of the status bar: a sheet that reaches it takes on its inset, grows, moves and
         // loses the inset again, over and over.
         val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.8f).dp
-        Column(Modifier.heightIn(max = maxHeight).consumeWindowInsets(WindowInsets.statusBars)) {
+        ContentsList(
+            toc = toc,
+            bookmarks = bookmarks,
+            chapterTitle = chapterTitle,
+            onBookmark = { bookmark ->
+                scope.launch { sheetState.hide() }.invokeOnCompletion { onBookmark(bookmark) }
+            },
+            onRemoveBookmark = onRemoveBookmark,
+            current = current,
+            color = BottomSheetDefaults.ContainerColor,
+            modifier = Modifier.heightIn(max = maxHeight).consumeWindowInsets(WindowInsets.statusBars),
+            onSelect = { entry ->
+                // Slides away first, so the jump does not cut the sheet off.
+                scope.launch { sheetState.hide() }.invokeOnCompletion { onSelect(entry) }
+            },
+        )
+    }
+}
+
+/** The contents themselves, for the sheet and for the panel of a wide screen. */
+@Composable
+fun ContentsList(
+    toc: List<TocEntry>,
+    bookmarks: List<Bookmark>,
+    chapterTitle: (Int) -> String,
+    onBookmark: (Bookmark) -> Unit,
+    onRemoveBookmark: (Bookmark) -> Unit,
+    current: Int,
+    color: Color,
+    onSelect: (TocEntry) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Entries rise in one after another, once; scrolling to more of them does not repeat it.
+    val entered = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { entered.animateTo(1f, tween(500, easing = LinearEasing)) }
+    val first = (current - 2).coerceAtLeast(0)
+
+    Column(modifier) {
         Text(
             text = stringResource(R.string.contents),
             modifier = Modifier.padding(start = 24.dp, bottom = 16.dp),
@@ -126,17 +171,58 @@ fun ContentsSheet(
         )
         // Rounded off under the title, like the lists on the other pages.
         ScrollWindow(
-            color = BottomSheetDefaults.ContainerColor,
+            color = color,
             modifier = Modifier.weight(1f, fill = false),
             // The same as the chapters that slide under it.
             radius = 16.dp,
         ) {
             LazyColumn(
-                state = rememberLazyListState(first),
+                // Opened at the chapter being read, unless there are places of the reader's own.
+                state = rememberLazyListState(if (bookmarks.isEmpty()) first else 0),
                 modifier = Modifier.nestedScroll(StopAtEnd),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                if (bookmarks.isNotEmpty()) {
+                    item { ContentsHeading(stringResource(R.string.bookmarks)) }
+                    items(bookmarks) { bookmark ->
+                        Row(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .clip(SmoothCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                                    .clickable { onBookmark(bookmark) }
+                                    .padding(start = 20.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            val content = MaterialTheme.colorScheme.onSecondaryContainer
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = chapterTitle(bookmark.chapter),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = content,
+                                )
+                                Text(
+                                    text = bookmark.snippet,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = content,
+                                )
+                            }
+                            IconButton(onClick = { onRemoveBookmark(bookmark) }) {
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.bookmark_remove),
+                                    tint = content,
+                                )
+                            }
+                        }
+                    }
+                    if (toc.isNotEmpty()) {
+                        item { ContentsHeading(stringResource(R.string.contents)) }
+                    }
+                }
                 itemsIndexed(toc) { index, entry ->
                     val selected = index == current
                     val colors = MaterialTheme.colorScheme
@@ -167,10 +253,7 @@ fun ContentsSheet(
                                     interactionSource = interaction,
                                     indication = ripple(),
                                 ) {
-                                    // Slides away first, so the jump does not cut the sheet off.
-                                    scope
-                                        .launch { sheetState.hide() }
-                                        .invokeOnCompletion { onSelect(entry) }
+                                    onSelect(entry)
                                 }
                                 .padding(
                                     start = 20.dp + 16.dp * entry.depth.coerceAtMost(3),
@@ -200,8 +283,17 @@ fun ContentsSheet(
                 }
             }
         }
-        }
     }
+}
+
+@Composable
+private fun ContentsHeading(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
 }
 
 /** Covers the page while looking through the book. */
@@ -224,7 +316,16 @@ fun BookSearch(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Column(modifier = Modifier.statusBarsPadding().imePadding()) {
+        Column(
+            modifier =
+                Modifier.windowInsetsPadding(
+                        WindowInsets.displayCutout
+                            .union(WindowInsets.navigationBars)
+                            .only(WindowInsetsSides.Horizontal)
+                    )
+                    .statusBarsPadding()
+                    .imePadding()
+        ) {
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,

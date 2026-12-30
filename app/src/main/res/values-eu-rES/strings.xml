@@ -231,7 +231,6 @@
     <string name="off">Itzalita</string>
     <string name="other">Besteak</string>
     <string name="amoled_dark_theme">Beltza itxura iluna</string>
-    <string name="tonal_elevation">Tonuaren goratzea</string>
     <string name="reading_fonts">Irakurtzeko letra-tipoak</string>
     <string name="basic_fonts">Oinarrizko letra-tipoak</string>
     <string name="feeds_page">Jarioen orria</string>
@@ -275,9 +274,6 @@
     <string name="icons">Ikonoak</string>
     <string name="icons_and_labels">Ikonoak eta etiketak</string>
     <string name="icons_and_label_only_selected">Ikonoak eta etiketak (hautatutakoa soilik)</string>
-    <string name="tips_top_bar_tonal_elevation">Tonuaren goratze hau desplazamendu bertikalean dago eskuragarri soilik.</string>
-    <string name="tips_article_list_tonal_elevation">Tonuaren goratze hau itxura argian dago eskuragarri soilik.</string>
-    <string name="tips_group_list_tonal_elevation">Tonuaren goratze hau itxura argian dago eskuragarri soilik.</string>
     <string name="share">Partekatu</string>
     <string name="touch_to_play_video">Ukitu bideoa erreproduzitzeko</string>
     <string name="text">Testua</string>

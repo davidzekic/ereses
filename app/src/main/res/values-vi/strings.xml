@@ -133,7 +133,6 @@
     <string name="amoled_dark_theme">Chủ đề đen tối</string>
     <string name="reading_fonts">Phông chữ bài viết</string>
     <string name="feeds_page">Bảng tin</string>
-    <string name="tonal_elevation">Tông màu</string>
     <string name="sponsor">Tài trợ</string>
     <string name="open_source_licenses">Giấy phép mã nguồn mở</string>
     <string name="update_link">https://api.github.com/repos/ReadYouApp/ReadYou/releases/latest</string>
@@ -170,10 +169,7 @@
     <string name="font_size">Cỡ phông</string>
     <string name="letter_spacing">Khoảng cách ký tự</string>
     <string name="line_spacing">Khoảng cách dòng</string>
-    <string name="tips_top_bar_tonal_elevation">Chỉ có thể thấy khi cuộn lên xuống</string>
     <string name="icons_and_label_only_selected">Biểu tượng &amp; chủ thích (chỉ những mục chọn)</string>
-    <string name="tips_article_list_tonal_elevation">Chỉ có thể thấy trong chủ đề sáng</string>
-    <string name="tips_group_list_tonal_elevation">Chỉ có thể thấy trong chủ đề sáng</string>
     <string name="images">Hình ảnh</string>
     <string name="videos">Video</string>
     <string name="align_start">Căn trái</string>

@@ -44,6 +44,14 @@ constructor(
     suspend fun setPosition(id: String, chapter: Int, block: Int, progress: Float) =
         dao.setPosition(id, chapter, block, progress)
 
+    fun bookmarks(id: String) = dao.observeBookmarks(id)
+
+    suspend fun addBookmark(id: String, chapter: Int, block: Int, snippet: String) =
+        dao.addBookmark(Bookmark(id, chapter, block, snippet, System.currentTimeMillis()))
+
+    suspend fun removeBookmark(bookmark: Bookmark) =
+        dao.removeBookmark(bookmark.bookId, bookmark.chapter, bookmark.block)
+
     suspend fun setOpened(id: String) = dao.setOpened(id, System.currentTimeMillis())
 
     /** Copies the book in and returns its id. */
@@ -152,6 +160,7 @@ constructor(
     suspend fun delete(id: String) =
         withContext(ioDispatcher) {
             dao.delete(id)
+            dao.removeBookmarks(id)
             folder(id).deleteRecursively()
         }
 }

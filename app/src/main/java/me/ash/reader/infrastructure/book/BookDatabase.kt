@@ -1,5 +1,8 @@
 package me.ash.reader.infrastructure.book
 
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room.migration.Migration
+import androidx.room.OnConflictStrategy
 import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
@@ -34,8 +37,29 @@ data class Book(
     val progress: Float = 0f,
 )
 
+/** A place kept in a book: a block of a chapter, with its first words to know it by. */
+@Entity(tableName = "bookmark", primaryKeys = ["bookId", "chapter", "block"])
+data class Bookmark(
+    val bookId: String,
+    val chapter: Int,
+    val block: Int,
+    val snippet: String,
+    val createdAt: Long,
+)
+
 @Dao
 interface BookDao {
+    @Query("SELECT * FROM bookmark WHERE bookId = :bookId ORDER BY chapter, block")
+    fun observeBookmarks(bookId: String): Flow<List<Bookmark>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun addBookmark(bookmark: Bookmark)
+
+    @Query("DELETE FROM bookmark WHERE bookId = :bookId AND chapter = :chapter AND block = :block")
+    suspend fun removeBookmark(bookId: String, chapter: Int, block: Int)
+
+    @Query("DELETE FROM bookmark WHERE bookId = :bookId")
+    suspend fun removeBookmarks(bookId: String)
+
     @Query("SELECT * FROM book ORDER BY openedAt DESC, addedAt DESC")
     fun observeAll(): Flow<List<Book>>
 
@@ -59,10 +83,21 @@ interface BookDao {
  * Apart from the feeds database: books belong to no account, and a separate file cannot collide
  * with the migrations of the app this one is forked from.
  */
-@Database(entities = [Book::class], version = 1)
+@Database(entities = [Book::class, Bookmark::class], version = 2)
 abstract class BookDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
 }
+
+private val AddBookmarks =
+    object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `bookmark` (`bookId` TEXT NOT NULL, " +
+                    "`chapter` INTEGER NOT NULL, `block` INTEGER NOT NULL, `snippet` TEXT NOT NULL, " +
+                    "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`bookId`, `chapter`, `block`))"
+            )
+        }
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -76,6 +111,7 @@ object BookDatabaseModule {
                 // Next to the books, which are too big for the system backup.
                 File(context.noBackupFilesDir, "books.db").absolutePath,
             )
+            .addMigrations(AddBookmarks)
             .build()
             .bookDao()
 }

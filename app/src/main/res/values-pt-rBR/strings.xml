@@ -101,7 +101,6 @@
     <string name="off">Desativado</string>
     <string name="other">Outros</string>
     <string name="amoled_dark_theme">Tema preto escuro</string>
-    <string name="tonal_elevation">Elevação Tonal</string>
     <string name="reading_fonts">Fontes para Leitura</string>
     <string name="basic_fonts">Fontes Básicas</string>
     <string name="feeds_page">Página de Feeds</string>
@@ -167,9 +166,6 @@
     <string name="icons">Ícones</string>
     <string name="icons_and_label_only_selected">Ícones e rótulos (apenas ativos)</string>
     <string name="icons_and_labels">Ícones e rótulos</string>
-    <string name="tips_top_bar_tonal_elevation">A elevação tonal da lista da barra superior só está disponível durante a rolagem da página</string>
-    <string name="tips_article_list_tonal_elevation">Elevação tonal está disponível apenas no tema claro</string>
-    <string name="tips_group_list_tonal_elevation">Elevação tonal está disponível apenas no tema claro</string>
     <string name="share">Compartilhar</string>
     <string name="touch_to_play_video">Toque para executar o video</string>
     <string name="text">Texto</string>

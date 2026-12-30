@@ -51,6 +51,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
@@ -68,7 +69,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.infrastructure.android.TextToSpeechManager
-import me.ash.reader.ui.page.home.reading.ToolbarButtonShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 
 /**
@@ -148,7 +148,7 @@ fun TtsButton(
                     }
                 ),
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = LocalContentColor.current,
         )
     }
 }
@@ -188,7 +188,6 @@ fun TtsPlayer(
         shape = SmoothCornerShape(16.dp + 12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 3.dp,
     ) {
         TtsControls(
             state = shown,

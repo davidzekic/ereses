@@ -57,7 +57,7 @@ fun ArticleListReaderPage(
     animatedVisibilityScope: AnimatedVisibilityScope,
     viewModel: ArticleListReaderViewModel,
     onBack: () -> Unit,
-    onNavigateToStylePage: () -> Unit,
+    stylePage: @Composable () -> Unit,
 ) {
 
     val scope = rememberCoroutineScope()
@@ -211,7 +211,7 @@ fun ArticleListReaderPage(
                                 }
                             }
                         },
-                        onNavigateToStylePage = onNavigateToStylePage,
+                        stylePage = stylePage,
                     )
                 }
             }

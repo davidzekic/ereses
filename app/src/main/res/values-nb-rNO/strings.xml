@@ -174,7 +174,6 @@
     <string name="in_coding">Kodes nå</string>
     <string name="coming_soon">Kommer snart</string>
     <string name="rate_limit">Du må vente før du kan utføre nye forespørsler</string>
-    <string name="tips_group_list_tonal_elevation">Denne fargelysstyrken er kun tilgjengelig med lys drakt.</string>
     <string name="rearrange_buttons">Endre knapperekkefølge</string>
     <string name="dark_reading_theme">Mørk lesedrakt</string>
     <string name="title_desc">Fet, store bokstaver, justering</string>
@@ -195,7 +194,6 @@
     <string name="manually">Manuelt</string>
     <string name="for_1_day">1 dag</string>
     <string name="for_2_weeks">2 uker</string>
-    <string name="tonal_elevation">Fargelysstyrke</string>
     <string name="display">Skjerm</string>
     <string name="article_date_sticky_header">Festet hode for publiseringsdato (eksperimentelt)</string>
     <string name="update_link">https://api.github.com/repos/ReadYouApp/ReadYou/releases/latest</string>
@@ -206,7 +204,6 @@
     <string name="article_date">Publiseringstidspunkt</string>
     <string name="filter_bar">Filtreringsfelt</string>
     <string name="icons_and_label_only_selected">Ikoner og etikett (kun valgte)</string>
-    <string name="tips_top_bar_tonal_elevation">Denne fargelysstyrken er kun tilgjengelig under rulling.</string>
     <string name="horizontal_padding">Vannrett marg</string>
     <string name="preview_article_desc">«Tosken» er åttende og siste bok i serien «Mysterienes herre», skrevet av Sepiablekksprut Som Liker Å Dykke.</string>
     <string name="for_1_week">1 uke</string>
@@ -222,7 +219,6 @@
     <string name="only_on_wifi">Kun på Wi-Fi</string>
     <string name="only_when_charging">Kun ved lading</string>
     <string name="synchronous">Synkronisering</string>
-    <string name="tips_article_list_tonal_elevation">Denne fargelysstyrken er kun tilgjengelig med lys drakt.</string>
     <string name="every_1_hour">Hver time</string>
     <string name="every_2_hours">Annenhver time</string>
     <string name="every_3_hours">Hver tredje time</string>

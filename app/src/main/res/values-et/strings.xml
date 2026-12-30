@@ -144,7 +144,6 @@
     <string name="off">Väljas</string>
     <string name="other">Muu</string>
     <string name="amoled_dark_theme">Must tume kujundus</string>
-    <string name="tonal_elevation">Tooninihe</string>
     <string name="reading_fonts">Kirjatüübid lugemiseks</string>
     <string name="basic_fonts">Põhilised kirjatüübid</string>
     <string name="feeds_page">Uudisvoogude leht</string>
@@ -234,9 +233,6 @@
     <string name="only_on_wifi">Vaid WiFi võrgus</string>
     <string name="maximize">Täisvaatesse</string>
     <string name="local">Kohalik</string>
-    <string name="tips_top_bar_tonal_elevation">Ülemise riba eristamine värvitooniga on saadaval vaid kerimisel</string>
-    <string name="tips_group_list_tonal_elevation">Gruppide loendi eristamine värvitooniga on saadaval vaid heledas kujunduses</string>
-    <string name="tips_article_list_tonal_elevation">Artiklite loendi eristamine värvitooniga on saadaval vaid heledas kujunduses</string>
     <string name="title_and_link">Pealkiri ja link</string>
     <string name="auto_customtabs">Automaatne (eelista kohandatud vahekaarte)</string>
     <string name="grey_out_articles">Märgi artiklid halliks</string>

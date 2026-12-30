@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
-import me.ash.reader.domain.model.constant.ElevationTokens
 
 private const val TAG = "DropdownMenuImpl"
 
@@ -142,8 +141,7 @@ fun DropdownMenuContent(
             transformOrigin = transformOriginState.value
         },
         shape = SmoothCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = ElevationTokens.Level1.dp
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Column(
             modifier = Modifier

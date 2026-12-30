@@ -27,30 +27,41 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.LocalReadingTextFontSize
-import me.ash.reader.infrastructure.preference.LocalReadingTextHorizontalPadding
 import me.ash.reader.infrastructure.preference.LocalReadingTextLineHeight
 import me.ash.reader.infrastructure.preference.ReadingTextFontSizePreference
 import me.ash.reader.infrastructure.preference.ReadingTextHorizontalPaddingPreference
 import me.ash.reader.infrastructure.preference.ReadingTextLineHeightPreference
+import me.ash.reader.infrastructure.preference.ReadingTextLandscapePaddingPreference
 import me.ash.reader.infrastructure.preference.ReadingThemePreference
+import me.ash.reader.ui.component.reader.isLandscape
+import me.ash.reader.ui.component.reader.textHorizontalPadding
 
 /** The text settings tried most, over an undimmed page so their effect shows. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TextSheet(onMore: () -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    fun markCustom() = ReadingThemePreference.Custom.put(context, scope)
-
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = ShapeTop32,
         scrimColor = Color.Transparent,
     ) {
-        Column(
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        TextSettings(onMore)
+    }
+}
+
+/** The settings themselves, for the sheet and for the panel of a wide screen. */
+@Composable
+fun TextSettings(onMore: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    fun markCustom() = ReadingThemePreference.Custom.put(context, scope)
+    // Each way of holding the screen has its own margin, and only the one in sight is offered.
+    val landscape = isLandscape()
+
+    Column(
+        modifier = modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
             Setting(
                 title = stringResource(R.string.line_height_multiple),
                 value = LocalReadingTextLineHeight.current,
@@ -73,18 +84,21 @@ fun TextSheet(onMore: () -> Unit, onDismiss: () -> Unit) {
             }
             Setting(
                 title = stringResource(R.string.horizontal_padding),
-                value = LocalReadingTextHorizontalPadding.current.toFloat(),
-                range = 0f..48f,
-                step = 4f,
+                value = textHorizontalPadding().toFloat(),
+                range = if (landscape) 0f..160f else 0f..48f,
+                step = if (landscape) 8f else 4f,
                 label = { "${it.roundToInt()}dp" },
             ) {
-                ReadingTextHorizontalPaddingPreference.put(context, scope, it.roundToInt())
+                if (landscape) {
+                    ReadingTextLandscapePaddingPreference.put(context, scope, it.roundToInt())
+                } else {
+                    ReadingTextHorizontalPaddingPreference.put(context, scope, it.roundToInt())
+                }
                 markCustom()
             }
             TextButton(onClick = onMore, modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(R.string.reading_page))
             }
-        }
     }
 }
 

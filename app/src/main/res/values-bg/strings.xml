@@ -136,7 +136,6 @@
     <string name="unfold_more">Разгъни всички</string>
     <string name="unfold_less">Намали всички</string>
     <string name="amoled_dark_theme">черен тъмна тема</string>
-    <string name="tonal_elevation">Тонално издигане</string>
     <string name="check_failure">Неуспешна проверка за актуализации</string>
     <string name="download_failure">Неуспешно изтегляне на актуализации</string>
     <string name="rate_limit">Броят на заявките е ограничен</string>
@@ -210,7 +209,6 @@
     <string name="import_from_json">Внасяне от JSON</string>
     <string name="export_as_json">Изнасяне като JSON</string>
     <string name="custom_tabs">Принудително персонализирани раздели</string>
-    <string name="tips_article_list_tonal_elevation">Цветовото отстъпление за списъка със статии е налично само в светла тема</string>
     <string name="local">Локално</string>
     <string name="fever_desc">Отхвърлено. Не се препоръчва.</string>
     <string name="more">Oще</string>
@@ -264,7 +262,6 @@
     <string name="export_as_protobuf_file">Изнасяне като protobuf файл</string>
     <string name="invalid_protobuf_file_warning">Този файл може да не е валиден protobuf файл. Внасянето му може потенциално да повреди приложението и да доведе до загуба на текущи предпочитания. Сигурни ли сте, че искате да продължите?</string>
     <string name="invalid_json_file_warning">Този файл може да не е валиден JSON файл.Внасянето му може потенциално да повреди приложението и да доведе до загуба на текущи предпочитания. Сигурни ли сте, че искате да продължите?</string>
-    <string name="tips_top_bar_tonal_elevation">Цветовото отстъпление за списъка в горната лента е налично само при превъртане</string>
     <string name="for_1_week">1 седмица</string>
     <string name="for_2_weeks">2 седмици</string>
     <string name="always">Винаги</string>
@@ -302,7 +299,6 @@
     <string name="read_aloud">Прочитане на глас</string>
     <string name="about">Относно</string>
     <string name="save">Запази</string>
-    <string name="tips_group_list_tonal_elevation">Цветовото отстъпление за списъка с групи е налично само в светла тема</string>
     <string name="server_url">Сървър URL</string>
     <string name="include_additional_info">Включи допълнителна информация</string>
     <string name="only_available_on_webview">Налично само при използване на визуализатора на съдържание WebView</string>

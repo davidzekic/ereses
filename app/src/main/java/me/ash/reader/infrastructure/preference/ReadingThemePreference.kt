@@ -48,6 +48,8 @@ sealed class ReadingThemePreference(val value: Int) : Preference() {
                 ReadingTextBoldPreference.default.put(context, scope)
                 ReadingTextHorizontalPaddingPreference.put(context, scope,
                     ReadingTextHorizontalPaddingPreference.default)
+                ReadingTextLandscapePaddingPreference.put(context, scope,
+                    ReadingTextLandscapePaddingPreference.default)
                 ReadingTextAlignPreference.default.put(context, scope)
                 ReadingTextLetterSpacingPreference.put(context, scope, ReadingTextLetterSpacingPreference.default)
                 ReadingTextLineHeightPreference.put(context, scope, ReadingTextLineHeightPreference.default)
@@ -68,6 +70,8 @@ sealed class ReadingThemePreference(val value: Int) : Preference() {
                 ReadingTextBoldPreference.default.put(context, scope)
                 ReadingTextHorizontalPaddingPreference.put(context, scope,
                     ReadingTextHorizontalPaddingPreference.default)
+                ReadingTextLandscapePaddingPreference.put(context, scope,
+                    ReadingTextLandscapePaddingPreference.default)
                 ReadingTextAlignPreference.default.put(context, scope)
                 ReadingTextLetterSpacingPreference.put(context, scope, ReadingTextLetterSpacingPreference.default)
                 ReadingTextLineHeightPreference.put(context, scope, ReadingTextLineHeightPreference.default)
@@ -87,6 +91,8 @@ sealed class ReadingThemePreference(val value: Int) : Preference() {
                 ReadingTextBoldPreference.default.put(context, scope)
                 ReadingTextHorizontalPaddingPreference.put(context, scope,
                     ReadingTextHorizontalPaddingPreference.default)
+                ReadingTextLandscapePaddingPreference.put(context, scope,
+                    ReadingTextLandscapePaddingPreference.default)
                 ReadingTextAlignPreference.Center.put(context, scope)
                 ReadingTextLetterSpacingPreference.put(context, scope, ReadingTextLetterSpacingPreference.default)
                 ReadingTextLineHeightPreference.put(context, scope, ReadingTextLineHeightPreference.default)
@@ -107,6 +113,8 @@ sealed class ReadingThemePreference(val value: Int) : Preference() {
                 ReadingTextBoldPreference.default.put(context, scope)
                 ReadingTextHorizontalPaddingPreference.put(context, scope,
                     ReadingTextHorizontalPaddingPreference.default)
+                ReadingTextLandscapePaddingPreference.put(context, scope,
+                    ReadingTextLandscapePaddingPreference.default)
                 ReadingTextAlignPreference.default.put(context, scope)
                 ReadingTextLetterSpacingPreference.put(context, scope, ReadingTextLetterSpacingPreference.default)
                 ReadingTextLineHeightPreference.put(context, scope, ReadingTextLineHeightPreference.default)

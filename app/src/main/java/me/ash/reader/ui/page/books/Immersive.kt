@@ -43,12 +43,18 @@ fun SystemBars(visible: Boolean) {
     }
 }
 
-/** Tells which way the reader is going: false for reading on, true for going back. */
+/**
+ * Calls [onReadOn] as the text is dragged onwards, which is when the controls should get out of the
+ * way, and [onReadBack] as it is dragged back.
+ */
 @Composable
-fun rememberScrollDirection(onChange: (back: Boolean) -> Unit): NestedScrollConnection {
+fun rememberHideOnScroll(
+    onReadOn: () -> Unit,
+    onReadBack: () -> Unit,
+): NestedScrollConnection {
     // Far enough that a finger resting on the text does not flicker the bars.
     val enough = with(LocalDensity.current) { 24.dp.toPx() }
-    return remember(onChange, enough) {
+    return remember(onReadOn, onReadBack, enough) {
         object : NestedScrollConnection {
             private var travelled = 0f
 
@@ -56,8 +62,8 @@ fun rememberScrollDirection(onChange: (back: Boolean) -> Unit): NestedScrollConn
                 if (source == NestedScrollSource.UserInput) {
                     if (travelled * available.y < 0f) travelled = 0f
                     travelled += available.y
-                    if (travelled <= -enough) onChange(false)
-                    if (travelled >= enough) onChange(true)
+                    if (travelled <= -enough) onReadOn()
+                    if (travelled >= enough) onReadBack()
                 }
                 return Offset.Zero
             }

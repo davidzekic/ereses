@@ -1,6 +1,10 @@
 package me.ash.reader.ui.component.webview
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import android.util.Log
+import me.ash.reader.ui.component.reader.textHorizontalPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,7 +23,6 @@ import me.ash.reader.infrastructure.preference.LocalReadingBoldCharacters
 import me.ash.reader.infrastructure.preference.LocalReadingFonts
 import me.ash.reader.infrastructure.preference.LocalReadingImageHorizontalPadding
 import me.ash.reader.infrastructure.preference.LocalReadingImageRoundedCorners
-import me.ash.reader.infrastructure.preference.LocalReadingPageTonalElevation
 import me.ash.reader.infrastructure.preference.LocalReadingSubheadBold
 import me.ash.reader.infrastructure.preference.LocalReadingSubheadUpperCase
 import me.ash.reader.infrastructure.preference.LocalReadingTextAlign
@@ -32,8 +35,10 @@ import me.ash.reader.infrastructure.preference.LocalReadingTextRoundness
 import me.ash.reader.infrastructure.preference.ReadingFontsPreference
 import me.ash.reader.ui.ext.ExternalFonts
 import me.ash.reader.ui.ext.openURL
-import me.ash.reader.ui.ext.surfaceColorAtElevation
 import me.ash.reader.ui.theme.palette.alwaysLight
+
+/** Words to mark in the page, and which occurrence of them to step to. */
+data class PageFind(val query: String, val index: Int)
 
 private data class LoadedPage(val key: Any, val css: String)
 
@@ -43,20 +48,28 @@ fun RYWebView(
     content: String,
     refererDomain: String? = null,
     onImageClick: ((imgUrl: String, altText: String) -> Unit)? = null,
+    onTap: () -> Unit = {},
+    find: PageFind? = null,
+    // How many occurrences there are, and how far down the view the current one is, in pixels.
+    onFound: (count: Int, top: Float) -> Unit = { _, _ -> },
 ) {
+    val found by rememberUpdatedState(onFound)
+    val markColor = MaterialTheme.colorScheme.primary.toArgb()
+    val onMarkColor = MaterialTheme.colorScheme.onPrimary.toArgb()
+    // The view outlives recompositions, so it must not hold on to the first callback.
+    val currentOnTap by rememberUpdatedState(onTap)
     val context = LocalContext.current
     val maxWidth = LocalConfiguration.current.screenWidthDp.dp.value
     val openLink = LocalOpenLink.current
     val openLinkSpecificBrowser = LocalOpenLinkSpecificBrowser.current
-    val tonalElevation = LocalReadingPageTonalElevation.current
     val backgroundColor =
-        MaterialTheme.colorScheme.surfaceColorAtElevation(tonalElevation.value.dp).toArgb()
+        MaterialTheme.colorScheme.surface.toArgb()
     val selectionTextColor = Color.Black.toArgb()
     val selectionBgColor = (MaterialTheme.colorScheme.tertiaryContainer alwaysLight true).toArgb()
     val textColor: Int = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     val textBold: Boolean = LocalReadingTextBold.current.value
     val textAlign: String = LocalReadingTextAlign.current.toTextAlignCSS()
-    val textMargin: Int = LocalReadingTextHorizontalPadding.current
+    val textMargin: Int = textHorizontalPadding()
     val boldTextColor: Int = MaterialTheme.colorScheme.onSurface.toArgb()
     val linkTextColor: Int = MaterialTheme.colorScheme.primary.toArgb()
     val subheadBold: Boolean = LocalReadingSubheadBold.current.value
@@ -69,7 +82,7 @@ fun RYWebView(
     val imgBorderRadius: Int = LocalReadingImageRoundedCorners.current
     val codeTextColor: Int = MaterialTheme.colorScheme.tertiary.toArgb()
     val codeBgColor: Int =
-        MaterialTheme.colorScheme.surfaceColorAtElevation((tonalElevation.value + 6).dp).toArgb()
+        MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
     val boldCharacters = LocalReadingBoldCharacters.current
     val roundness = LocalReadingTextRoundness.current
 
@@ -88,6 +101,7 @@ fun RYWebView(
                             },
                         ),
                     onImageClick = onImageClick,
+                    onTap = { currentOnTap() },
                 )
             )
         }
@@ -98,6 +112,23 @@ fun RYWebView(
         else if (readingFonts is ReadingFontsPreference.GoogleSans) {
             "/android_res/font/google_sans_flex.ttf"
         } else null
+
+    var marked by remember { mutableStateOf(false) }
+    LaunchedEffect(webView, content, find) {
+        if (find == null && !marked) return@LaunchedEffect
+        marked = find != null
+        fun css(color: Int) = "#%06X".format(color and 0xFFFFFF)
+        webView.evaluateJavascript(
+            "ryFind(${org.json.JSONObject.quote(find?.query.orEmpty())}, ${find?.index ?: 0}, " +
+                "'${css(markColor)}', '${css(onMarkColor)}')"
+        ) { result ->
+            runCatching {
+                val values = org.json.JSONArray(result)
+                val density = webView.resources.displayMetrics.density
+                found(values.getInt(0), values.getDouble(1).toFloat() * density)
+            }
+        }
+    }
 
     AndroidView(
         modifier = modifier,

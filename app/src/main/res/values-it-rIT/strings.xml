@@ -126,7 +126,6 @@
     <string name="off">Disattivo</string>
     <string name="other">Altro</string>
     <string name="amoled_dark_theme">Tema scuro nero</string>
-    <string name="tonal_elevation">Elevazione tonale</string>
     <string name="reading_fonts">Font di lettura</string>
     <string name="basic_fonts">Font di base</string>
     <string name="feeds_page">Pagina dei feed</string>
@@ -168,9 +167,6 @@
     <string name="icons">Icone</string>
     <string name="icons_and_labels">Icone ed etichette</string>
     <string name="icons_and_label_only_selected">Icone ed etichette (solo attive)</string>
-    <string name="tips_top_bar_tonal_elevation">L\'elevazione tonale è disponibile solo durante lo scorrimento</string>
-    <string name="tips_article_list_tonal_elevation">L\'elevazione tonale è disponibile solo con il tema chiaro</string>
-    <string name="tips_group_list_tonal_elevation">L\'elevazione tonale per il gruppo è disponibile solo con il tema chiaro</string>
     <string name="share">Condividi</string>
     <string name="touch_to_play_video">Tocca per riprodurre il video</string>
     <string name="text">Text</string>

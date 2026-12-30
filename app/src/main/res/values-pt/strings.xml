@@ -130,7 +130,6 @@
     <string name="off">Desativado</string>
     <string name="other">Outros</string>
     <string name="amoled_dark_theme">Tema preto escuro</string>
-    <string name="tonal_elevation">Elevação tonal</string>
     <string name="basic_fonts">Tipos de letra básicos</string>
     <string name="reading_page">Página de leitura</string>
     <string name="feeds_page">Página das fontes</string>
@@ -158,9 +157,7 @@
     <string name="always_expand">Sempre expandir</string>
     <string name="icons">Ícones</string>
     <string name="icons_and_labels">Ícones e etiquetas</string>
-    <string name="tips_article_list_tonal_elevation">Esta elevação de tom está disponível apenas no tema claro</string>
     <string name="share">Compartilhar</string>
-    <string name="tips_group_list_tonal_elevation">A elevação tonal para a lista de grupos está disponível apenas no tema claro</string>
     <string name="touch_to_play_video">Toque para executar o video</string>
     <string name="alignment">Alinhamento</string>
     <string name="general">Geral</string>
@@ -198,7 +195,6 @@
     <string name="fill_selected_icon">Preencher o ícone do item selecionado</string>
     <string name="filter_bar">Barra de Filtros</string>
     <string name="icons_and_label_only_selected">Ícones e rótulos (apenas ativos)</string>
-    <string name="tips_top_bar_tonal_elevation">Esta elevação de tom está disponível apenas enquanto estiver rolando a página</string>
     <string name="text">Texto</string>
     <string name="font_size">Tamanho da fonte</string>
     <string name="letter_spacing">Espaçamento entre letras</string>

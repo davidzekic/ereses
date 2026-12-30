@@ -66,7 +66,6 @@
     <string name="use_device_theme">Uporabi temo naprave</string>
     <string name="other">Drugo</string>
     <string name="amoled_dark_theme">Črna temna tema</string>
-    <string name="tonal_elevation">Povišanje barvnih tonov</string>
     <string name="reading_fonts">Pisave za branje</string>
     <string name="basic_fonts">Osnovne pisave</string>
     <string name="feeds_page">Stran z viri</string>
@@ -94,9 +93,6 @@
     <string name="icons">Ikone</string>
     <string name="icons_and_labels">Ikone in oznake</string>
     <string name="icons_and_label_only_selected">Ikone in oznake (samo izbrane)</string>
-    <string name="tips_top_bar_tonal_elevation">To povišanje barvnih tonov je na voljo samo med drsenjem.</string>
-    <string name="tips_article_list_tonal_elevation">To povišanje barvnih tonov je na voljo samo v svetli temi.</string>
-    <string name="tips_group_list_tonal_elevation">To povišanje barvnih tonov je na voljo samo v svetli temi.</string>
     <string name="touch_to_play_video">Dotaknite se za predvajanje videoposnetka</string>
     <string name="font_size">Velikost pisave</string>
     <string name="letter_spacing">Razmik med črkami</string>

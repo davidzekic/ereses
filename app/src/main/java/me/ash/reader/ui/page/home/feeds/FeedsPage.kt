@@ -105,7 +105,6 @@ import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.currentAccountId
 import me.ash.reader.ui.ext.findActivity
 import me.ash.reader.ui.ext.getCurrentVersion
-import me.ash.reader.ui.ext.surfaceColorAtElevation
 import me.ash.reader.ui.page.common.RouteName
 import me.ash.reader.ui.page.home.feeds.accounts.AccountsTab
 import me.ash.reader.ui.page.home.feeds.drawer.feed.FeedOptionDrawer
@@ -131,7 +130,6 @@ private fun CornerButton(
         shape = me.ash.reader.ui.theme.SmoothCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.surface,
-        shadowElevation = 4.dp,
     ) {
         Box(contentAlignment = Alignment.Center) {
             androidx.compose.material3.BadgedBox(

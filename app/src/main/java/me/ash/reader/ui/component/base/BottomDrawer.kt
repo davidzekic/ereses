@@ -39,12 +39,11 @@ fun BottomDrawer(
         ),
         sheetState = drawerState,
         sheetBackgroundColor = MaterialTheme.colorScheme.surface,
-        sheetElevation = if (drawerState.isVisible) ModalBottomSheetDefaults.Elevation else 0.dp,
+        sheetElevation = 0.dp,
         sheetContent = {
             Surface(
                 modifier = modifier,
                 color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = horizontalPadding)

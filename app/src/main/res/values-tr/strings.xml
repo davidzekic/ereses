@@ -109,9 +109,6 @@
     <string name="icons">Simgeler</string>
     <string name="icons_and_labels">Simgeler ve etiketler</string>
     <string name="icons_and_label_only_selected">Simgeler ve etiket (yalnızca etkin)</string>
-    <string name="tips_top_bar_tonal_elevation">Üst çubuk listesi için ton yüksekliği yalnızca kaydırma sırasında kullanılabilir</string>
-    <string name="tips_article_list_tonal_elevation">Makale listesi için ton yükseltme yalnızca açık temada mevcuttur</string>
-    <string name="tips_group_list_tonal_elevation">Grup listesi için ton yükseltme yalnızca açık temada mevcuttur</string>
     <string name="share">Paylaş</string>
     <string name="touch_to_play_video">Videoyu oynatmak için dokunun</string>
     <string name="line_spacing">Satır aralığı</string>
@@ -178,7 +175,6 @@
     <string name="preview_article_title">Gizemlerin Efendisi romanı nihayet sona erdi</string>
     <string name="other">Diğer</string>
     <string name="amoled_dark_theme">Siyah koyu tema</string>
-    <string name="tonal_elevation">Ton yüksekliği</string>
     <string name="basic_fonts">Temel yazı tipleri</string>
     <string name="feeds_page">Beslemeler sayfası</string>
     <string name="preview_article_desc">Budala, Dalmayı Seven Mürekkep Balığı tarafından yazılan Gizemlerin Efendisi serisinin sekizinci ve son cildidir.</string>
