@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.reading.tts
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -272,11 +276,7 @@ fun TtsControls(
                         inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant
                     ),
             )
-            Text(
-                text = "-" + DateUtils.formatElapsedTime(remaining.toLong()),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            TimeLeft(remaining.toLong())
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -338,4 +338,31 @@ fun TtsControls(
             }
         }
     }
+}
+
+/** The time left, in a box that stays as wide as its widest digits so the bar beside it holds still. */
+@Composable
+private fun TimeLeft(seconds: Long) {
+    val text = "-" + DateUtils.formatElapsedTime(seconds)
+    val style = MaterialTheme.typography.labelMedium
+    // Ten minutes dropping to nine must not stretch the bar either.
+    var length by remember { mutableIntStateOf(text.length) }
+    if (text.length > length) length = text.length
+    val measurer = rememberTextMeasurer()
+    val width =
+        remember(length, style, measurer) {
+            val shape = if (length > 6) "-0:00:00".padEnd(length, '0') else "-00:00".take(length)
+            ('0'..'9').maxOf { digit ->
+                measurer.measure(shape.replace('0', digit), style).size.width
+            }
+        }
+    Text(
+        text = text,
+        modifier = Modifier.width(with(LocalDensity.current) { width.toDp() }),
+        style = style,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.End,
+        maxLines = 1,
+        softWrap = false,
+    )
 }
