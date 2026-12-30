@@ -166,7 +166,6 @@ fun BookReaderPage(
     val scope = rememberCoroutineScope()
     val toggleAutoScroll = {
         autoScrolling = !autoScrolling
-        if (autoScrolling) chrome = false
     }
     val autoScrollBar: @Composable () -> Unit = {
         if (autoScrolling) {

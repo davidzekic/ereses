@@ -521,7 +521,6 @@ fun ReadingPage(
                                         } else null,
                                     onAutoScroll = {
                                         autoScrolling = !autoScrolling
-                                        if (autoScrolling) chrome = false
                                     },
                                     ttsButton = {
                                             TtsButton(
