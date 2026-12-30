@@ -463,4 +463,35 @@
     <string name="speech_speed">Speech speed</string>
     <string name="show_player">Show player</string>
     <string name="hide_player">Hide player</string>
+    <string name="books">Books</string>
+    <string name="add_book">Add book</string>
+    <string name="no_books">No books yet. Add an EPUB file with the + button.</string>
+    <string name="untitled_book">Untitled</string>
+    <string name="not_started">Not started</string>
+    <string name="delete_book">Delete book?</string>
+    <string name="book_protected">This book is copy protected (DRM) and cannot be opened.</string>
+    <string name="book_too_large">This book is too large.</string>
+    <string name="book_invalid">This file is not a readable EPUB book.</string>
+    <string name="books_in_progress">reading %1$d</string>
+    <string name="contents">Contents</string>
+    <string name="search_in_book">Search in book</string>
+    <string name="chapter_of">Chapter %1$d of %2$d</string>
+    <string name="chapter_number">Chapter %d</string>
+    <string name="previous_chapter">Previous chapter</string>
+    <string name="next_chapter">Next chapter</string>
+    <plurals name="book_count">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+    <plurals name="result_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="change_cover">Cover from photos</string>
+    <string name="reset_cover">Original cover</string>
+    <string name="cover_failed">Cannot use that picture.</string>
+    <string name="you_are_here">you are here</string>
+    <string name="cover_from_file">Cover from a file</string>
+    <string name="crop_cover">Crop cover</string>
+    <string name="use_picture">Use</string>
 </resources>

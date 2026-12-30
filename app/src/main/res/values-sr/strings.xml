@@ -381,4 +381,37 @@
     <string name="speech_speed">Брзина читања</string>
     <string name="show_player">Прикажи плејер</string>
     <string name="hide_player">Сакриј плејер</string>
+    <string name="books">Књиге</string>
+    <string name="add_book">Додај књигу</string>
+    <string name="no_books">Још нема књига. Додајте EPUB фајл дугметом +.</string>
+    <string name="untitled_book">Без наслова</string>
+    <string name="not_started">Није започета</string>
+    <string name="delete_book">Обрисати књигу?</string>
+    <string name="book_protected">Књига је заштићена од копирања (DRM) и не може да се отвори.</string>
+    <string name="book_too_large">Књига је превелика.</string>
+    <string name="book_invalid">Фајл није читљива EPUB књига.</string>
+    <string name="books_in_progress">читате %1$d</string>
+    <string name="contents">Садржај</string>
+    <string name="search_in_book">Претрага у књизи</string>
+    <string name="chapter_of">Поглавље %1$d од %2$d</string>
+    <string name="chapter_number">Поглавље %d</string>
+    <string name="previous_chapter">Претходно поглавље</string>
+    <string name="next_chapter">Следеће поглавље</string>
+    <plurals name="book_count">
+        <item quantity="one">%d књига</item>
+        <item quantity="few">%d књиге</item>
+        <item quantity="other">%d књига</item>
+    </plurals>
+    <plurals name="result_count">
+        <item quantity="one">%d резултат</item>
+        <item quantity="few">%d резултата</item>
+        <item quantity="other">%d резултата</item>
+    </plurals>
+    <string name="change_cover">Корица из фотографија</string>
+    <string name="reset_cover">Изворна корица</string>
+    <string name="cover_failed">Та слика не може да се употреби.</string>
+    <string name="you_are_here">овде сте</string>
+    <string name="cover_from_file">Корица из фајла</string>
+    <string name="crop_cover">Исеци корицу</string>
+    <string name="use_picture">Употреби</string>
 </resources>
