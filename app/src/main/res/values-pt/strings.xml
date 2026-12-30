@@ -145,7 +145,6 @@
     <string name="rate_limit">O pedido foi limitado</string>
     <string name="help">Ajuda</string>
     <string name="on_start">Ao iniciar</string>
-    <string name="initial_page">Página inicial</string>
     <string name="initial_filter">Filtro predefinido</string>
     <string name="preview_article_desc">\"O Loco\" é o oitavo e último volume da série \"Lorde dos Mistérios\" escrita pelo Choco Que Adora Mergulhar.</string>
     <string name="horizontal_padding">Enchimento horizontal</string>

@@ -22,12 +22,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.InitialFilterPreference
-import me.ash.reader.infrastructure.preference.InitialPagePreference
 import me.ash.reader.infrastructure.preference.LocalArticleListSwipeEndAction
 import me.ash.reader.infrastructure.preference.LocalArticleListSwipeStartAction
 import me.ash.reader.infrastructure.preference.LocalHideEmptyGroups
 import me.ash.reader.infrastructure.preference.LocalInitialFilter
-import me.ash.reader.infrastructure.preference.LocalInitialPage
 import me.ash.reader.infrastructure.preference.LocalMarkAsReadOnScroll
 import me.ash.reader.infrastructure.preference.LocalOpenLink
 import me.ash.reader.infrastructure.preference.LocalOpenLinkSpecificBrowser
@@ -58,7 +56,6 @@ fun InteractionPage(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val initialPage = LocalInitialPage.current
     val initialFilter = LocalInitialFilter.current
     val swipeToStartAction = LocalArticleListSwipeStartAction.current
     val swipeToEndAction = LocalArticleListSwipeEndAction.current
@@ -76,7 +73,6 @@ fun InteractionPage(
     val isOpenLinkSpecificBrowserItemEnabled = remember(openLink) {
         openLink == OpenLinkPreference.SpecificBrowser
     }
-    var initialPageDialogVisible by remember { mutableStateOf(false) }
     var initialFilterDialogVisible by remember { mutableStateOf(false) }
     var swipeStartDialogVisible by remember { mutableStateOf(false) }
     var swipeEndDialogVisible by remember { mutableStateOf(false) }
@@ -107,13 +103,6 @@ fun InteractionPage(
                         text = stringResource(R.string.on_start),
                     )
                     SettingsGroup {
-                        SettingItem(
-                            title = stringResource(R.string.initial_page),
-                            desc = initialPage.toDesc(context),
-                            onClick = {
-                                initialPageDialogVisible = true
-                            },
-                        ) {}
                         SettingItem(
                             title = stringResource(R.string.initial_filter),
                             desc = initialFilter.toDesc(context),
@@ -256,21 +245,6 @@ fun InteractionPage(
             }
         }
     )
-
-    RadioDialog(
-        visible = initialPageDialogVisible,
-        title = stringResource(R.string.initial_page),
-        options = InitialPagePreference.values.map {
-            RadioDialogOption(
-                text = it.toDesc(context),
-                selected = it == initialPage,
-            ) {
-                it.put(context, scope)
-            }
-        },
-    ) {
-        initialPageDialogVisible = false
-    }
 
     RadioDialog(
         visible = initialFilterDialogVisible,

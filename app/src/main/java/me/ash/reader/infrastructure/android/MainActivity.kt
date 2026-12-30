@@ -33,11 +33,9 @@ import me.ash.reader.domain.service.AccountService
 import me.ash.reader.domain.service.WidgetUpdateWorker
 import me.ash.reader.infrastructure.compose.ProvideCompositionLocals
 import me.ash.reader.infrastructure.preference.AccountSettingsProvider
-import me.ash.reader.infrastructure.preference.InitialPagePreference
 import me.ash.reader.infrastructure.preference.LanguagesPreference
 import me.ash.reader.infrastructure.preference.LocalDarkTheme
 import me.ash.reader.infrastructure.preference.SettingsProvider
-import me.ash.reader.ui.ext.initialPage
 import me.ash.reader.ui.ext.isFirstLaunch
 import me.ash.reader.ui.ext.languages
 import me.ash.reader.ui.page.common.ExtraName
@@ -103,7 +101,6 @@ class MainActivity : AppCompatActivity() {
                     ProvideCompositionLocals {
                         AppTheme(useDarkTheme = LocalDarkTheme.current.isDarkTheme()) {
                             val isFirstLaunch = remember { isFirstLaunch }
-                            val initialPage = remember { initialPage }
                             val launchAction = intent.getLaunchAction()
 
                             val startDestination = remember {
@@ -126,13 +123,7 @@ class MainActivity : AppCompatActivity() {
                                             )
                                             listOf(Route.Feeds)
                                         }
-                                        else -> {
-                                            if (
-                                                initialPage == InitialPagePreference.FlowPage.value
-                                            ) {
-                                                listOf(Route.Feeds, Route.Reading(null))
-                                            } else listOf(Route.Feeds)
-                                        }
+                                        else -> listOf(Route.Feeds)
                                     }
                             }
 

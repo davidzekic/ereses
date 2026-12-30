@@ -107,7 +107,7 @@
     <string name="color_and_style">Color &amp; style</string>
     <string name="color_and_style_desc">Theme, color style, font size</string>
     <string name="interaction">Usage</string>
-    <string name="interaction_desc">Startup page, gestures</string>
+    <string name="interaction_desc">Start filter, gestures, links</string>
     <string name="languages">Languages</string>
     <string name="help_translate">Help translate</string>
     <string name="translatable_url" translatable="false">https://hosted.weblate.org/projects/readyou/</string>
@@ -151,8 +151,8 @@
     <string name="reading_fonts">Reading fonts</string>
     <string name="basic_fonts">Basic fonts</string>
     <string name="google_sans" translatable="false">Google Sans Flex</string>
-    <string name="feeds_page">Feeds page</string>
-    <string name="flow_page">Flow page</string>
+    <string name="feeds_page">Home</string>
+    <string name="flow_page">Article list</string>
     <string name="reading_page">Reading page</string>
     <string name="sponsor">Sponsor</string>
     <string name="open_source_licenses">Open source licenses</string>
@@ -170,7 +170,6 @@
     <string name="rate_limit">The request rate is limited</string>
     <string name="help">Help</string>
     <string name="on_start">On start</string>
-    <string name="initial_page">Startup page</string>
     <string name="initial_filter">Default filter</string>
     <string name="preview_article_title">The novel "Lord of the Mysteries" has finally come to an end</string>
     <string name="preview_article_desc">The Fool is the eighth and final volume of the Lord of the Mysteries series
@@ -283,7 +282,7 @@
     <string name="keep_archived_tips">Archived items are articles which are marked as read, not starred and not tagged. The \"Keep archived articles\" setting is only effective on this device. Older archived articles will be deleted from this device. The deletion of articles cannot be undone.</string>
     <string name="switch_account">Switch</string>
     <string name="add">Add</string>
-    <string name="accounts_tips">You can switch accounts by tapping on the account name on the feed page</string>
+    <string name="accounts_tips">You can switch accounts by tapping on the account name on the home page</string>
     <string name="server_url">Server URL</string>
     <string name="username">Username</string>
     <string name="password">Password</string>

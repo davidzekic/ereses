@@ -66,10 +66,6 @@ fun FlowPageStylePage(
 
                 // Article List
                 item {
-                    Subtitle(
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                        text = stringResource(R.string.article_list)
-                    )
                     SettingsGroup {
                         SettingItem(
                             title = stringResource(R.string.feed_favicons),

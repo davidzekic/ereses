@@ -83,7 +83,6 @@ fun Preferences.toSettings(): Settings {
         readingKeepScreenOn = ReadingKeepScreenOnPreference.fromPreferences(this),
 
         // Interaction
-        initialPage = InitialPagePreference.fromPreferences(this),
         initialFilter = InitialFilterPreference.fromPreferences(this),
         swipeStartAction = SwipeStartActionPreference.fromPreferences(this),
         swipeEndAction = SwipeEndActionPreference.fromPreferences(this),

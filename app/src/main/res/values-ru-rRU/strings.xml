@@ -131,7 +131,6 @@
     <string name="check_failure">Не удалость проверить наличие обновлений</string>
     <string name="download_failure">Не удалось скачать обновления</string>
     <string name="rate_limit">Превышен предел количества запросов</string>
-    <string name="initial_page">Стартовая страница</string>
     <string name="initial_filter">Фильтр по умолчанию</string>
     <string name="value">значение</string>
     <string name="article_date">Время публикации</string>

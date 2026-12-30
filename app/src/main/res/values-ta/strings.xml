@@ -247,7 +247,6 @@
     <string name="download_failure">புதுப்பித்தல்களை பதிவிறக்கமுடியவில்லை</string>
     <string name="help">உதவி</string>
     <string name="on_start">துவக்கத்தில்</string>
-    <string name="initial_page">முதன்மைப் பக்கம்</string>
     <string name="initial_filter">முதன்மை வடிகட்டி</string>
     <string name="value">மதிப்பு</string>
     <string name="horizontal_padding">கிடைமட்ட நிரப்பல்</string>

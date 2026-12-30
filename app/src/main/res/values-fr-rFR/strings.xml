@@ -145,7 +145,6 @@
     <string name="rate_limit">Taux de requêtes limité</string>
     <string name="help">Aide</string>
     <string name="on_start">Au démarrage</string>
-    <string name="initial_page">Page initiale</string>
     <string name="initial_filter">Filtre initial</string>
     <string name="preview_article_title">Le roman Le Seigneur des Mystères a finalement pris fin</string>
     <string name="preview_article_desc">Le Fou est le huitième et dernier volume de la série Le Seigneur des Mystères écrite par Cuttlefish That Loves Diving.</string>

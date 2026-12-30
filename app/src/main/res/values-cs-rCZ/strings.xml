@@ -145,7 +145,6 @@
     <string name="rate_limit">Rychlost požadavků je limitována</string>
     <string name="help">Nápověda</string>
     <string name="on_start">Při spuštění</string>
-    <string name="initial_page">Úvodní stránka</string>
     <string name="initial_filter">Předvolený filtr</string>
     <string name="preview_article_title">Román "Pán záhad" konečně došel ke konci</string>
     <string name="preview_article_desc">Blázen je osmým a závěrečným dílem série Pán záhad, jehož autorem je sépie, která se ráda potápí.</string>

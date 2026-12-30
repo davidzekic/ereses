@@ -145,7 +145,6 @@
     <string name="rate_limit">El porcentaje de solicitudes es limitado</string>
     <string name="help">Ayuda</string>
     <string name="on_start">Al iniciar</string>
-    <string name="initial_page">Página de inicio</string>
     <string name="initial_filter">Filtro por defecto</string>
     <string name="preview_article_title">Finalmente la novela "El Señor de los Misterios" ha llegado a su fin</string>
     <string name="preview_article_desc">El Loco es el octavo y último volumen de la serie El Señor de los Misterios
