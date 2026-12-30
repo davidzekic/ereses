@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.ash.reader.domain.model.account.Account
 import me.ash.reader.domain.model.account.AccountType
@@ -28,9 +30,12 @@ import me.ash.reader.domain.service.RssService
 import me.ash.reader.infrastructure.di.ApplicationScope
 import me.ash.reader.infrastructure.di.IODispatcher
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import timber.log.Timber
 
 private const val TAG = "DiffMapHolder"
+private const val CACHE_FILE_NAME = "diff_map.json"
 
 @OptIn(FlowPreview::class)
 class DiffMapHolder @Inject constructor(
@@ -43,7 +48,6 @@ class DiffMapHolder @Inject constructor(
     val diffMap = mutableStateMapOf<String, Diff>()
 
     private val pendingSyncDiffs = mutableStateMapOf<String, Diff>()
-    private val syncedDiffs = mutableMapOf<String, Diff>()
 
     val diffMapSnapshotFlow = snapshotFlow { diffMap.toMap() }.stateIn(
         applicationScope, SharingStarted.Eagerly, emptyMap()
@@ -53,16 +57,25 @@ class DiffMapHolder @Inject constructor(
         applicationScope, SharingStarted.Eagerly, emptyMap()
     )
 
-    val shouldSyncWithRemote get() = currentAccount?.type != AccountType.Local
+    // Compared by id: `AccountType` has no `equals`, and accounts from the database hold new ones.
+    val shouldSyncWithRemote get() = currentAccount?.type?.id != AccountType.Local.id
 
     private val gson = Gson()
 
     private val cacheDir = context.cacheDir.resolve("diff")
+    @Volatile
     private var userCacheDir = cacheDir
 
-    private var currentAccount: Account? = null
+    /** Guards the cache file, so that it never gets another account's diffs. */
+    private val cacheLock = Any()
 
-    private val cacheFile: File get() = userCacheDir.resolve("diff_map.json")
+    /** Ids of the marks that are being written to the database right now. */
+    private val committingIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** One commit at a time, so that each one owns [committingIds]. */
+    private val commitMutex = Mutex()
+
+    private var currentAccount: Account? = null
 
     var dbJob: Job? = null
     var remoteJob: Job? = null
@@ -71,41 +84,42 @@ class DiffMapHolder @Inject constructor(
         applicationScope.launch {
             accountService.currentAccountFlow.mapNotNull { it }.collect { account ->
                 val previousAccount = currentAccount
-                if (previousAccount != null && previousAccount != account) {
-                    cleanup(previousAccount)
-                }
                 currentAccount = account
-                init(account)
+                // The account row changes on every sync (`updateAt`), only a switch to another
+                // account may drop what is held here.
+                if (previousAccount?.id != account.id) {
+                    if (previousAccount != null) {
+                        cleanup()
+                    }
+                    init(account)
+                }
             }
         }
     }
 
     private fun init(account: Account) {
-        userCacheDir = cacheDir.resolve(account.id.toString())
-        commitDiffsFromCache()
-        commitOnChange()
-        if (account.type != AccountType.Local) {
+        val dir = cacheDir.resolve(account.id.toString())
+        synchronized(cacheLock) { userCacheDir = dir }
+        dbJob = applicationScope.launch(ioDispatcher) {
+            // Restore first: writing the still empty map would delete the cache.
+            restoreDiffsFromCache(dir)
+            commitDiffsToDb()
+            diffMapSnapshotFlow.collect { writeDiffsToCache(dir) }
+        }
+        if (shouldSyncWithRemote) {
             syncOnChange()
         }
     }
 
-    private fun cleanup(account: Account) {
+    private fun cleanup() {
         dbJob?.cancel()
         remoteJob?.cancel()
-        writeDiffsToCache()
-        diffMap.clear()
-        pendingSyncDiffs.clear()
-        syncedDiffs.clear()
-    }
-
-    private fun commitOnChange() {
-        dbJob = applicationScope.launch(ioDispatcher) {
-            diffMapSnapshotFlow.debounce(2_000).collect {
-                if (it.isNotEmpty()) {
-                    writeDiffsToCache()
-                }
-            }
+        synchronized(cacheLock) {
+            writeDiffsToCache(userCacheDir)
+            userCacheDir = cacheDir
+            diffMap.clear()
         }
+        pendingSyncDiffs.clear()
     }
 
     private fun syncOnChange() {
@@ -170,8 +184,11 @@ class DiffMapHolder @Inject constructor(
             return diff
         } else {
             if (isUnread == null || diff.isUnread != isUnread) {
-                val diff = diffMap.remove(articleId)
-                return diff?.copy(isUnread = !diff.isUnread)
+                val flipped = diff.copy(isUnread = !diff.isUnread)
+                // The database is about to get the old mark, so the new one has to stay here.
+                if (articleId in committingIds) diffMap[articleId] = flipped
+                else diffMap.remove(articleId)
+                return flipped
             }
         }
         return null
@@ -191,33 +208,48 @@ class DiffMapHolder @Inject constructor(
     }
 
     private fun appendDiffToSync(diff: Diff) {
-        val syncedDiff = syncedDiffs[diff.articleId]
-        if (syncedDiff == null || syncedDiff.isUnread != diff.isUnread) {
-            pendingSyncDiffs[diff.articleId] = diff
-        }
+        pendingSyncDiffs[diff.articleId] = diff
     }
 
     fun commitDiffsToDb() {
         applicationScope.launch(ioDispatcher) {
-            val markAsReadArticles = diffMap.filter { !it.value.isUnread }.map { it.key }.toSet()
-            val markAsUnreadArticles = diffMap.filter { it.value.isUnread }.map { it.key }.toSet()
-            clearDiffs()
-            rssService.get().batchMarkAsRead(articleIds = markAsReadArticles, isUnread = false)
-            rssService.get().batchMarkAsRead(articleIds = markAsUnreadArticles, isUnread = true)
+            commitMutex.withLock {
+                val diffs = diffMap.toMap()
+                if (diffs.isEmpty()) return@withLock
+                val dir = userCacheDir
+                val (unread, read) = diffs.values.partition { it.isUnread }
+                val repository = rssService.get()
+                committingIds.addAll(diffs.keys)
+                try {
+                    repository.batchMarkAsRead(read.map { it.articleId }.toSet(), isUnread = false)
+                    repository.batchMarkAsRead(unread.map { it.articleId }.toSet(), isUnread = true)
+                    // Dropped only once they are in the database, and only if not changed meanwhile.
+                    diffs.forEach { (id, diff) -> if (diffMap[id] == diff) diffMap.remove(id) }
+                } finally {
+                    committingIds.clear()
+                }
+                writeDiffsToCache(dir)
+            }
         }
     }
 
-    private fun writeDiffsToCache() {
-        applicationScope.launch(ioDispatcher) {
+    private fun writeDiffsToCache(dir: File) {
+        synchronized(cacheLock) {
+            if (dir != userCacheDir) return
             try {
-                val tmpJson = gson.toJson(diffMap)
-                userCacheDir.mkdirs()
-                cacheFile.createNewFile()
-                if (cacheFile.exists() && cacheFile.canWrite()) {
-                    cacheFile.writeText(tmpJson)
+                val file = dir.resolve(CACHE_FILE_NAME)
+                val diffs = diffMap.toMap()
+                if (diffs.isEmpty()) {
+                    // A leftover file would bring back what the user has since undone.
+                    file.delete()
+                } else {
+                    dir.mkdirs()
+                    val tmp = dir.resolve("$CACHE_FILE_NAME.tmp")
+                    tmp.writeText(gson.toJson(diffs))
+                    if (!tmp.renameTo(file)) Timber.tag(TAG).e("Failed to replace %s", file)
                 }
-            } catch (_: Exception) {
-
+            } catch (e: Exception) {
+                Timber.tag(TAG).e(e, "Failed to write diffs")
             }
         }
     }
@@ -250,34 +282,23 @@ class DiffMapHolder @Inject constructor(
                     runCatching { unread.await() }.getOrElse { emptySet() }
         }
 
-        pendingSyncDiffs -= synced
-        syncedDiffs += diffs.filter { synced.contains(it.key) }
+        synced.forEach { if (pendingSyncDiffs[it] == diffs[it]) pendingSyncDiffs.remove(it) }
     }
 
-    private fun commitDiffsFromCache() {
-        applicationScope.launch(ioDispatcher) {
-            if (cacheFile.exists() && cacheFile.canRead()) {
-                val tmpJson = cacheFile.readText()
-                val mapType = object : TypeToken<Map<String, Diff>>() {}.type
-                val diffMapFromCache = gson.fromJson<Map<String, Diff>>(
-                    tmpJson, mapType
-                )
-                diffMapFromCache?.let {
-                    diffMap.clear()
-                    diffMap.putAll(it)
-                }
+    private fun restoreDiffsFromCache(dir: File) {
+        try {
+            val file = dir.resolve(CACHE_FILE_NAME)
+            if (!file.exists()) return
+            val mapType = object : TypeToken<Map<String, Diff>>() {}.type
+            val cached = gson.fromJson<Map<String, Diff>>(file.readText(), mapType) ?: return
+            synchronized(cacheLock) {
+                // The account may have been switched while the file was being read.
+                if (dir != userCacheDir) return
+                // Anything marked while the file was being read is newer than the file.
+                cached.forEach { (id, diff) -> if (id !in diffMap) diffMap[id] = diff }
             }
-        }.invokeOnCompletion {
-            commitDiffsToDb()
-        }
-    }
-
-    private fun clearDiffs() {
-        applicationScope.launch(ioDispatcher) {
-            if (cacheFile.exists() && cacheFile.canWrite()) {
-                cacheFile.delete()
-            }
-            diffMap.clear()
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "Failed to read diffs")
         }
     }
 }
