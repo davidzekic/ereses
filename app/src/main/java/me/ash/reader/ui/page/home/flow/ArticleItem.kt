@@ -428,7 +428,7 @@ private fun CompactArticleItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 3.dp)
+                .padding(horizontal = 6.dp, vertical = 6.dp)
                 .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
                 .background(colors.surfaceContainerHigh)
                 .combinedClickable(

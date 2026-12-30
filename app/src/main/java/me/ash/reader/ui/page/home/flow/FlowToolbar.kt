@@ -2,6 +2,7 @@ package me.ash.reader.ui.page.home.flow
 
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
+import androidx.compose.foundation.layout.size
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -22,6 +23,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.VerticalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -107,16 +109,12 @@ fun FlowToolbar(
     modifier: Modifier = Modifier,
     onFilter: (Filter) -> Unit,
     onMarkAllAsRead: (() -> Unit)?,
+    vertical: Boolean = false,
 ) {
     val view = LocalView.current
     val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
     val markAllLabel = stringResource(R.string.mark_all_as_read)
-    HorizontalFloatingToolbar(
-        expanded = true,
-        modifier = modifier,
-        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-        contentPadding = PaddingValues(8.dp),
-    ) {
+    val buttons: @Composable () -> Unit = {
         Filter.values.forEachIndexed { index, item ->
             val checked = item == filter
             val markAll = onMarkAllAsRead.takeIf { checked }
@@ -137,7 +135,7 @@ fun FlowToolbar(
                     }
                 }
             }
-            if (index > 0) Spacer(Modifier.width(4.dp))
+            if (index > 0) Spacer(Modifier.size(4.dp))
             ToggleButton(
                 checked = checked,
                 onCheckedChange = {
@@ -150,7 +148,9 @@ fun FlowToolbar(
                     }
                 },
                 modifier =
-                    Modifier.height(48.dp).semantics {
+                    Modifier.height(48.dp)
+                        .then(if (vertical) Modifier.width(48.dp) else Modifier)
+                        .semantics {
                         if (markAll != null) {
                             onLongClick(markAllLabel) {
                                 markAll()
@@ -159,7 +159,7 @@ fun FlowToolbar(
                         }
                     },
                 interactionSource = interactionSource,
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = if (vertical) 0.dp else 16.dp),
                 shapes = ToggleButtonDefaults.shapes(shape = CircleShape, checkedShape = CircleShape),
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(
@@ -175,7 +175,7 @@ fun FlowToolbar(
                     modifier = Modifier.popOnSelect(checked),
                 )
                 AnimatedVisibility(
-                    visible = checked,
+                    visible = checked && !vertical,
                     enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
                     exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start),
                 ) {
@@ -185,6 +185,26 @@ fun FlowToolbar(
                     }
                 }
             }
+        }
+    }
+    val colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()
+    if (vertical) {
+        VerticalFloatingToolbar(
+            expanded = true,
+            modifier = modifier,
+            colors = colors,
+            contentPadding = PaddingValues(8.dp),
+        ) {
+            buttons()
+        }
+    } else {
+        HorizontalFloatingToolbar(
+            expanded = true,
+            modifier = modifier,
+            colors = colors,
+            contentPadding = PaddingValues(8.dp),
+        ) {
+            buttons()
         }
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -118,7 +119,7 @@ fun LazyListScope.ArticleList(
                         if (columns == 1) {
                             Box(Modifier.animateItem()) { card(item, index) }
                         } else {
-                            Row(Modifier.animateItem()) {
+                            Row(Modifier.animateItem().padding(horizontal = 10.dp)) {
                                 var more = true
                                 for (column in 0 until columns) {
                                     val other = index + column

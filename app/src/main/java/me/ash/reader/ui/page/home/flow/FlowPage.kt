@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.CardRadius
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.displayCutout
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.component.base.hideOnScroll
@@ -102,6 +104,9 @@ import me.ash.reader.ui.page.home.reading.PullToLoadDefaults.ContentOffsetMultip
 import me.ash.reader.ui.page.home.reading.PullToLoadState
 import me.ash.reader.ui.page.home.reading.pullToLoad
 import me.ash.reader.ui.page.home.reading.rememberPullToLoadState
+
+/** The room the filter bar takes at the side: its width and the space around it. */
+private val SideBarWidth = 72.dp
 
 @OptIn(ExperimentalMaterialApi::class, 
     ExperimentalMaterial3Api::class,
@@ -340,9 +345,40 @@ fun FlowPage(
     // Scrolling to the top from code is not a gesture, so being there brings the bar back too.
     val isAtTop by remember(listState) { derivedStateOf { !listState.canScrollBackward } }
     val isHeaderScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    // The height of [FlowTopBar], where the scrolling starts.
     val topBarContentHeight = if (compact) 64.dp else 72.dp
     val topInset =
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + topBarContentHeight
+
+    val filterBar: @Composable () -> Unit = {
+        FlowToolbar(
+            modifier =
+                with(sharedTransitionScope) {
+                    Modifier.sharedElement(
+                        sharedContentState = rememberSharedContentState("filterBar"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    )
+                },
+            filter = filterUiState.filter,
+            markAsReadOpen = markAsRead,
+            onFilter = {
+                if (filterUiState.filter != it) {
+                    viewModel.changeFilter(filterUiState.copy(filter = it))
+                } else {
+                    scope.launch {
+                        if (listState.firstVisibleItemIndex != 0) {
+                            listState.animateScrollToItem(0)
+                        }
+                    }
+                }
+            },
+            vertical = compact,
+            onMarkAllAsRead =
+                if (filterUiState.filter.run { isStarred() || isReadLater() }) null
+                else toggleMarkAsRead,
+        )
+    }
+    val sideBar = if (compact) SideBarWidth else 0.dp
 
     Box(modifier = Modifier.fillMaxSize()) {
         RYScaffold(
@@ -351,6 +387,8 @@ fun FlowPage(
                 FlowTopBar(
                     title = titleText,
                     showTitle = compact || isHeaderScrolledAway,
+                    compact = compact,
+                    endSpace = sideBar,
                     searching = onSearch,
                     value = filterUiState.searchContent ?: "",
                     placeholder =
@@ -574,7 +612,9 @@ fun FlowPage(
                         modifier =
                             Modifier.fillMaxSize()
                                 // The mark-as-read bar already sits below the top bar.
-                                .padding(top = if (markAsRead) 0.dp else topInset),
+                                .padding(top = if (markAsRead) 0.dp else topInset, end = sideBar),
+                        // Tighter on its side, or the corners would bite into the chips.
+                        radius = if (compact) 20.dp else CardRadius,
                     ) {
                         LazyColumn(
                             modifier =
@@ -606,7 +646,8 @@ fun FlowPage(
                                         bottomInset =
                                             WindowInsets.navigationBars
                                                 .asPaddingValues()
-                                                .calculateBottomPadding() + 96.dp,
+                                                .calculateBottomPadding() +
+                                                if (compact) 8.dp else 96.dp,
                                     ),
                             state = listState,
                         ) {
@@ -687,7 +728,7 @@ fun FlowPage(
                                 },
                             )
                             item {
-                                Spacer(modifier = Modifier.height(128.dp))
+                                Spacer(modifier = Modifier.height(if (compact) 24.dp else 128.dp))
                                 Spacer(
                                     modifier =
                                         Modifier.windowInsetsBottomHeight(
@@ -700,45 +741,34 @@ fun FlowPage(
                 }
             },
             bottomBar = {
-                Box(
-                    modifier =
-                        Modifier.fillMaxWidth()
-                            .hideOnScroll(bottomBarState.hidden && !isAtTop && !markAsRead)
-                            .windowInsetsPadding(WindowInsets.navigationBars)
-                            .windowInsetsPadding(
-                                WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
-                            )
-                            .padding(bottom = if (compact) 4.dp else 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    FlowToolbar(
+                if (!compact)
+                    Box(
                         modifier =
-                            with(sharedTransitionScope) {
-                                Modifier.sharedElement(
-                                    sharedContentState = rememberSharedContentState("filterBar"),
-                                    animatedVisibilityScope = animatedVisibilityScope,
-                                )
-                            },
-                        filter = filterUiState.filter,
-                        markAsReadOpen = markAsRead,
-                        onFilter = {
-                            if (filterUiState.filter != it) {
-                                viewModel.changeFilter(filterUiState.copy(filter = it))
-                            } else {
-                                scope.launch {
-                                    if (listState.firstVisibleItemIndex != 0) {
-                                        listState.animateScrollToItem(0)
-                                    }
-                                }
-                            }
-                        },
-                        onMarkAllAsRead =
-                            if (filterUiState.filter.run { isStarred() || isReadLater() }) null
-                            else toggleMarkAsRead,
-                    )
-                }
+                            Modifier.fillMaxWidth()
+                                .hideOnScroll(bottomBarState.hidden && !isAtTop && !markAsRead)
+                                .windowInsetsPadding(WindowInsets.navigationBars)
+                                .padding(bottom = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        filterBar()
+                    }
             },
         )
+        // On its side the screen is short, so the filters stand at its edge, over none of the list.
+        if (compact) {
+            Box(
+                modifier =
+                    Modifier.align(Alignment.CenterEnd)
+                        .windowInsetsPadding(
+                            WindowInsets.navigationBars
+                                .union(WindowInsets.displayCutout)
+                                .only(WindowInsetsSides.Horizontal)
+                        )
+                        .padding(end = 12.dp)
+            ) {
+                filterBar()
+            }
+        }
         FeedOptionDrawer(
             drawerState = feedDrawerState,
             feedOptionViewModel = feedOptionViewModel,
