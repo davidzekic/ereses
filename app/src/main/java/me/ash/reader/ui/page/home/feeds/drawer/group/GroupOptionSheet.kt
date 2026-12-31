@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds.drawer.group
 
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import androidx.compose.ui.unit.Dp
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.component.base.ConnectedChoice
@@ -121,12 +123,27 @@ fun GroupOptionSheet(
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
-            QuickAction(Icons.Rounded.Refresh, stringResource(R.string.refresh), actions.refresh)
-            QuickAction(Icons.Rounded.DoneAll, stringResource(R.string.mark_read), actions.markRead)
+            QuickAction(
+                Icons.Rounded.Refresh,
+                stringResource(R.string.refresh),
+                GroupPlace(end = false),
+                actions.refresh,
+            )
+            QuickAction(
+                Icons.Rounded.DoneAll,
+                stringResource(R.string.mark_read),
+                GroupPlace(start = false, end = actions.rename == null),
+                actions.markRead,
+            )
             actions.rename?.let {
-                QuickAction(Icons.Rounded.Edit, stringResource(R.string.rename), it)
+                QuickAction(
+                    Icons.Rounded.Edit,
+                    stringResource(R.string.rename),
+                    GroupPlace(start = false),
+                    it,
+                )
             }
         }
         Spacer(Modifier.height(20.dp))

@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.component.base.MenuItem
+import me.ash.reader.ui.component.base.MenuGroup
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.theme.groupPadding
 import me.ash.reader.ui.theme.groupShape
 import me.ash.reader.ui.theme.GroupPlace
@@ -838,12 +841,28 @@ fun ArticleItemMenuContent(
 
     val readText = stringResource(if (isRead) R.string.mark_as_unread else R.string.mark_as_read)
 
-    // Quick actions as tiles, list-wide ones as a segmented group underneath.
-    Column(modifier = Modifier.width(264.dp).padding(horizontal = 8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Quick actions as tiles with the rest under them, all one group.
+    val rows =
+        listOfNotNull(
+            Triple(
+                if (isReadLater) Icons.Rounded.WatchLater else Icons.Outlined.WatchLater,
+                if (isReadLater) R.string.remove_from_read_later else R.string.read_later,
+                onToggleReadLater,
+            ),
+            onMarkAboveAsRead?.let {
+                Triple(Icons.Rounded.ArrowUpward, R.string.mark_above_as_read, it)
+            },
+            onMarkBelowAsRead?.let {
+                Triple(Icons.Rounded.ArrowDownward, R.string.mark_below_as_read, it)
+            },
+        )
+    MenuGroup(Modifier.width(264.dp)) {
+        val last = rows.isEmpty()
+        Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) {
             QuickAction(
                 readImageVector,
                 stringResource(if (isRead) R.string.unread_action else R.string.read_action),
+                GroupPlace(bottom = last, end = false),
             ) {
                 onToggleRead(articleWithFeed)
                 onItemClick?.invoke()
@@ -851,60 +870,26 @@ fun ArticleItemMenuContent(
             QuickAction(
                 starImageVector,
                 stringResource(if (isStarred) R.string.unstar_action else R.string.star_action),
+                GroupPlace(bottom = last, start = false, end = onShare == null),
             ) {
                 onToggleStarred(articleWithFeed)
                 onItemClick?.invoke()
             }
             onShare?.let {
-                QuickAction(Icons.Rounded.Share, stringResource(R.string.share)) {
+                QuickAction(
+                    Icons.Rounded.Share,
+                    stringResource(R.string.share),
+                    GroupPlace(bottom = last, start = false),
+                ) {
                     it(articleWithFeed)
                     onItemClick?.invoke()
                 }
             }
         }
-
-        val rows =
-            listOfNotNull(
-                Triple(
-                    if (isReadLater) Icons.Rounded.WatchLater else Icons.Outlined.WatchLater,
-                    if (isReadLater) R.string.remove_from_read_later else R.string.read_later,
-                    onToggleReadLater,
-                ),
-                onMarkAboveAsRead?.let {
-                    Triple(Icons.Rounded.ArrowUpward, R.string.mark_above_as_read, it)
-                },
-                onMarkBelowAsRead?.let {
-                    Triple(Icons.Rounded.ArrowDownward, R.string.mark_below_as_read, it)
-                },
-            )
-        if (rows.isNotEmpty()) {
-            Column(
-                modifier = Modifier.padding(top = 8.dp).clip(NestedShape),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                rows.forEach { (icon, label, action) ->
-                    Surface(
-                        onClick = {
-                            action(articleWithFeed)
-                            onItemClick?.invoke()
-                        },
-                        shape = NestedShape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        Row(
-                            modifier =
-                                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
-                            Text(
-                                text = stringResource(label),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                        }
-                    }
-                }
+        rows.forEach { (icon, label, action) ->
+            MenuItem(icon, stringResource(label)) {
+                action(articleWithFeed)
+                onItemClick?.invoke()
             }
         }
     }

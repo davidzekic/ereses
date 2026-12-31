@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.theme.connectedShape
 import androidx.compose.ui.graphics.Shape
 import me.ash.reader.ui.theme.groupShape
 import me.ash.reader.ui.theme.GroupPlace
@@ -212,18 +213,27 @@ fun ContentsList(
             modifier =
                 Modifier.horizontalScroll(rememberScrollState())
                     .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
-            ContentsChip(stringResource(R.string.chapters), tab == ContentsTab.Chapters) {
+            ContentsChip(
+                stringResource(R.string.chapters),
+                tab == ContentsTab.Chapters,
+                GroupPlace(end = false),
+            ) {
                 tab = ContentsTab.Chapters
             }
-            ContentsChip(stringResource(R.string.bookmarks), tab == ContentsTab.Bookmarks) {
+            ContentsChip(
+                stringResource(R.string.bookmarks),
+                tab == ContentsTab.Bookmarks,
+                GroupPlace(start = false, end = false),
+            ) {
                 tab = ContentsTab.Bookmarks
             }
             ContentsChip(
                 stringResource(R.string.highlights) +
                     if (highlights.isEmpty()) "" else " ${highlights.size}",
                 tab == ContentsTab.Highlights,
+                GroupPlace(start = false),
             ) {
                 tab = ContentsTab.Highlights
             }
@@ -368,12 +378,17 @@ private enum class ContentsTab {
 }
 
 @Composable
-private fun ContentsChip(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun ContentsChip(
+    text: String,
+    selected: Boolean,
+    place: GroupPlace,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Text(
         text = text,
         modifier =
-            Modifier.clip(PillShape)
+            Modifier.clip(connectedShape(place, 40.dp, selected))
                 .background(if (selected) colors.primary else colors.surfaceContainerHighest)
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 10.dp),

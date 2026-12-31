@@ -8,6 +8,8 @@
 
 package me.ash.reader.ui.page.settings
 
+import androidx.compose.ui.graphics.takeOrElse
+import me.ash.reader.ui.theme.LocalGroupItemColor
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.heightIn
 import me.ash.reader.ui.interaction.rememberPressShape
@@ -68,7 +70,7 @@ fun SettingItem(
             .clip(shape)
             .clickable(enabled = enabled, interactionSource = interactionSource) { onClick() }
             .alpha(if (enabled) 1f else 0.5f),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = LocalGroupItemColor.current.takeOrElse { MaterialTheme.colorScheme.surfaceContainer },
     ) {
         Row(
             modifier = Modifier

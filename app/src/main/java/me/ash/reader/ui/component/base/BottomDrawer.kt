@@ -1,5 +1,7 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.LocalGroupItemColor
+import androidx.compose.runtime.CompositionLocalProvider
 import me.ash.reader.ui.theme.SheetShape
 import androidx.compose.ui.graphics.graphicsLayer
 import me.ash.reader.ui.motion.backProgress
@@ -36,6 +38,11 @@ fun BottomDrawer(
     horizontalPadding: Dp = 28.dp,
     content: @Composable () -> Unit = {},
 ) {
+    // Cards on a sheet need a color of their own.
+    val itemColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val drawerContent: @Composable ColumnScope.() -> Unit = {
+        CompositionLocalProvider(LocalGroupItemColor provides itemColor) { sheetContent() }
+    }
     if (isPhoneLandscape()) {
         val scope = rememberCoroutineScope()
         // The layout stays, empty and unseen, for the state to open and close as it always does.
@@ -54,7 +61,7 @@ fun BottomDrawer(
                 color = SheetColor,
             ) {
                 Column(Modifier.padding(horizontal = horizontalPadding).padding(top = 16.dp)) {
-                    sheetContent()
+                    drawerContent()
                 }
             }
         }
@@ -97,7 +104,7 @@ fun BottomDrawer(
                         }
                         Column {
                             Spacer(modifier = Modifier.height(40.dp))
-                            sheetContent()
+                            drawerContent()
                             Spacer(modifier = Modifier.height(28.dp))
                         }
                     }

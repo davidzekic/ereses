@@ -290,41 +290,22 @@ fun BoxScope.ReaderSideButtons(
 
 /** The reading toolbar across the bottom of an upright screen. */
 @Composable
-fun ReaderBar(content: @Composable RowScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        shape = PillShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
-        Row(
-            modifier = Modifier.height(64.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
-    }
+fun ReaderBar(content: @Composable () -> Unit) {
+    ConnectedBar(vertical = false, modifier = Modifier.padding(horizontal = 8.dp), content = content)
 }
 
 /** The same toolbar stood on end, under the right thumb. */
 @Composable
-fun ReaderRail(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
+fun ReaderRail(content: @Composable () -> Unit) {
+    ConnectedBar(
+        vertical = true,
         modifier =
             Modifier.windowInsetsPadding(
                     screenEdges.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
                 )
                 .padding(end = 16.dp),
-        shape = PillShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
-        Column(
-            modifier = Modifier.width(56.dp).padding(vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = content,
-        )
-    }
+        content = content,
+    )
 }
 
 /** What would be a bottom sheet, coming in from the right where the screen is too low for one. */

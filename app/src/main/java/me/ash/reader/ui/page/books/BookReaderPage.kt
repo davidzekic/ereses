@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.component.base.MenuItem
+import me.ash.reader.ui.component.base.MenuGroup
 import me.ash.reader.ui.page.home.reading.ReadingHeader
 import me.ash.reader.ui.page.reader.TextPanel
 import me.ash.reader.ui.page.reader.ReaderControls
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.DropdownMenuItem
 import me.ash.reader.ui.page.reader.ReaderMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.rememberUpdatedState
@@ -748,32 +749,28 @@ private fun ChapterMenu(
     val previous = index?.takeIf { it > 0 }?.minus(1)
     val next = index?.takeIf { book != null && it < book.chapters.lastIndex }?.plus(1)
     ReaderMenu { close ->
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.previous_chapter)) },
-            leadingIcon = { Icon(Icons.Rounded.ChevronLeft, contentDescription = null) },
-            enabled = previous != null,
-            onClick = {
+        MenuGroup {
+            MenuItem(
+                Icons.Rounded.ChevronLeft,
+                stringResource(R.string.previous_chapter),
+                enabled = previous != null,
+            ) {
                 close()
                 previous?.let { viewModel.show(it) }
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.next_chapter)) },
-            leadingIcon = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
-            enabled = next != null,
-            onClick = {
+            }
+            MenuItem(
+                Icons.Rounded.ChevronRight,
+                stringResource(R.string.next_chapter),
+                enabled = next != null,
+            ) {
                 close()
                 next?.let { viewModel.show(it) }
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.book_details)) },
-            leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            onClick = {
+            }
+            MenuItem(Icons.Outlined.Info, stringResource(R.string.book_details)) {
                 close()
                 onDetails()
-            },
-        )
+            }
+        }
     }
 }
 

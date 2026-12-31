@@ -1,6 +1,9 @@
 package me.ash.reader.ui.page.home.flow
 
-import me.ash.reader.ui.component.base.rememberControlShape
+import androidx.compose.foundation.lazy.itemsIndexed
+import me.ash.reader.ui.theme.connectedShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.theme.PressedRadius
 import me.ash.reader.ui.theme.NestedRadius
 import me.ash.reader.ui.theme.PillShape
@@ -92,20 +95,22 @@ fun FeedChips(
             else modifier.fillMaxWidth(),
         state = state,
         contentPadding = PaddingValues(horizontal = if (clipAtCards) 0.dp else 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(GroupGap),
     ) {
         item(key = "all") {
             FeedChip(
                 selected = marked == null,
+                place = GroupPlace(end = feeds.isEmpty()),
                 onClick = { onSelect(null) },
                 height = height,
             ) {
                 Text(stringResource(R.string.all), style = MaterialTheme.typography.titleSmall)
             }
         }
-        items(feeds, key = { it.id }) { feed ->
+        itemsIndexed(feeds, key = { _, it -> it.id }) { index, feed ->
             FeedChip(
                 selected = feed.id == marked,
+                place = GroupPlace(start = false, end = index == feeds.lastIndex),
                 onClick = { onSelect(feed) },
                 onLongClick = { onLongClick(feed) },
                 height = height,
@@ -141,6 +146,7 @@ class FeedChipsMemory {
 @Composable
 internal fun FeedChip(
     selected: Boolean,
+    place: GroupPlace,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     height: Dp = 48.dp,
@@ -148,8 +154,7 @@ internal fun FeedChip(
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
-    val shape =
-        rememberControlShape(interactionSource, height)
+    val shape = connectedShape(place, height, selected, interactionSource)
     val motion = MaterialTheme.motionScheme
     val container by
         animateColorAsState(

@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.feeds.drawer.feed
 
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.theme.PressedRadius
 import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.theme.CardShape
@@ -129,12 +132,32 @@ fun FeedOptionSheet(
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
-            QuickAction(Icons.Rounded.Refresh, stringResource(R.string.refresh), actions.refresh)
-            QuickAction(Icons.Rounded.DoneAll, stringResource(R.string.mark_read), actions.markRead)
-            QuickAction(Icons.Rounded.ContentCopy, stringResource(R.string.copy_link), actions.copyLink)
-            QuickAction(Icons.Rounded.Share, stringResource(R.string.share), actions.share)
+            QuickAction(
+                Icons.Rounded.Refresh,
+                stringResource(R.string.refresh),
+                GroupPlace(end = false),
+                actions.refresh,
+            )
+            QuickAction(
+                Icons.Rounded.DoneAll,
+                stringResource(R.string.mark_read),
+                GroupPlace(start = false, end = false),
+                actions.markRead,
+            )
+            QuickAction(
+                Icons.Rounded.ContentCopy,
+                stringResource(R.string.copy_link),
+                GroupPlace(start = false, end = false),
+                actions.copyLink,
+            )
+            QuickAction(
+                Icons.Rounded.Share,
+                stringResource(R.string.share),
+                GroupPlace(start = false),
+                actions.share,
+            )
         }
         Spacer(Modifier.height(20.dp))
 
@@ -261,13 +284,14 @@ private fun ToggleItem(icon: ImageVector, title: String, checked: Boolean, onTog
 internal fun androidx.compose.foundation.layout.RowScope.QuickAction(
     icon: ImageVector,
     label: String,
+    place: GroupPlace,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         modifier = Modifier.weight(1f).height(88.dp),
-        shape = rememberPressShape(interactionSource, rest = CardRadius, pressed = PressedRadius),
+        shape = groupShape(place, interactionSource),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         interactionSource = interactionSource,

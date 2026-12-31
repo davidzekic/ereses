@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.theme.connectedShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.component.base.rememberControlShape
 import me.ash.reader.ui.component.base.PanelTitleStyle
 import me.ash.reader.ui.component.base.ScreenTitleStyle
@@ -525,13 +528,21 @@ fun HomeFilterChips(
 ) {
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Filter.values.toList().chunked(perRow).forEach { row ->
+    val rows = Filter.values.toList().chunked(perRow)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GroupGap)) {
+        rows.forEachIndexed { rowIndex, row ->
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(GroupGap),
     ) {
-        row.forEach { item ->
+        row.forEachIndexed { index, item ->
+            val place =
+                GroupPlace(
+                    top = rowIndex == 0,
+                    bottom = rowIndex == rows.lastIndex,
+                    start = index == 0,
+                    end = index == row.lastIndex,
+                )
             val selected = item == filter
             val name = item.toName()
             val interaction = remember { MutableInteractionSource() }
@@ -559,7 +570,7 @@ fun HomeFilterChips(
                 modifier =
                     Modifier.weight(weight)
                         .height(40.dp)
-                        .clip(rememberControlShape(interaction, 40.dp))
+                        .clip(connectedShape(place, 40.dp, selected, interaction))
                         .background(container)
                         .selectable(
                             selected = selected,

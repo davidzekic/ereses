@@ -1,11 +1,12 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.connectedShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.component.base.PageTitle
 import me.ash.reader.ui.theme.PillShape
 import me.ash.reader.ui.theme.SmoothCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.background
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.layout.size
@@ -41,7 +42,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
@@ -122,7 +122,10 @@ fun FlowToolbar(
                     }
                 }
             }
-            if (index > 0) Spacer(Modifier.size(4.dp))
+            if (index > 0) Spacer(Modifier.size(GroupGap))
+            val place =
+                if (vertical) GroupPlace.of(index, Filter.values.size)
+                else GroupPlace(start = index == 0, end = index == Filter.values.size - 1)
             ToggleButton(
                 checked = checked,
                 onCheckedChange = {
@@ -135,8 +138,8 @@ fun FlowToolbar(
                     }
                 },
                 modifier =
-                    Modifier.height(48.dp)
-                        .then(if (vertical) Modifier.width(48.dp) else Modifier)
+                    Modifier.height(if (vertical) 52.dp else 56.dp)
+                        .then(if (vertical) Modifier.width(56.dp) else Modifier)
                         .semantics {
                         if (markAll != null) {
                             onLongClick(markAllLabel) {
@@ -147,18 +150,16 @@ fun FlowToolbar(
                     },
                 interactionSource = interactionSource,
                 contentPadding = PaddingValues(horizontal = if (vertical) 0.dp else 16.dp),
-                // The buttons wear the smooth corners of the reading bar's buttons.
                 shapes =
                     ToggleButtonDefaults.shapes(
-                        shape = if (vertical) SideShape else ButtonShape,
-                        checkedShape = if (vertical) SideShape else ButtonShape,
+                        shape = connectedShape(place, 56.dp, selected = false),
+                        pressedShape = connectedShape(place, 56.dp, selected = false),
+                        checkedShape = PillShape,
                     ),
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(
-                        containerColor = Color.Transparent,
-                        contentColor =
-                            if (vertical) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         checkedContainerColor = MaterialTheme.colorScheme.primary,
                         checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
@@ -182,35 +183,9 @@ fun FlowToolbar(
         }
     }
     if (vertical) {
-        // As wide as the back button above it, and of the same make.
-        Column(
-            modifier =
-                modifier
-                    .width(56.dp)
-                    .clip(PillShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            buttons()
-        }
+        // As wide as the back button above it.
+        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) { buttons() }
     } else {
-        // The same bar as the reading toolbar: lavender, smooth corners, no shadow.
-        Surface(
-            modifier = modifier,
-            shape = PillShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ) {
-            Row(
-                modifier = Modifier.height(64.dp).padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                buttons()
-            }
-        }
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) { buttons() }
     }
 }
-
-private val SideShape = PillShape
-private val ButtonShape = PillShape

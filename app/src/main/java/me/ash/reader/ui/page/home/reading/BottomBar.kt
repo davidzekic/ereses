@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.component.base.MenuItem
+import me.ash.reader.ui.component.base.MenuGroup
 import me.ash.reader.ui.page.reader.ReaderActionButton
 import me.ash.reader.ui.page.reader.ReaderMenu
 import me.ash.reader.ui.page.reader.ReaderBarButton
@@ -9,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.KeyboardDoubleArrowDown
@@ -98,24 +99,17 @@ fun ArticleMenu(
     ReaderMenu { close ->
         @Composable
         fun item(icon: ImageVector, label: Int, toast: Int, onClick: () -> Unit) {
-            DropdownMenuItem(
-                text = { Text(stringResource(label)) },
-                leadingIcon = { Icon(icon, contentDescription = null) },
-                onClick = {
-                    close()
-                    feedback(toast)
-                    onClick()
-                },
-            )
-        }
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.share)) },
-            leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
-            onClick = {
+            MenuItem(icon, stringResource(label)) {
                 close()
-                onShare()
-            },
-        )
+                feedback(toast)
+                onClick()
+            }
+        }
+        MenuGroup {
+        MenuItem(Icons.Outlined.Share, stringResource(R.string.share)) {
+            close()
+            onShare()
+        }
         item(
             if (isUnread) Icons.Outlined.MarkEmailRead else Icons.Rounded.MarkEmailUnread,
             if (isUnread) R.string.mark_as_read else R.string.mark_as_unread,
@@ -136,6 +130,7 @@ fun ArticleMenu(
             if (isReadLater) R.string.toast_removed_read_later else R.string.toast_added_read_later,
         ) {
             onReadLater(!isReadLater)
+        }
         }
     }
 }
