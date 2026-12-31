@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.reader
 
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -117,7 +120,7 @@ fun ReaderSearch(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding =
                     PaddingValues(start = Spacing.edge, end = Spacing.edge, bottom = Spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(GroupGap),
                 content = results,
             )
         }
@@ -125,11 +128,16 @@ fun ReaderSearch(
 }
 
 @Composable
-fun SearchResult(text: AnnotatedString, onClick: () -> Unit, label: String? = null) {
+fun SearchResult(
+    text: AnnotatedString,
+    place: GroupPlace,
+    onClick: () -> Unit,
+    label: String? = null,
+) {
     Column(
         modifier =
             Modifier.fillMaxWidth()
-                .clip(CardShape)
+                .clip(groupShape(place))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = onClick)
                 .padding(Spacing.l)

@@ -1,6 +1,8 @@
 package me.ash.reader.ui.page.home.feeds.accounts
 
-import me.ash.reader.ui.theme.NestedShape
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.theme.CardShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,7 +67,7 @@ fun AccountsTab(
             Column(
                 modifier =
                     Modifier.clip(CardShape).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(GroupGap),
             ) {
                 accounts.forEach { account ->
                     val selected = account.id == currentAccountId
@@ -102,7 +104,7 @@ private fun AccountRow(
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .clip(NestedShape)
+                .clip(groupShape(GroupPlace.Inner))
                 .background(if (selected) colors.primary else colors.surfaceContainerLowest)
                 .selectable(selected = selected, onClick = onClick)
                 .heightIn(min = 72.dp)

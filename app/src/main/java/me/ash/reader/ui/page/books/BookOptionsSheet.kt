@@ -1,5 +1,12 @@
 package me.ash.reader.ui.page.books
 
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.remember
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.theme.CardShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -59,24 +66,41 @@ fun BookOptionsSheet(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            SheetOption(Icons.Rounded.Image, stringResource(R.string.change_cover), onChangeCover)
-            SheetOption(Icons.Rounded.Folder, stringResource(R.string.cover_from_file), onCoverFromFile)
-            if (canReset) {
-                SheetOption(Icons.Rounded.Restore, stringResource(R.string.reset_cover), onResetCover)
+            SheetOptions {
+                SheetOption(Icons.Rounded.Image, stringResource(R.string.change_cover), onChangeCover)
+                SheetOption(Icons.Rounded.Folder, stringResource(R.string.cover_from_file), onCoverFromFile)
+                if (canReset) {
+                    SheetOption(Icons.Rounded.Restore, stringResource(R.string.reset_cover), onResetCover)
+                }
+                SheetOption(Icons.Rounded.Delete, stringResource(R.string.delete), onDelete)
             }
-            SheetOption(Icons.Rounded.Delete, stringResource(R.string.delete), onDelete)
         }
     }
 }
 
+/** The options of a sheet, as one group. */
+@Composable
+internal fun SheetOptions(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.clip(CardShape),
+        verticalArrangement = Arrangement.spacedBy(GroupGap),
+        content = content,
+    )
+}
+
 @Composable
 internal fun SheetOption(icon: ImageVector, text: String, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .clip(CardShape)
+                .clip(groupShape(GroupPlace.Inner, interaction))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .clickable(onClick = onClick)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    onClick = onClick,
+                )
                 .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

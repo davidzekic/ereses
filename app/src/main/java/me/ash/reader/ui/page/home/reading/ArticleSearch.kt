@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.theme.GroupPlace
 import me.ash.reader.ui.page.reader.SearchResult
 import me.ash.reader.ui.page.reader.ReaderSearch
 import androidx.compose.foundation.background
@@ -77,7 +78,11 @@ fun ArticleSearch(
         focus = focus,
     ) {
         itemsIndexed(snippets) { index, snippet ->
-            SearchResult(text = highlighted(snippet, query), onClick = { onSelect(index) })
+            SearchResult(
+                text = highlighted(snippet, query),
+                place = GroupPlace.of(index, snippets.size),
+                onClick = { onSelect(index) },
+            )
         }
     }
 }

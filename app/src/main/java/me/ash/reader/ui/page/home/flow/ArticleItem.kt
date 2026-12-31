@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.groupPadding
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
 import me.ash.reader.ui.theme.PressedRadius
 import me.ash.reader.ui.theme.NestedShape
 import me.ash.reader.ui.component.reader.isPhoneLandscape
@@ -108,6 +111,7 @@ fun ArticleItem(
     articleWithFeed: ArticleWithFeed,
     isUnread: Boolean = articleWithFeed.article.isUnread,
     featured: Boolean = false,
+    place: GroupPlace = GroupPlace(),
     onClick: (ArticleWithFeed) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -129,6 +133,7 @@ fun ArticleItem(
         isReadLater = article.isReadLater,
         isUnread = isUnread,
         featured = featured,
+        place = place,
         onClick = { onClick(articleWithFeed) },
         onLongClick = onLongClick,
     )
@@ -149,13 +154,14 @@ fun ArticleItem(
     isReadLater: Boolean = false,
     isUnread: Boolean = false,
     featured: Boolean = false,
+    place: GroupPlace = GroupPlace(),
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
     if (isPhoneLandscape()) {
         CompactArticleItem(
             modifier, feedName, feedIconUrl, title, shortDescription, timeString, imgData,
-            isStarred, isReadLater, isUnread, onClick, onLongClick,
+            isStarred, isReadLater, isUnread, place, onClick, onLongClick,
         )
         return
     }
@@ -184,8 +190,8 @@ fun ArticleItem(
     Column(
         modifier =
             modifier
-                .padding(horizontal = 16.dp, vertical = 6.dp)
-                .clip(rememberPressShape(interactionSource, rest = CardRadius, pressed = PressedRadius))
+                .groupPadding(place)
+                .clip(groupShape(place, interactionSource))
                 .background(if (isFeatured) colors.primaryContainer else colors.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interactionSource,
@@ -409,6 +415,7 @@ private fun CompactArticleItem(
     isStarred: Boolean,
     isReadLater: Boolean,
     isUnread: Boolean,
+    place: GroupPlace,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
@@ -430,8 +437,8 @@ private fun CompactArticleItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 6.dp)
-                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
+                .groupPadding(place)
+                .clip(groupShape(place, interaction))
                 .background(colors.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interaction,
@@ -551,6 +558,7 @@ fun SwipeableArticleItem(
     articleWithFeed: ArticleWithFeed,
     isUnread: Boolean = articleWithFeed.article.isUnread,
     featured: Boolean = false,
+    place: GroupPlace = GroupPlace(),
     onClick: (ArticleWithFeed) -> Unit = {},
     isSwipeEnabled: () -> Boolean = { false },
     isMenuEnabled: Boolean = true,
@@ -600,6 +608,7 @@ fun SwipeableArticleItem(
                 articleWithFeed = articleWithFeed,
                 isUnread = isUnread,
                 featured = featured,
+                place = place,
                 onClick = onClick,
                 onLongClick = onLongClick,
             )

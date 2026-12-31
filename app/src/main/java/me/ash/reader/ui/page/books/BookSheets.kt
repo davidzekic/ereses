@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.books
 
+import androidx.compose.ui.graphics.Shape
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.component.base.rememberControlShape
 import me.ash.reader.ui.page.reader.SearchResult
 import me.ash.reader.ui.page.reader.ReaderSearch
@@ -243,17 +247,17 @@ fun ContentsList(
                     },
                 modifier = Modifier.fillMaxWidth().nestedScroll(StopAtEnd),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(GroupGap),
             ) {
                 if (tab == ContentsTab.Bookmarks) {
                     if (bookmarks.isEmpty()) {
                         item { ContentsHeading(stringResource(R.string.no_bookmarks)) }
                     }
-                    items(bookmarks) { bookmark ->
+                    itemsIndexed(bookmarks) { index, bookmark ->
                         Row(
                             modifier =
                                 Modifier.fillMaxWidth()
-                                    .clip(CardShape)
+                                    .clip(groupShape(GroupPlace.of(index, bookmarks.size)))
                                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                     .clickable { onBookmark(bookmark) }
                                     .padding(start = 20.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
@@ -290,8 +294,9 @@ fun ContentsList(
                     }
                     highlights.groupBy { it.chapter }.forEach { (chapter, inChapter) ->
                         item(key = "chapter $chapter") { ContentsHeading(chapterTitle(chapter)) }
-                        items(inChapter, key = { it.id }) { highlight ->
+                        itemsIndexed(inChapter, key = { _, it -> it.id }) { index, highlight ->
                             HighlightCard(
+                                shape = groupShape(GroupPlace.of(index, inChapter.size)),
                                 highlight = highlight,
                                 onClick = { onHighlight(highlight) },
                                 onRemove = { onRemoveHighlight(highlight) },
@@ -315,7 +320,7 @@ fun ContentsList(
                                     alpha = shown
                                     translationY = (1f - shown) * 24.dp.toPx()
                                 }
-                                .clip(rememberControlShape(interaction, 52.dp))
+                                .clip(groupShape(GroupPlace.of(index, toc.size), interaction))
                                 .background(
                                     if (selected) colors.primary else colors.surfaceContainerHighest
                                 )
@@ -378,12 +383,17 @@ private fun ContentsChip(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HighlightCard(highlight: Highlight, onClick: () -> Unit, onRemove: () -> Unit) {
+private fun HighlightCard(
+    highlight: Highlight,
+    shape: Shape,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .clip(CardShape)
+                .clip(shape)
                 .background(colors.surfaceContainerHighest)
                 .clickable(onClick = onClick)
                 .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
@@ -448,9 +458,10 @@ fun BookSearch(
         onClose = onClose,
         focus = focus,
     ) {
-        items(state.hits) { hit ->
+        itemsIndexed(state.hits) { index, hit ->
             SearchResult(
                 text = highlighted(hit.snippet, state.query),
+                place = GroupPlace.of(index, state.hits.size),
                 label = chapterTitle(hit.chapter),
                 onClick = { onSelect(hit) },
             )
