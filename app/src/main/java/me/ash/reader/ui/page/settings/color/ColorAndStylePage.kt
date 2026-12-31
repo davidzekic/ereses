@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.settings.color
 
+import me.ash.reader.ui.theme.palette.isDarkShade
+import me.ash.reader.ui.theme.palette.SHADE_THEME_INDEX
+import me.ash.reader.ui.theme.NestedShape
+import me.ash.reader.ui.theme.CardShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -42,6 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +73,10 @@ import me.ash.reader.ui.page.settings.SettingItem
 import me.ash.reader.ui.page.settings.SettingsGroup
 import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.theme.SmoothCornerShape
+import me.ash.reader.ui.theme.palette.GREY_THEME_INDEX
+import me.ash.reader.ui.theme.palette.PURE_THEME_INDEX
 import me.ash.reader.ui.theme.palette.checkColorHex
+import me.ash.reader.ui.theme.palette.isNeutralTheme
 import me.ash.reader.ui.theme.palette.dynamic.EXTRA_THEME_OFFSET
 import me.ash.reader.ui.theme.palette.dynamic.extraTonalPalettes
 import me.ash.reader.ui.theme.palette.dynamic.extractTonalPalettesFromUserWallpaper
@@ -132,19 +142,23 @@ fun ColorAndStylePage(
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    ConnectedChoice(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        options =
-                            listOf(
-                                stringResource(R.string.style_calm),
-                                stringResource(R.string.style_vibrant),
-                                stringResource(R.string.style_expressive),
-                                stringResource(R.string.style_mono),
-                            ),
-                        selected = LocalPaletteStyle.current,
-                    ) {
-                        PaletteStylePreference.put(context, scope, it)
+                    // White, grey and black have no hue for a style to act on.
+                    val neutral = isNeutralTheme(LocalThemeIndex.current)
+                    if (!neutral) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        ConnectedChoice(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            options =
+                                listOf(
+                                    stringResource(R.string.style_calm),
+                                    stringResource(R.string.style_vibrant),
+                                    stringResource(R.string.style_expressive),
+                                    stringResource(R.string.style_mono),
+                                ),
+                            selected = LocalPaletteStyle.current,
+                        ) {
+                            PaletteStylePreference.put(context, scope, it)
+                        }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
@@ -163,23 +177,28 @@ fun ColorAndStylePage(
                         themeModes[it].put(context, scope)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+                    val neutral = isNeutralTheme(LocalThemeIndex.current)
                     SettingsGroup {
                         SettingItem(
                             title = stringResource(R.string.colorful_background),
+                            enabled = !neutral,
                             onClick = {
                                 ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
                             },
                         ) {
-                            RYSwitch(activated = colorfulBackground) {
+                            RYSwitch(
+                                activated = colorfulBackground && !neutral,
+                                enable = !neutral,
+                            ) {
                                 ColorfulBackgroundPreference.put(context, scope, !colorfulBackground)
                             }
                         }
                         SettingItem(
                             title = stringResource(R.string.amoled_dark_theme),
-                            enabled = isDark,
+                            enabled = isDark && !neutral,
                             onClick = { (!amoled).put(context, scope) },
                         ) {
-                            RYSwitch(activated = amoled.value, enable = isDark) {
+                            RYSwitch(activated = amoled.value, enable = isDark && !neutral) {
                                 (!amoled).put(context, scope)
                             }
                         }
@@ -264,7 +283,7 @@ private fun AppPreview() {
         modifier =
             Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .clip(SmoothCornerShape(CardRadius))
+                .clip(CardShape)
                 .background(colors.surfaceContainerLow)
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -318,7 +337,7 @@ private fun AppPreview() {
                 }
             }
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.size(40.dp).clip(SmoothCornerShape(14.dp)).background(colors.primary))
+            Box(Modifier.size(40.dp).clip(NestedShape).background(colors.primary))
         }
     }
 }
@@ -338,10 +357,25 @@ private fun ThemeColorPicker(onColorChosen: () -> Unit) {
     val palettes = extractTonalPalettesFromUserWallpaper()
     val extras = extraTonalPalettes()
     var wheelVisible by remember { mutableStateOf(false) }
+    val isDark = LocalDarkTheme.current.isDarkTheme()
+
+    fun chooseWhite() {
+        ThemeIndexPreference.put(context, scope, PURE_THEME_INDEX)
+        DarkThemePreference.OFF.put(context, scope)
+    }
+
+    fun chooseGrey() = ThemeIndexPreference.put(context, scope, GREY_THEME_INDEX)
+
+    fun chooseBlack() {
+        ThemeIndexPreference.put(context, scope, PURE_THEME_INDEX)
+        DarkThemePreference.ON.put(context, scope)
+    }
 
     // Mirrors AppTheme's fallback for an index the wallpaper no longer provides.
     val selected =
         when {
+            themeIndex == SHADE_THEME_INDEX -> CUSTOM_INDEX
+            isNeutralTheme(themeIndex) -> themeIndex
             themeIndex - EXTRA_THEME_OFFSET in extras.indices -> themeIndex
             themeIndex < palettes.size -> themeIndex
             palettes.size > CUSTOM_INDEX + 1 -> CUSTOM_INDEX + 1
@@ -380,8 +414,26 @@ private fun ThemeColorPicker(onColorChosen: () -> Unit) {
                 onColorChosen()
             }
         }
+        ColorDot(
+            selected = selected == PURE_THEME_INDEX && !isDark,
+            brush = SolidColor(Color.White),
+            description = stringResource(R.string.color_white),
+            onClick = ::chooseWhite,
+        )
+        ColorDot(
+            selected = selected == GREY_THEME_INDEX,
+            brush = SolidColor(Color.Gray),
+            description = stringResource(R.string.color_grey),
+            onClick = ::chooseGrey,
+        )
+        ColorDot(
+            selected = selected == PURE_THEME_INDEX && isDark,
+            brush = SolidColor(Color.Black),
+            description = stringResource(R.string.color_black),
+            onClick = ::chooseBlack,
+        )
         // Keeps a short last row aligned with the columns above.
-        repeat((6 - (options.size + 1) % 6) % 6) { Spacer(Modifier.size(52.dp)) }
+        repeat((6 - (options.size + 4) % 6) % 6) { Spacer(Modifier.size(52.dp)) }
     }
 
     if (wheelVisible) {
@@ -390,9 +442,20 @@ private fun ThemeColorPicker(onColorChosen: () -> Unit) {
             initial = custom.checkColorHex()?.safeHexToColor()?.copy(alpha = 1f) ?: Color(0xFF6750FF),
             onDismissRequest = { wheelVisible = false },
         ) {
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(it.toArgb(), hsv)
+            val (_, saturation, brightness) = hsv
             CustomPrimaryColorPreference.put(context, scope, "%06X".format(0xFFFFFF and it.toArgb()))
-            ThemeIndexPreference.put(context, scope, CUSTOM_INDEX)
-            onColorChosen()
+            // A palette would give a colorless pick an arbitrary hue, and lose a very dark one's
+            // darkness, so those are used as they are.
+            if (saturation < .08f || brightness < .15f) {
+                ThemeIndexPreference.put(context, scope, SHADE_THEME_INDEX)
+                if (isDarkShade(it)) DarkThemePreference.ON.put(context, scope)
+                else DarkThemePreference.OFF.put(context, scope)
+            } else {
+                ThemeIndexPreference.put(context, scope, CUSTOM_INDEX)
+                onColorChosen()
+            }
             wheelVisible = false
         }
     }
@@ -422,7 +485,8 @@ private fun ColorDot(
                         else MaterialTheme.colorScheme.outlineVariant,
                     shape = shape,
                 )
-                .selectable(selected = selected, onClick = onClick),
+                .selectable(selected = selected, onClick = onClick)
+                .semantics { description?.let { contentDescription = it } },
         contentAlignment = Alignment.Center,
     ) {
         val shown = if (selected) Icons.Outlined.Check else icon
@@ -433,7 +497,7 @@ private fun ColorDot(
             ) {
                 Icon(
                     imageVector = shown,
-                    contentDescription = description,
+                    contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )

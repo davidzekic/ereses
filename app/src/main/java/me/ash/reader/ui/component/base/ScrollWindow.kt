@@ -43,6 +43,8 @@ fun ScrollWindow(
     color: Color,
     modifier: Modifier = Modifier,
     radius: Dp = CardRadius,
+    /** How much of the radius to draw, read while drawing: 0 leaves the corners alone. */
+    rounding: () -> Float = { 1f },
     content: @Composable BoxScope.() -> Unit,
 ) {
     var top by remember { mutableFloatStateOf(0f) }
@@ -58,7 +60,8 @@ fun ScrollWindow(
                 .onGloballyPositioned { top = it.positionInWindow().y }
                 .drawWithContent {
                     drawContent()
-                    drawWindowCorners(color, 0f, radius)
+                    val rounded = radius * rounding().coerceIn(0f, 1f)
+                    if (rounded > 0.dp) drawWindowCorners(color, 0f, rounded)
                 }
     ) {
         CompositionLocalProvider(LocalScrollWindowTop provides topState) { content() }

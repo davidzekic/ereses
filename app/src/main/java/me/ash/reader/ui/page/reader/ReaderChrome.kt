@@ -1,9 +1,32 @@
 package me.ash.reader.ui.page.reader
 
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.animation.animateColorAsState
+import me.ash.reader.ui.page.books.TextSheet
+import me.ash.reader.ui.page.books.TextSettings
+import me.ash.reader.ui.component.reader.isLandscape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.zIndex
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import me.ash.reader.ui.component.base.rememberControlShape
+import me.ash.reader.ui.component.base.ButtonSize
+import me.ash.reader.ui.component.base.SheetColor
+import me.ash.reader.ui.theme.Spacing
+import me.ash.reader.ui.theme.SidePanelShape
+import me.ash.reader.ui.theme.PillShape
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.ui.graphics.graphicsLayer
 import me.ash.reader.ui.motion.backProgress
 import androidx.compose.runtime.rememberUpdatedState
-import me.ash.reader.ui.page.books.BookButton
+import me.ash.reader.ui.component.base.AppIconButton
 import me.ash.reader.ui.component.base.TopBarHeight
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.remember
@@ -50,9 +73,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
@@ -109,7 +130,7 @@ fun ReaderTopBar(
                     .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BookButton(icon = backIcon, description = backDescription, onClick = onBack)
+            AppIconButton(icon = backIcon, description = backDescription, onClick = onBack)
             Spacer(Modifier.width(12.dp))
             ReaderTitle(
                 title = title,
@@ -117,7 +138,7 @@ fun ReaderTopBar(
                 modifier = Modifier.weight(1f).clickableIfAny(onClick),
             )
             Spacer(Modifier.width(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { action() }
+            Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) { action() }
         }
         if (scrolled) {
             HorizontalDivider(
@@ -160,16 +181,24 @@ private fun Modifier.clickableIfAny(onClick: (() -> Unit)?): Modifier =
             onClick = onClick,
         )
 
+/**
+ * The place of a button among the actions of a page, which lie in a row on an upright screen and
+ * stand in a column on a wide one.
+ */
+@Composable
+fun actionPlace(first: Boolean, last: Boolean): GroupPlace =
+    if (isLandscape()) GroupPlace(top = first, bottom = last)
+    else GroupPlace(start = first, end = last)
+
 /** The action of a page's top bar or side, beside the way back. */
 @Composable
-fun ReaderActionButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    BookButton(
-        icon = icon,
-        description = description,
-        container = MaterialTheme.colorScheme.secondaryContainer,
-        content = MaterialTheme.colorScheme.onSecondaryContainer,
-        onClick = onClick,
-    )
+fun ReaderActionButton(
+    icon: ImageVector,
+    description: String,
+    place: GroupPlace,
+    onClick: () -> Unit,
+) {
+    AppIconButton(icon = icon, description = description, onClick = onClick, place = place)
 }
 
 /**
@@ -185,23 +214,35 @@ fun ReaderBarButton(
     checked: Boolean = false,
     enabled: Boolean = true,
 ) {
-    FilledIconToggleButton(
-        modifier = Modifier.size(48.dp),
-        checked = checked,
-        onCheckedChange = { onClick() },
-        enabled = enabled,
-        shape = SmoothCornerShape(16.dp),
-        colors =
-            IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .38f),
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+    val interaction = remember { MutableInteractionSource() }
+    val colors = MaterialTheme.colorScheme
+    val content by
+        animateColorAsState(
+            if (checked) colors.onPrimary else colors.onPrimaryContainer,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "barButton",
+        )
+    Box(
+        modifier =
+            Modifier.barSegment(interaction, checked)
+                .size(ButtonSize)
+                .clip(CircleShape)
+                .toggleable(
+                    value = checked,
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    onValueChange = { onClick() },
+                ),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(24.dp))
+        Icon(
+            icon,
+            contentDescription = description,
+            modifier = Modifier.size(24.dp),
+            tint = if (enabled) content else content.copy(alpha = .38f),
+        )
     }
 }
 
@@ -245,8 +286,8 @@ fun BoxScope.ReaderSideButtons(
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            BookButton(icon = backIcon, description = backDescription, onClick = onBack)
-            action()
+            AppIconButton(icon = backIcon, description = backDescription, onClick = onBack)
+            Column(verticalArrangement = Arrangement.spacedBy(GroupGap)) { action() }
         }
     }
     AnimatedVisibility(
@@ -263,8 +304,8 @@ fun BoxScope.ReaderSideButtons(
                     )
                     .padding(16.dp)
                     .widthIn(max = 200.dp),
-            shape = SmoothCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            shape = CardShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
         ) {
             ReaderTitle(
                 title = title,
@@ -279,41 +320,22 @@ fun BoxScope.ReaderSideButtons(
 
 /** The reading toolbar across the bottom of an upright screen. */
 @Composable
-fun ReaderBar(content: @Composable RowScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        shape = SmoothCornerShape(32.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
-        Row(
-            modifier = Modifier.height(64.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
-    }
+fun ReaderBar(content: @Composable () -> Unit) {
+    ConnectedBar(vertical = false, modifier = Modifier.padding(horizontal = 8.dp), content = content)
 }
 
 /** The same toolbar stood on end, under the right thumb. */
 @Composable
-fun ReaderRail(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
+fun ReaderRail(content: @Composable () -> Unit) {
+    ConnectedBar(
+        vertical = true,
         modifier =
             Modifier.windowInsetsPadding(
                     screenEdges.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
                 )
                 .padding(end = 16.dp),
-        shape = SmoothCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
-        Column(
-            modifier = Modifier.width(56.dp).padding(vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = content,
-        )
-    }
+        content = content,
+    )
 }
 
 /** What would be a bottom sheet, coming in from the right where the screen is too low for one. */
@@ -322,7 +344,7 @@ fun SidePanel(
     visible: Boolean,
     onDismiss: () -> Unit,
     scrim: Color = Color.Black.copy(alpha = 0.4f),
-    color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    color: Color = SheetColor,
     content: @Composable () -> Unit,
 ) {
     val back = backProgress(visible, onDismiss)
@@ -346,7 +368,7 @@ fun SidePanel(
                         // Gives way to the back gesture.
                         .graphicsLayer { translationX = back() * size.width * 0.35f }
                         .pointerInput(Unit) { detectTapGestures {} },
-                shape = SmoothCornerShape(32.dp, 0.dp, 0.dp, 32.dp),
+                shape = SidePanelShape,
                 color = color,
             ) {
                 Box(
@@ -384,23 +406,126 @@ fun StylePanel(visible: Boolean, onDismiss: () -> Unit, content: @Composable () 
  * hangs a little below the button, clear of the bar.
  */
 @Composable
-fun ReaderMenu(content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
+fun ReaderMenu(
+    place: GroupPlace,
+    content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         ReaderActionButton(
             icon = Icons.Rounded.MoreVert,
             description = stringResource(R.string.more_actions),
+            place = place,
             onClick = { expanded = true },
         )
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             offset = DpOffset(x = 0.dp, y = 8.dp),
-            shape = SmoothCornerShape(24.dp),
+            shape = CardShape,
             shadowElevation = 0.dp,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = SheetColor,
         ) {
             content { expanded = false }
         }
+    }
+}
+
+/**
+ * Everything that lies over the page while reading, the same for a book and for an article: the top
+ * bar and the toolbar across an upright screen, the side buttons and the rail of a wide one, and
+ * whatever floats above the toolbar.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BoxScope.ReaderControls(
+    visible: Boolean,
+    title: String,
+    place: String?,
+    scrolled: Boolean,
+    onBack: () -> Unit,
+    backIcon: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+    backDescription: String = stringResource(R.string.back),
+    onTitleClick: (() -> Unit)? = null,
+    actions: @Composable () -> Unit,
+    // Null while there is nothing to read yet.
+    buttons: (@Composable () -> Unit)?,
+    floating: @Composable () -> Unit,
+) {
+    val landscape = isLandscape()
+    if (landscape) {
+        Box(Modifier.fillMaxSize()) {
+            ReaderSideButtons(
+                visible = visible,
+                title = title,
+                place = place,
+                onBack = onBack,
+                backIcon = backIcon,
+                backDescription = backDescription,
+                onClick = onTitleClick,
+                action = actions,
+            )
+        }
+        if (buttons != null) {
+            AnimatedVisibility(
+                visible = visible,
+                modifier = Modifier.align(Alignment.CenterEnd),
+                enter = slideInHorizontally { it } + fadeIn(),
+                exit = slideOutHorizontally { it } + fadeOut(),
+            ) {
+                ReaderRail { buttons() }
+            }
+        }
+    } else {
+        AnimatedVisibility(
+            visible = visible,
+            modifier = Modifier.align(Alignment.TopCenter),
+            enter = slideInVertically { -it } + fadeIn(),
+            exit = slideOutVertically { -it } + fadeOut(),
+        ) {
+            ReaderTopBar(
+                title = title,
+                place = place,
+                scrolled = scrolled,
+                onBack = onBack,
+                backIcon = backIcon,
+                backDescription = backDescription,
+                onClick = onTitleClick,
+                action = actions,
+            )
+        }
+    }
+    AnimatedVisibility(
+        visible = visible,
+        modifier = Modifier.align(Alignment.BottomCenter),
+        enter = slideInVertically { it } + fadeIn(),
+        exit = slideOutVertically { it } + fadeOut(),
+    ) {
+        Column(
+            modifier =
+                Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
+                    .padding(bottom = Spacing.s),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            floating()
+            if (!landscape && buttons != null) ReaderBar { buttons() }
+        }
+    }
+}
+
+/** The quick text settings: a sheet, or on a wide screen a panel undimmed so their effect shows. */
+@Composable
+fun TextPanel(visible: Boolean, onMore: () -> Unit, onDismiss: () -> Unit) {
+    if (isLandscape()) {
+        Box(Modifier.fillMaxSize().zIndex(2f)) {
+            SidePanel(visible = visible, onDismiss = onDismiss, scrim = Color.Transparent) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(top = Spacing.l)) {
+                    TextSettings(onMore)
+                }
+            }
+        }
+    } else if (visible) {
+        TextSheet(onMore = onMore, onDismiss = onDismiss)
     }
 }

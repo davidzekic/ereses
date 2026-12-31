@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.input.pointer.pointerInput
@@ -64,7 +65,7 @@ fun RYDialog(
     val card: @Composable (Modifier, Boolean) -> Unit = { surfaceModifier, cramped ->
         Surface(
             modifier = surfaceModifier.widthIn(min = 280.dp, max = 480.dp).fillMaxWidth(),
-            shape = SmoothCornerShape(if (cramped) 24.dp else 36.dp),
+            shape = CardShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(

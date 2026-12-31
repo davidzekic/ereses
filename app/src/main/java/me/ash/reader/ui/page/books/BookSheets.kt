@@ -1,12 +1,27 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.theme.connectedShape
+import androidx.compose.ui.graphics.Shape
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.component.base.rememberControlShape
+import me.ash.reader.ui.page.reader.SearchResult
+import me.ash.reader.ui.page.reader.ReaderSearch
+import me.ash.reader.ui.component.base.SheetTitle
+import me.ash.reader.ui.component.base.SheetColor
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.ui.theme.PillShape
+import me.ash.reader.ui.theme.CardShape
+import me.ash.reader.ui.component.base.ScreenTitleStyle
+import me.ash.reader.ui.component.base.AppIconButton
 import androidx.compose.ui.text.style.TextOverflow
 import me.ash.reader.infrastructure.book.Bookmark
 import me.ash.reader.infrastructure.book.Highlight
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.BottomSheetDefaults
 import me.ash.reader.ui.component.base.ScrollWindow
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -17,7 +32,6 @@ import me.ash.reader.infrastructure.book.ChapterText
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.AnnotatedString
-import me.ash.reader.ui.interaction.rememberPressShape
 import kotlinx.coroutines.launch
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,7 +43,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Animatable
-import me.ash.reader.ui.theme.ShapeTop32
+import me.ash.reader.ui.theme.SheetShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -129,7 +143,8 @@ fun ContentsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = ShapeTop32,
+        shape = SheetShape,
+        containerColor = SheetColor,
     ) {
         // Short of the status bar: a sheet that reaches it takes on its inset, grows, moves and
         // loses the inset again, over and over.
@@ -148,7 +163,7 @@ fun ContentsSheet(
             },
             onRemoveHighlight = onRemoveHighlight,
             current = current,
-            color = BottomSheetDefaults.ContainerColor,
+            color = SheetColor,
             // Not much shorter than it can be, so it does not jump between tabs.
             modifier =
                 Modifier.heightIn(min = maxHeight * 0.75f, max = maxHeight)
@@ -193,28 +208,32 @@ fun ContentsList(
     }
 
     Column(modifier) {
-        Text(
-            text = stringResource(R.string.contents),
-            modifier = Modifier.padding(start = 24.dp, bottom = 16.dp),
-            style = BookHeroStyle.copy(fontSize = 40.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        SheetTitle(stringResource(R.string.contents))
         Row(
             modifier =
                 Modifier.horizontalScroll(rememberScrollState())
                     .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
-            ContentsChip(stringResource(R.string.chapters), tab == ContentsTab.Chapters) {
+            ContentsChip(
+                stringResource(R.string.chapters),
+                tab == ContentsTab.Chapters,
+                GroupPlace(end = false),
+            ) {
                 tab = ContentsTab.Chapters
             }
-            ContentsChip(stringResource(R.string.bookmarks), tab == ContentsTab.Bookmarks) {
+            ContentsChip(
+                stringResource(R.string.bookmarks),
+                tab == ContentsTab.Bookmarks,
+                GroupPlace(start = false, end = false),
+            ) {
                 tab = ContentsTab.Bookmarks
             }
             ContentsChip(
                 stringResource(R.string.highlights) +
                     if (highlights.isEmpty()) "" else " ${highlights.size}",
                 tab == ContentsTab.Highlights,
+                GroupPlace(start = false),
             ) {
                 tab = ContentsTab.Highlights
             }
@@ -224,7 +243,7 @@ fun ContentsList(
             color = color,
             modifier = Modifier.weight(1f, fill = false),
             // The same as the chapters that slide under it.
-            radius = 16.dp,
+            radius = 0.dp,
         ) {
             val chapters = rememberLazyListState(first)
             val marks = rememberLazyListState()
@@ -238,23 +257,23 @@ fun ContentsList(
                     },
                 modifier = Modifier.fillMaxWidth().nestedScroll(StopAtEnd),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(GroupGap),
             ) {
                 if (tab == ContentsTab.Bookmarks) {
                     if (bookmarks.isEmpty()) {
                         item { ContentsHeading(stringResource(R.string.no_bookmarks)) }
                     }
-                    items(bookmarks) { bookmark ->
+                    itemsIndexed(bookmarks) { index, bookmark ->
                         Row(
                             modifier =
                                 Modifier.fillMaxWidth()
-                                    .clip(SmoothCornerShape(16.dp))
-                                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                                    .clip(groupShape(GroupPlace.of(index, bookmarks.size)))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                     .clickable { onBookmark(bookmark) }
                                     .padding(start = 20.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val content = MaterialTheme.colorScheme.onSecondaryContainer
+                            val content = MaterialTheme.colorScheme.onSurface
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     text = chapterTitle(bookmark.chapter),
@@ -285,8 +304,9 @@ fun ContentsList(
                     }
                     highlights.groupBy { it.chapter }.forEach { (chapter, inChapter) ->
                         item(key = "chapter $chapter") { ContentsHeading(chapterTitle(chapter)) }
-                        items(inChapter, key = { it.id }) { highlight ->
+                        itemsIndexed(inChapter, key = { _, it -> it.id }) { index, highlight ->
                             HighlightCard(
+                                shape = groupShape(GroupPlace.of(index, inChapter.size)),
                                 highlight = highlight,
                                 onClick = { onHighlight(highlight) },
                                 onRemove = { onRemoveHighlight(highlight) },
@@ -310,13 +330,7 @@ fun ContentsList(
                                     alpha = shown
                                     translationY = (1f - shown) * 24.dp.toPx()
                                 }
-                                .clip(
-                                    rememberPressShape(
-                                        interaction,
-                                        rest = if (selected) 28.dp else 16.dp,
-                                        pressed = 10.dp,
-                                    )
-                                )
+                                .clip(groupShape(GroupPlace.of(index, toc.size), interaction))
                                 .background(
                                     if (selected) colors.primary else colors.surfaceContainerHighest
                                 )
@@ -364,14 +378,26 @@ private enum class ContentsTab {
 }
 
 @Composable
-private fun ContentsChip(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun ContentsChip(
+    text: String,
+    selected: Boolean,
+    place: GroupPlace,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
     Text(
         text = text,
         modifier =
-            Modifier.clip(SmoothCornerShape(20.dp))
+            Modifier.clip(connectedShape(place, 40.dp, interaction))
                 .background(if (selected) colors.primary else colors.surfaceContainerHighest)
-                .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                .selectable(
+                    selected = selected,
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    role = Role.Tab,
+                    onClick = onClick,
+                )
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         style = MaterialTheme.typography.labelLarge,
         color = if (selected) colors.onPrimary else colors.onSurface,
@@ -379,12 +405,17 @@ private fun ContentsChip(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HighlightCard(highlight: Highlight, onClick: () -> Unit, onRemove: () -> Unit) {
+private fun HighlightCard(
+    highlight: Highlight,
+    shape: Shape,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .clip(SmoothCornerShape(16.dp))
+                .clip(shape)
                 .background(colors.surfaceContainerHighest)
                 .clickable(onClick = onClick)
                 .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
@@ -438,95 +469,24 @@ fun BookSearch(
         onQuery(text)
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Column(
-            modifier =
-                Modifier.windowInsetsPadding(
-                        WindowInsets.displayCutout
-                            .union(WindowInsets.navigationBars)
-                            .only(WindowInsetsSides.Horizontal)
-                    )
-                    .statusBarsPadding()
-                    .imePadding()
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BookButton(
-                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                    description = stringResource(R.string.back),
-                    onClick = onClose,
-                )
-                Spacer(Modifier.width(12.dp))
-                TextField(
-                    value = query,
-                    onValueChange = ::type,
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                    singleLine = true,
-                    placeholder = { Text(stringResource(R.string.search_in_book)) },
-                    shape = SmoothCornerShape(24.dp),
-                    colors =
-                        TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { type("") }) {
-                                Icon(
-                                    Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.clear),
-                                )
-                            }
-                        }
-                    },
-                )
-            }
-            if (state.query.trim().length >= 2) {
-                Text(
-                    text =
-                        if (state.searching) stringResource(R.string.searching)
-                        else
-                            pluralStringResource(
-                                R.plurals.result_count,
-                                state.hits.size,
-                                state.hits.size,
-                            ),
-                    modifier = Modifier.padding(start = 24.dp, bottom = 8.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(state.hits) { hit ->
-                    Column(
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .clip(SmoothCornerShape(20.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                                .clickable { onSelect(hit) }
-                                .padding(16.dp)
-                    ) {
-                        Text(
-                            text = chapterTitle(hit.chapter),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = highlighted(hit.snippet, state.query),
-                            modifier = Modifier.padding(top = 6.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-            }
+    ReaderSearch(
+        query = query,
+        onQuery = ::type,
+        placeholder = stringResource(R.string.search_in_book),
+        status =
+            if (state.query.trim().length < 2) null
+            else if (state.searching) stringResource(R.string.searching)
+            else pluralStringResource(R.plurals.result_count, state.hits.size, state.hits.size),
+        onClose = onClose,
+        focus = focus,
+    ) {
+        itemsIndexed(state.hits) { index, hit ->
+            SearchResult(
+                text = highlighted(hit.snippet, state.query),
+                place = GroupPlace.of(index, state.hits.size),
+                label = chapterTitle(hit.chapter),
+                onClick = { onSelect(hit) },
+            )
         }
     }
 }

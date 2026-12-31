@@ -541,4 +541,7 @@
     <string name="highlight_pink">Pink</string>
     <string name="highlight_purple">Purple</string>
     <string name="highlight_failed">This selection could not be highlighted</string>
+    <string name="color_white">White</string>
+    <string name="color_grey">Grey</string>
+    <string name="color_black">Black</string>
 </resources>

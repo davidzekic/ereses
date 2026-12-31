@@ -1,6 +1,6 @@
 package me.ash.reader.ui.page.home.reading
 
-import me.ash.reader.ui.theme.Shape32
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -104,7 +104,7 @@ fun BoxScope.PullToLoadIndicator(
                 }
                 .width(36.dp),
             color = MaterialTheme.colorScheme.primaryFixed,
-            shape = Shape32
+            shape = CardShape
         ) {
             Column(
                 modifier = Modifier

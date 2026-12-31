@@ -1,9 +1,9 @@
 package me.ash.reader.ui.page.home.flow
 
-import me.ash.reader.ui.theme.SmoothCornerShape
-import androidx.compose.ui.draw.clip
+import me.ash.reader.ui.theme.connectedShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.background
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.layout.size
@@ -17,15 +17,10 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -39,64 +34,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import me.ash.reader.R
 import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.ui.motion.popOnSelect
-import me.ash.reader.ui.theme.HeroFontFamily
-
-/** Oversized list title that scrolls away with the content; the top bar picks it up afterwards. */
-@Composable
-fun FlowHeroHeader(
-    title: String,
-    subtitle: String?,
-    headingModifier: Modifier = Modifier,
-) {
-    androidx.compose.foundation.layout.Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
-    ) {
-      androidx.compose.foundation.layout.Column(modifier = headingModifier.fillMaxWidth()) {
-        BasicText(
-            text = title,
-            style =
-                TextStyle(
-                    fontFamily = HeroFontFamily,
-                    color = MaterialTheme.colorScheme.primary,
-                    lineHeight = 1.em,
-                    lineHeightStyle =
-                        LineHeightStyle(
-                            alignment = LineHeightStyle.Alignment.Center,
-                            trim = LineHeightStyle.Trim.Both,
-                        ),
-                ),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = 48.sp, maxFontSize = 112.sp, stepSize = 2.sp),
-        )
-        if (subtitle != null) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-            )
-        }
-      }
-    }
-}
 
 /**
  * Floating toolbar of the article list: the filters as toggles (the checked one shows its name).
@@ -136,7 +84,10 @@ fun FlowToolbar(
                     }
                 }
             }
-            if (index > 0) Spacer(Modifier.size(4.dp))
+            if (index > 0) Spacer(Modifier.size(GroupGap))
+            val place =
+                if (vertical) GroupPlace.of(index, Filter.values.size)
+                else GroupPlace(start = index == 0, end = index == Filter.values.size - 1)
             ToggleButton(
                 checked = checked,
                 onCheckedChange = {
@@ -149,8 +100,8 @@ fun FlowToolbar(
                     }
                 },
                 modifier =
-                    Modifier.height(48.dp)
-                        .then(if (vertical) Modifier.width(48.dp) else Modifier)
+                    Modifier.height(if (vertical) 52.dp else 56.dp)
+                        .then(if (vertical) Modifier.width(56.dp) else Modifier)
                         .semantics {
                         if (markAll != null) {
                             onLongClick(markAllLabel) {
@@ -161,18 +112,15 @@ fun FlowToolbar(
                     },
                 interactionSource = interactionSource,
                 contentPadding = PaddingValues(horizontal = if (vertical) 0.dp else 16.dp),
-                // The buttons wear the smooth corners of the reading bar's buttons.
+                // One shape for every state: it answers to the press by itself.
                 shapes =
-                    ToggleButtonDefaults.shapes(
-                        shape = if (vertical) SideShape else ButtonShape,
-                        checkedShape = if (vertical) SideShape else ButtonShape,
-                    ),
+                    connectedShape(place, 56.dp, interactionSource).let {
+                        ToggleButtonDefaults.shapes(shape = it, pressedShape = it, checkedShape = it)
+                    },
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(
-                        containerColor = Color.Transparent,
-                        contentColor =
-                            if (vertical) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         checkedContainerColor = MaterialTheme.colorScheme.primary,
                         checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
@@ -196,35 +144,9 @@ fun FlowToolbar(
         }
     }
     if (vertical) {
-        // As wide as the back button above it, and of the same make.
-        Column(
-            modifier =
-                modifier
-                    .width(56.dp)
-                    .clip(SmoothCornerShape(28.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            buttons()
-        }
+        // As wide as the back button above it.
+        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) { buttons() }
     } else {
-        // The same bar as the reading toolbar: lavender, smooth corners, no shadow.
-        Surface(
-            modifier = modifier,
-            shape = SmoothCornerShape(32.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ) {
-            Row(
-                modifier = Modifier.height(64.dp).padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                buttons()
-            }
-        }
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) { buttons() }
     }
 }
-
-private val SideShape = SmoothCornerShape(20.dp)
-private val ButtonShape = SmoothCornerShape(16.dp)

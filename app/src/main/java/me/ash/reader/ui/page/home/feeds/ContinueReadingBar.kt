@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedVisibility
@@ -44,7 +46,7 @@ import me.ash.reader.ui.page.home.reading.tts.TtsControls
 import me.ash.reader.ui.theme.SmoothCornerShape
 
 val BottomBarHeight = 72.dp
-val BottomBarRadius = 22.dp
+val BottomBarRadius = CardRadius
 
 /**
  * The bar at the bottom of home that leads back to the last article, and works as a small player
@@ -80,7 +82,7 @@ fun ContinueReadingBar(
         modifier =
             modifier
                 // The corners need room beyond their radius to ease into the sides.
-                .clip(SmoothCornerShape(BottomBarRadius))
+                .clip(PillShape)
                 .background(colors.surfaceContainerHigh)
     ) {
         Row(

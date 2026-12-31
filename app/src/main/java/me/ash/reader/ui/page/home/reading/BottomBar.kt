@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.page.reader.actionPlace
+import me.ash.reader.ui.component.base.MenuItem
+import me.ash.reader.ui.component.base.MenuGroup
 import me.ash.reader.ui.page.reader.ReaderActionButton
 import me.ash.reader.ui.page.reader.ReaderMenu
 import me.ash.reader.ui.page.reader.ReaderBarButton
@@ -9,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.KeyboardDoubleArrowDown
@@ -50,26 +52,14 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 
-/** Every button in the bar and its player shares one corner radius. */
-val ToolbarButtonShape = SmoothCornerShape(16.dp)
-
 /** The buttons of an article, for the toolbar across the bottom and the rail of a wide screen. */
 @Composable
 fun ArticleButtons(
     isAutoScrolling: Boolean,
     ttsButton: @Composable () -> Unit,
     onStyle: () -> Unit,
-    // Null where the text cannot be searched.
-    onSearch: (() -> Unit)?,
     onAutoScroll: () -> Unit,
 ) {
-    if (onSearch != null) {
-        ReaderBarButton(
-            icon = Icons.Rounded.Search,
-            description = stringResource(R.string.search_in_article),
-            onClick = onSearch,
-        )
-    }
     ReaderBarButton(
         icon = Icons.Rounded.FormatSize,
         description = stringResource(R.string.reading_page),
@@ -98,6 +88,7 @@ private fun rememberFeedback(): (Int) -> Unit {
 /** What is done to an article rather than while reading it, behind a button at the top. */
 @Composable
 fun ArticleMenu(
+    hasSearch: Boolean,
     isUnread: Boolean,
     isStarred: Boolean,
     isReadLater: Boolean,
@@ -107,27 +98,20 @@ fun ArticleMenu(
     onShare: () -> Unit,
 ) {
     val feedback = rememberFeedback()
-    ReaderMenu { close ->
+    ReaderMenu(actionPlace(first = !hasSearch, last = true)) { close ->
         @Composable
         fun item(icon: ImageVector, label: Int, toast: Int, onClick: () -> Unit) {
-            DropdownMenuItem(
-                text = { Text(stringResource(label)) },
-                leadingIcon = { Icon(icon, contentDescription = null) },
-                onClick = {
-                    close()
-                    feedback(toast)
-                    onClick()
-                },
-            )
-        }
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.share)) },
-            leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
-            onClick = {
+            MenuItem(icon, stringResource(label)) {
                 close()
-                onShare()
-            },
-        )
+                feedback(toast)
+                onClick()
+            }
+        }
+        MenuGroup {
+        MenuItem(Icons.Outlined.Share, stringResource(R.string.share)) {
+            close()
+            onShare()
+        }
         item(
             if (isUnread) Icons.Outlined.MarkEmailRead else Icons.Rounded.MarkEmailUnread,
             if (isUnread) R.string.mark_as_read else R.string.mark_as_unread,
@@ -148,6 +132,7 @@ fun ArticleMenu(
             if (isReadLater) R.string.toast_removed_read_later else R.string.toast_added_read_later,
         ) {
             onReadLater(!isReadLater)
+        }
         }
     }
 }

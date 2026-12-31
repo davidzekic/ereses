@@ -1,5 +1,14 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.page.reader.actionPlace
+import me.ash.reader.ui.component.base.MenuItem
+import me.ash.reader.ui.component.base.MenuGroup
+import me.ash.reader.ui.page.home.reading.ReadingHeader
+import me.ash.reader.ui.page.reader.TextPanel
+import me.ash.reader.ui.page.reader.ReaderControls
+import me.ash.reader.ui.component.base.SheetColor
+import me.ash.reader.ui.theme.PillShape
+import me.ash.reader.ui.component.base.ScreenTitleStyle
 import me.ash.reader.ui.motion.givesWay
 import me.ash.reader.ui.motion.backProgress
 import me.ash.reader.ui.page.reader.AutoScrollBar
@@ -15,7 +24,6 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.DropdownMenuItem
 import me.ash.reader.ui.page.reader.ReaderMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.rememberUpdatedState
@@ -23,7 +31,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -39,7 +46,7 @@ import me.ash.reader.ui.component.reader.DrawnTexts
 import me.ash.reader.ui.component.reader.HighlightSpan
 import me.ash.reader.ui.component.reader.highlighted
 import me.ash.reader.ui.component.reader.rememberTrackedText
-import me.ash.reader.ui.theme.ShapeTop32
+import me.ash.reader.ui.theme.SheetShape
 import me.ash.reader.ui.component.reader.marked
 import androidx.compose.ui.text.AnnotatedString
 import me.ash.reader.ui.page.reader.StylePanel
@@ -278,138 +285,59 @@ fun BookReaderPage(
                         ?: stringResource(R.string.chapter_of, chapter.index + 1, book.chapters.size)
                 } else null
 
-            // Top bar, or on a wide screen its two buttons down the left and the title below
-            if (!landscape) {
-                AnimatedVisibility(
-                    visible = shown,
-                    enter = slideInVertically { -it } + fadeIn(),
-                    exit = slideOutVertically { -it } + fadeOut(),
-                ) {
-                    ReaderTopBar(
-                        title = book?.title.orEmpty(),
-                        place = place,
-                        scrolled = scrolled,
-                        onBack = onBack,
-                    ) {
-                        ReaderActionButton(
-                            icon = Icons.Rounded.Search,
-                            description = stringResource(R.string.search_in_book),
-                            onClick = { searchVisible = true },
-                        )
-                        ChapterMenu(viewModel, book, chapter, onDetails)
-                    }
-                }
-            }
-
-            if (landscape) {
-                ReaderSideButtons(
-                    visible = shown,
-                    title = book?.title.orEmpty(),
-                    place = place,
-                    onBack = onBack,
-                ) {
+            ReaderControls(
+                visible = shown && !searchVisible,
+                title = book?.title.orEmpty(),
+                place = place,
+                scrolled = scrolled,
+                onBack = onBack,
+                actions = {
                     ReaderActionButton(
                         icon = Icons.Rounded.Search,
                         description = stringResource(R.string.search_in_book),
+                        place = actionPlace(first = true, last = false),
                         onClick = { searchVisible = true },
                     )
                     ChapterMenu(viewModel, book, chapter, onDetails)
-                }
-            }
-
-            if (book != null && chapter != null) {
-                if (landscape) {
-                    AnimatedVisibility(
-                        visible = shown,
-                        modifier = Modifier.align(Alignment.CenterEnd),
-                        enter = slideInHorizontally { it } + fadeIn(),
-                        exit = slideOutHorizontally { it } + fadeOut(),
-                    ) {
-                        ReaderRail {
+                },
+                buttons =
+                    if (book != null && chapter != null) {
+                        {
                             BookButtons(
                                 hasContents =
-                                                    book.toc.isNotEmpty() ||
-                                                        viewModel.bookmarks.isNotEmpty() ||
-                                                        viewModel.highlights.isNotEmpty(),
+                                    book.toc.isNotEmpty() ||
+                                        viewModel.bookmarks.isNotEmpty() ||
+                                        viewModel.highlights.isNotEmpty(),
                                 isAutoScrolling = autoScrolling,
                                 onAutoScroll = toggleAutoScroll,
                                 onContents = { contentsVisible = true },
                                 onStyle = { textVisible = true },
                                 bookmark = { BookmarkButton(viewModel, chapter) },
-                                readAloud = { ReadAloudButton(viewModel, speakingId, speakingThis) },
+                                readAloud = {
+                                    ReadAloudButton(viewModel, speakingId, speakingThis)
+                                },
                             )
                         }
+                    } else null,
+                floating = {
+                    if (book != null && chapter != null) {
+                        wayBack()
+                        autoScrollBar()
+                        ReadAloudPlayer(viewModel, speakingThis)
                     }
-                    AnimatedVisibility(
-                        visible = shown,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                        enter = slideInVertically { it } + fadeIn(),
-                        exit = slideOutVertically { it } + fadeOut(),
-                    ) {
-                        Box(
-                            Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
-                                .padding(bottom = 16.dp)
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                wayBack()
-                                autoScrollBar()
-                                ReadAloudPlayer(viewModel, speakingThis)
-                            }
-                        }
-                    }
-                } else AnimatedVisibility(
-                    visible = shown,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                    enter = slideInVertically { it } + fadeIn(),
-                    exit = slideOutVertically { it } + fadeOut(),
-                ) {
-                Column(
-                    modifier =
-                        Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
-                            .padding(bottom = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    wayBack()
-                    autoScrollBar()
-                    ReadAloudPlayer(viewModel, speakingThis)
-                    ReaderBar {
-                        BookButtons(
-                            hasContents =
-                                                    book.toc.isNotEmpty() ||
-                                                        viewModel.bookmarks.isNotEmpty() ||
-                                                        viewModel.highlights.isNotEmpty(),
-                                isAutoScrolling = autoScrolling,
-                                onAutoScroll = toggleAutoScroll,
-                            onContents = { contentsVisible = true },
-                            onStyle = { textVisible = true },
-                            bookmark = { BookmarkButton(viewModel, chapter) },
-                            readAloud = { ReadAloudButton(viewModel, speakingId, speakingThis) },
-                        )
-                    }
-                }
-                }
-            }
+                },
+            )
+
+            TextPanel(
+                visible = textVisible,
+                onMore = {
+                    textVisible = false
+                    styleVisible = true
+                },
+                onDismiss = { textVisible = false },
+            )
 
             if (landscape) {
-                SidePanel(
-                    visible = textVisible,
-                    onDismiss = { textVisible = false },
-                    // Undimmed, so the effect of a setting shows.
-                    scrim = Color.Transparent,
-                ) {
-                    Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 16.dp)) {
-                        TextSettings(
-                            onMore = {
-                                textVisible = false
-                                styleVisible = true
-                            }
-                        )
-                    }
-                }
                 SidePanel(
                     visible = contentsVisible && book != null && chapter != null,
                     onDismiss = { contentsVisible = false },
@@ -444,7 +372,7 @@ fun BookReaderPage(
                                     chapter.blocks,
                                     viewModel.currentBlock,
                                 ),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            color = SheetColor,
                             modifier = Modifier.padding(top = 16.dp),
                             onSelect = {
                                 contentsVisible = false
@@ -486,21 +414,11 @@ fun BookReaderPage(
             ModalBottomSheet(
                 onDismissRequest = viewModel::closeEditor,
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                shape = ShapeTop32,
-                containerColor = BottomSheetDefaults.ContainerColor,
+                shape = SheetShape,
+                containerColor = SheetColor,
             ) {
                 NoteEditor(viewModel, editing)
             }
-        }
-
-        if (textVisible && !landscape) {
-            TextSheet(
-                onMore = {
-                    textVisible = false
-                    styleVisible = true
-                },
-                onDismiss = { textVisible = false },
-            )
         }
 
         if (!landscape && contentsVisible && book != null && chapter != null) {
@@ -668,16 +586,32 @@ private fun ChapterContent(
                     if (block.isTitle) {
                         counting.item {
                             val tracked = rememberTrackedText(block.text)
-                            Text(
-                                text = AnnotatedString(block.text).highlighted().marked(),
-                                onTextLayout = tracked.onTextLayout,
-                                modifier =
-                                    Modifier.width(textWidth)
-                                        .padding(horizontal = margin.dp, vertical = 16.dp)
-                                        .then(tracked.modifier),
-                                style = BookHeroStyle,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            val book = viewModel.stateFlow.collectAsStateValue().book
+                            ReadingHeader(
+                                source = book?.title.orEmpty(),
+                                meta =
+                                    stringResource(
+                                        R.string.chapter_of,
+                                        chapter.index + 1,
+                                        book?.chapters?.size ?: 0,
+                                    ),
+                                modifier = Modifier.width(textWidth).padding(horizontal = margin.dp),
+                            ) { style, upperCase, align ->
+                                // Highlights are kept by where they are in the words, so capitals
+                                // are only taken if they leave every letter in its place.
+                                val shown =
+                                    block.text.uppercase().takeIf {
+                                        upperCase && it.length == block.text.length
+                                    } ?: block.text
+                                Text(
+                                    text = AnnotatedString(shown).highlighted().marked(),
+                                    onTextLayout = tracked.onTextLayout,
+                                    modifier = Modifier.fillMaxWidth().then(tracked.modifier),
+                                    style = style,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = align,
+                                )
+                            }
                         }
                         return@forEachIndexed
                     }
@@ -816,33 +750,29 @@ private fun ChapterMenu(
     val index = chapter?.index
     val previous = index?.takeIf { it > 0 }?.minus(1)
     val next = index?.takeIf { book != null && it < book.chapters.lastIndex }?.plus(1)
-    ReaderMenu { close ->
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.previous_chapter)) },
-            leadingIcon = { Icon(Icons.Rounded.ChevronLeft, contentDescription = null) },
-            enabled = previous != null,
-            onClick = {
+    ReaderMenu(actionPlace(first = false, last = true)) { close ->
+        MenuGroup {
+            MenuItem(
+                Icons.Rounded.ChevronLeft,
+                stringResource(R.string.previous_chapter),
+                enabled = previous != null,
+            ) {
                 close()
                 previous?.let { viewModel.show(it) }
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.next_chapter)) },
-            leadingIcon = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
-            enabled = next != null,
-            onClick = {
+            }
+            MenuItem(
+                Icons.Rounded.ChevronRight,
+                stringResource(R.string.next_chapter),
+                enabled = next != null,
+            ) {
                 close()
                 next?.let { viewModel.show(it) }
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.book_details)) },
-            leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            onClick = {
+            }
+            MenuItem(Icons.Outlined.Info, stringResource(R.string.book_details)) {
                 close()
                 onDetails()
-            },
-        )
+            }
+        }
     }
 }
 
@@ -850,9 +780,9 @@ private fun ChapterMenu(
 @Composable
 internal fun WayBack(onBack: () -> Unit, onDismiss: () -> Unit) {
     Surface(
-        shape = SmoothCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = PillShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(

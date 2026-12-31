@@ -26,45 +26,6 @@ import me.ash.reader.ui.interaction.rememberPressShape
 import me.ash.reader.ui.theme.HeroFontFamily
 import me.ash.reader.ui.theme.SmoothCornerShape
 
-/** The narrow slanted face of the big titles. */
-val BookHeroStyle =
-    TextStyle(
-        fontFamily = HeroFontFamily,
-        fontSize = 52.sp,
-        lineHeight = 1.05.em,
-        lineHeightStyle =
-            LineHeightStyle(
-                alignment = LineHeightStyle.Alignment.Center,
-                trim = LineHeightStyle.Trim.Both,
-            ),
-    )
-
-/** The small rounded square button of the book pages. */
-@Composable
-fun BookButton(
-    icon: ImageVector,
-    description: String,
-    container: Color = MaterialTheme.colorScheme.primaryContainer,
-    content: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    onClick: () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier =
-            Modifier.size(44.dp)
-                .clip(rememberPressShape(interaction, rest = 16.dp, pressed = 10.dp))
-                .background(container)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = ripple(),
-                    onClick = onClick,
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = description, tint = content)
-    }
-}
-
 /** How far into a book, as one smooth line. */
 @Composable
 fun BookProgress(progress: Float, modifier: Modifier = Modifier) {

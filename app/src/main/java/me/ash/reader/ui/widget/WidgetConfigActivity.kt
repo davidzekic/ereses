@@ -1,5 +1,6 @@
 package me.ash.reader.ui.widget
 
+import androidx.compose.material3.ToggleButtonDefaults
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -234,6 +235,10 @@ fun ThemePicker(modifier: Modifier = Modifier, selected: Theme?, onClick: (Theme
                     checked = selected == Theme.SansSerif,
                     onCheckedChange = { onClick(Theme.SansSerif) },
                     interactionSource = interactionSource1,
+                    shapes =
+                        ToggleButtonDefaults.shapes(
+                            checkedShape = ToggleButtonDefaults.shapes().shape
+                        ),
                     modifier = Modifier.animateWidth(interactionSource1).weight(1f),
                 ) {
                     Text(
@@ -250,6 +255,10 @@ fun ThemePicker(modifier: Modifier = Modifier, selected: Theme?, onClick: (Theme
                     checked = selected == Theme.Serif,
                     onCheckedChange = { onClick(Theme.Serif) },
                     interactionSource = interactionSource2,
+                    shapes =
+                        ToggleButtonDefaults.shapes(
+                            checkedShape = ToggleButtonDefaults.shapes().shape
+                        ),
                     modifier = Modifier.animateWidth(interactionSource2).weight(1f),
                 ) {
                     Text(

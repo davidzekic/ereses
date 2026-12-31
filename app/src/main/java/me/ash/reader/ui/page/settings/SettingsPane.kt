@@ -1,5 +1,12 @@
 package me.ash.reader.ui.page.settings
 
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.theme.CardShape
+import me.ash.reader.ui.component.base.PanelTitleStyle
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.interaction.rememberPressShape
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -162,10 +169,9 @@ private fun Categories(
                 .statusBarsPadding()
                 .verticalScroll(state.scroll)
                 .padding(start = 12.dp, end = 8.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
-            modifier = Modifier.padding(bottom = 4.dp),
+            modifier = Modifier.padding(bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FeedbackIconButton(
@@ -177,57 +183,58 @@ private fun Categories(
             Text(
                 text = stringResource(R.string.settings),
                 modifier = Modifier.padding(start = 8.dp),
-                style =
-                    MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = HeroFontFamily,
-                        fontSize = 30.sp,
-                    ),
+                style = PanelTitleStyle,
                 color = colors.primary,
                 maxLines = 1,
             )
         }
-        entries.forEach { (route, title, icon) ->
-            val chosen = route == (state.marked ?: selected)
-            val motion = MaterialTheme.motionScheme
-            val content by
-                animateColorAsState(
-                    if (chosen) colors.onPrimary else colors.onSurface,
-                    motion.defaultEffectsSpec(),
-                    label = "categoryContent",
-                )
-            val container by
-                animateColorAsState(
-                    if (chosen) colors.primary else colors.surfaceContainerHigh,
-                    motion.defaultEffectsSpec(),
-                    label = "categoryContainer",
-                )
-            val interaction = remember { MutableInteractionSource() }
-            Row(
-                modifier =
-                    Modifier.fillMaxWidth()
-                        .clip(rememberPressShape(interaction, rest = 18.dp, pressed = 10.dp))
-                        .background(container)
-                        .selectable(
-                            selected = chosen,
-                            interactionSource = interaction,
-                            indication = ripple(),
-                        ) {
-                            view.playSoundEffect(SoundEffectConstants.CLICK)
-                            onSelect(route)
-                        }
-                        .heightIn(min = 46.dp)
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = content)
-                Text(
-                    text = stringResource(title),
-                    modifier = Modifier.padding(start = 12.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = content,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        Column(
+            modifier = Modifier.clip(CardShape),
+            verticalArrangement = Arrangement.spacedBy(GroupGap),
+        ) {
+            entries.forEach { (route, title, icon) ->
+                val chosen = route == (state.marked ?: selected)
+                val motion = MaterialTheme.motionScheme
+                val content by
+                    animateColorAsState(
+                        if (chosen) colors.onPrimary else colors.onSurface,
+                        motion.defaultEffectsSpec(),
+                        label = "categoryContent",
+                    )
+                val container by
+                    animateColorAsState(
+                        if (chosen) colors.primary else colors.surfaceContainerHigh,
+                        motion.defaultEffectsSpec(),
+                        label = "categoryContainer",
+                    )
+                val interaction = remember { MutableInteractionSource() }
+                Row(
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .clip(groupShape(GroupPlace.Inner, interaction))
+                            .background(container)
+                            .selectable(
+                                selected = chosen,
+                                interactionSource = interaction,
+                                indication = ripple(),
+                            ) {
+                                view.playSoundEffect(SoundEffectConstants.CLICK)
+                                onSelect(route)
+                            }
+                            .heightIn(min = 46.dp)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = content)
+                    Text(
+                        text = stringResource(title),
+                        modifier = Modifier.padding(start = 12.dp),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = content,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

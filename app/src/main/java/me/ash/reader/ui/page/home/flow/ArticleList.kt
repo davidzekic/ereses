@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.GroupPlace
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -56,6 +57,7 @@ fun LazyListScope.ArticleList(
                             articleWithFeed = item.articleWithFeed,
                             isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
                             featured = featured,
+                            place = pagingItems.placeOf(index),
                             onClick = { onClick(it, index) },
                             isSwipeEnabled = isSwipeEnabled,
                             isMenuEnabled = isMenuEnabled,
@@ -93,6 +95,7 @@ fun LazyListScope.ArticleList(
                     if (collapsed) continue
                     // The rest of a row is drawn with its first article.
                     if (inDay++ % columns != 0) continue
+                    val firstRow = inDay <= columns
                     item(key = key(item), contentType = contentType(item)) {
                         val card: @Composable (ArticleFlowItem.Article, Int) -> Unit =
                             { cardItem, cardIndex ->
@@ -101,6 +104,13 @@ fun LazyListScope.ArticleList(
                                     articleWithFeed = cardItem.articleWithFeed,
                                     isUnread = diffMap[article.id]?.isUnread ?: article.isUnread,
                                     featured = featured,
+                                    place =
+                                        pagingItems.placeOf(
+                                            index = cardIndex,
+                                            columns = columns,
+                                            column = cardIndex - index,
+                                            firstRow = firstRow,
+                                        ),
                                     onClick = { onClick(it, cardIndex) },
                                     isSwipeEnabled = isSwipeEnabled,
                                     isMenuEnabled = isMenuEnabled,
@@ -119,7 +129,7 @@ fun LazyListScope.ArticleList(
                         if (columns == 1) {
                             Box(Modifier.animateItem()) { card(item, index) }
                         } else {
-                            Row(Modifier.animateItem().padding(horizontal = 10.dp)) {
+                            Row(Modifier.animateItem()) {
                                 var more = true
                                 for (column in 0 until columns) {
                                     val other = index + column
@@ -159,6 +169,26 @@ fun LazyListScope.ArticleList(
             }
         }
     }
+}
+
+/**
+ * The place of the article at [index] in the group of its day. In rows of [columns] it stands in
+ * [column], and [firstRow] says whether its row is the one under the date.
+ */
+private fun LazyPagingItems<ArticleFlowItem>.placeOf(
+    index: Int,
+    columns: Int = 1,
+    column: Int = 0,
+    firstRow: Boolean = index == 0 || peek(index - 1) !is ArticleFlowItem.Article,
+): GroupPlace {
+    fun isArticle(at: Int) = at < itemCount && peek(at) is ArticleFlowItem.Article
+    return GroupPlace(
+        top = firstRow,
+        // Something is under it only if the day goes on for a whole row more.
+        bottom = !(1..columns).all { isArticle(index + it) },
+        start = column == 0,
+        end = column == columns - 1 || !isArticle(index + 1),
+    )
 }
 
 /** Where [ArticleList] puts the article at [index], given folded days and the cards in a row. */

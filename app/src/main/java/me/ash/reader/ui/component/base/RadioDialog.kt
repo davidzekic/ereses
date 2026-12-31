@@ -1,9 +1,11 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,7 +52,7 @@ fun RadioDialog(
             )
         },
         text = {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(GroupGap)) {
                 if (description != null) {
                     item {
                         Text(text = description)
@@ -60,12 +62,10 @@ fun RadioDialog(
                     }
                 }
                 itemsIndexed(options) { index, option ->
-                    val top = if (index == 0) 24.dp else 6.dp
-                    val bottom = if (index == options.lastIndex) 24.dp else 6.dp
                     Row(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .clip(SmoothCornerShape(top, top, bottom, bottom))
+                                .clip(groupShape(GroupPlace.of(index, options.size)))
                                 .background(
                                     if (option.selected) {
                                         MaterialTheme.colorScheme.primaryContainer

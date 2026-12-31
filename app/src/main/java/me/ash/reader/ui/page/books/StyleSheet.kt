@@ -16,7 +16,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import me.ash.reader.ui.theme.ShapeTop32
+import me.ash.reader.ui.theme.SheetShape
 
 /**
  * Keeps what is left of a scroll past the end of the page from the sheet, which would otherwise be
@@ -38,7 +38,7 @@ fun StyleSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = ShapeTop32,
+        shape = SheetShape,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         // The sheet stops short of the status bar, so the page must not leave room for it.

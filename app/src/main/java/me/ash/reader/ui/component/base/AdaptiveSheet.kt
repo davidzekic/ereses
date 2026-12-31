@@ -25,7 +25,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.page.reader.SidePanel
-import me.ash.reader.ui.theme.ShapeTop32
+import me.ash.reader.ui.theme.SheetShape
 
 /** A bottom sheet, or a panel from the right on a phone on its side. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,7 +34,12 @@ fun AdaptiveSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> 
     if (isPhoneLandscape()) {
         PanelDialog(onDismiss = onDismiss) { Column(content = content) }
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss, shape = ShapeTop32, content = content)
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            shape = SheetShape,
+            containerColor = SheetColor,
+            content = content,
+        )
     }
 }
 
@@ -42,7 +47,7 @@ fun AdaptiveSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> 
 @Composable
 fun PanelDialog(
     onDismiss: () -> Unit,
-    color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    color: Color = SheetColor,
     content: @Composable () -> Unit,
 ) {
     Dialog(

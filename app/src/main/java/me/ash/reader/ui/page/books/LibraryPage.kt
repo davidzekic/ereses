@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.theme.PillShape
+import me.ash.reader.ui.theme.NestedShape
+import me.ash.reader.ui.component.base.ScreenTitleStyle
+import me.ash.reader.ui.component.base.AppIconButton
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -150,7 +154,7 @@ fun LibraryPage(
         floatingActionButton = {
             FloatingActionButton(
                 elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-                shape = SmoothCornerShape(22.dp),
+                shape = PillShape,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 onClick = addBook,
@@ -164,7 +168,7 @@ fun LibraryPage(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BookButton(
+                AppIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     description = stringResource(R.string.back),
                     onClick = onBack,
@@ -173,7 +177,7 @@ fun LibraryPage(
                 Column {
                     Text(
                         text = stringResource(R.string.books),
-                        style = BookHeroStyle,
+                        style = ScreenTitleStyle,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     books?.let {
@@ -311,7 +315,7 @@ private fun BookOnShelf(
                 Modifier.fillMaxWidth()
                     .aspectRatio(CoverRatio)
                     // Clipped here too, so the press does not show square corners.
-                    .clip(SmoothCornerShape(20.dp))
+                    .clip(NestedShape)
                     .combinedClickable(onClick = onOpen, onLongClick = onOptions),
         )
         Spacer(Modifier.height(10.dp))
@@ -355,7 +359,7 @@ private fun Shelf(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BookButton(
+            AppIconButton(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                 description = stringResource(R.string.back),
                 onClick = onBack,
@@ -363,7 +367,7 @@ private fun Shelf(
             Spacer(Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.books),
-                style = BookHeroStyle,
+                style = ScreenTitleStyle,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.width(12.dp))
@@ -378,11 +382,11 @@ private fun Shelf(
             if (importing) {
                 LoadingIndicator()
             } else {
-                BookButton(
+                AppIconButton(
                     icon = Icons.Rounded.Add,
                     description = stringResource(R.string.add_book),
                     container = MaterialTheme.colorScheme.primary,
-                    content = MaterialTheme.colorScheme.onPrimary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     onClick = onAdd,
                 )
             }

@@ -1,6 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
-import me.ash.reader.ui.theme.Shape32
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -144,7 +144,7 @@ fun BoxScope.PullToSyncIndicator(
             }
             .size(48.dp),
         color = MaterialTheme.colorScheme.primaryFixedDim,
-        shape = Shape32) {
+        shape = CardShape) {
         Box(
             modifier = Modifier, contentAlignment = Alignment.Center
         ) {

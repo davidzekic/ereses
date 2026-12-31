@@ -1,5 +1,7 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
@@ -12,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import me.ash.reader.ui.interaction.rememberPressShape
 
 enum class DialogButtonRole {
     Confirm,
@@ -33,7 +34,7 @@ fun DialogButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = rememberPressShape(interactionSource, rest = 28.dp, pressed = 14.dp)
+    val shape = rememberControlShape(interactionSource, 56.dp)
     val fullWidth = modifier.fillMaxWidth().heightIn(min = 56.dp)
     when (LocalDialogButtonRole.current) {
         DialogButtonRole.Confirm ->

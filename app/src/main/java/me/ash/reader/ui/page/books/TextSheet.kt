@@ -1,6 +1,13 @@
 package me.ash.reader.ui.page.books
 
-import me.ash.reader.ui.theme.ShapeTop32
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.theme.CardShape
+import me.ash.reader.ui.component.base.SheetColor
+import me.ash.reader.ui.theme.SheetShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +49,8 @@ import me.ash.reader.ui.component.reader.textHorizontalPadding
 fun TextSheet(onMore: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        shape = ShapeTop32,
+        shape = SheetShape,
+        containerColor = SheetColor,
         scrimColor = Color.Transparent,
     ) {
         TextSettings(onMore)
@@ -59,43 +67,48 @@ fun TextSettings(onMore: () -> Unit, modifier: Modifier = Modifier) {
     val landscape = isLandscape()
 
     Column(
-        modifier = modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-            Setting(
-                title = stringResource(R.string.line_height_multiple),
-                value = LocalReadingTextLineHeight.current,
-                range = 0.8f..2f,
-                step = 0.1f,
-                label = { "%.1f".format(it) },
-            ) {
-                ReadingTextLineHeightPreference.put(context, scope, it)
-                markCustom()
-            }
-            Setting(
-                title = stringResource(R.string.font_size),
-                value = LocalReadingTextFontSize.current.toFloat(),
-                range = 14f..36f,
-                step = 1f,
-                label = { "${it.roundToInt()}pt" },
-            ) {
-                ReadingTextFontSizePreference.put(context, scope, it.roundToInt())
-                markCustom()
-            }
-            Setting(
-                title = stringResource(R.string.horizontal_padding),
-                value = textHorizontalPadding().toFloat(),
-                range = if (landscape) 0f..160f else 0f..48f,
-                step = if (landscape) 8f else 4f,
-                label = { "${it.roundToInt()}dp" },
-            ) {
-                if (landscape) {
-                    ReadingTextLandscapePaddingPreference.put(context, scope, it.roundToInt())
-                } else {
-                    ReadingTextHorizontalPaddingPreference.put(context, scope, it.roundToInt())
+        Column(
+            modifier = Modifier.clip(CardShape),
+            verticalArrangement = Arrangement.spacedBy(GroupGap),
+        ) {
+                Setting(
+                    title = stringResource(R.string.line_height_multiple),
+                    value = LocalReadingTextLineHeight.current,
+                    range = 0.8f..2f,
+                    step = 0.1f,
+                    label = { "%.1f".format(it) },
+                ) {
+                    ReadingTextLineHeightPreference.put(context, scope, it)
+                    markCustom()
                 }
-                markCustom()
-            }
+                Setting(
+                    title = stringResource(R.string.font_size),
+                    value = LocalReadingTextFontSize.current.toFloat(),
+                    range = 14f..36f,
+                    step = 1f,
+                    label = { "${it.roundToInt()}pt" },
+                ) {
+                    ReadingTextFontSizePreference.put(context, scope, it.roundToInt())
+                    markCustom()
+                }
+                Setting(
+                    title = stringResource(R.string.horizontal_padding),
+                    value = textHorizontalPadding().toFloat(),
+                    range = if (landscape) 0f..160f else 0f..48f,
+                    step = if (landscape) 8f else 4f,
+                    label = { "${it.roundToInt()}dp" },
+                ) {
+                    if (landscape) {
+                        ReadingTextLandscapePaddingPreference.put(context, scope, it.roundToInt())
+                    } else {
+                        ReadingTextHorizontalPaddingPreference.put(context, scope, it.roundToInt())
+                    }
+                    markCustom()
+                }
+        }
             TextButton(onClick = onMore, modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(R.string.reading_page))
             }
@@ -112,7 +125,12 @@ private fun Setting(
     onChange: (Float) -> Unit,
 ) {
     var position by remember(value) { mutableFloatStateOf(value) }
-    Column {
+    Column(
+        modifier =
+            Modifier.clip(groupShape(GroupPlace.Inner))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
+    ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(label(position), style = MaterialTheme.typography.labelLarge)

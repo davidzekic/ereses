@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.component.base.ButtonSize
+import me.ash.reader.ui.theme.PillShape
 import me.ash.reader.ui.motion.backProgress
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -110,7 +112,6 @@ import kotlinx.coroutines.launch
 import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.LocalNewVersionNumber
 import me.ash.reader.infrastructure.preference.LocalSkipVersionNumber
-import me.ash.reader.ui.component.base.HeroTitle
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.base.ScrollWindow
@@ -139,8 +140,8 @@ private fun CornerButton(
             view.playSoundEffect(android.view.SoundEffectConstants.CLICK)
             onClick()
         },
-        modifier = Modifier.size(56.dp),
-        shape = me.ash.reader.ui.theme.SmoothCornerShape(20.dp),
+        modifier = Modifier.size(ButtonSize),
+        shape = PillShape,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.surface,
     ) {

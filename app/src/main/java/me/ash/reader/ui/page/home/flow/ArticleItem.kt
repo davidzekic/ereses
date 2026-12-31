@@ -1,5 +1,14 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.ui.graphics.graphicsLayer
+import me.ash.reader.ui.component.base.MenuItem
+import me.ash.reader.ui.component.base.MenuGroup
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.theme.groupPadding
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.NestedShape
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.material.icons.rounded.WatchLater
@@ -57,7 +66,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -95,7 +103,7 @@ import me.ash.reader.ui.component.swipe.SwipeAction
 import me.ash.reader.ui.component.swipe.SwipeableActionsBox
 import me.ash.reader.ui.ext.requiresBidi
 import me.ash.reader.ui.page.home.fullSubtitle
-import me.ash.reader.ui.theme.Shape20
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.theme.applyTextDirection
 
 private const val TAG = "ArticleItem"
@@ -106,6 +114,7 @@ fun ArticleItem(
     articleWithFeed: ArticleWithFeed,
     isUnread: Boolean = articleWithFeed.article.isUnread,
     featured: Boolean = false,
+    place: GroupPlace = GroupPlace(),
     onClick: (ArticleWithFeed) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -127,6 +136,7 @@ fun ArticleItem(
         isReadLater = article.isReadLater,
         isUnread = isUnread,
         featured = featured,
+        place = place,
         onClick = { onClick(articleWithFeed) },
         onLongClick = onLongClick,
     )
@@ -147,13 +157,14 @@ fun ArticleItem(
     isReadLater: Boolean = false,
     isUnread: Boolean = false,
     featured: Boolean = false,
+    place: GroupPlace = GroupPlace(),
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
     if (isPhoneLandscape()) {
         CompactArticleItem(
             modifier, feedName, feedIconUrl, title, shortDescription, timeString, imgData,
-            isStarred, isReadLater, isUnread, onClick, onLongClick,
+            isStarred, isReadLater, isUnread, place, onClick, onLongClick,
         )
         return
     }
@@ -182,8 +193,8 @@ fun ArticleItem(
     Column(
         modifier =
             modifier
-                .padding(horizontal = 16.dp, vertical = 6.dp)
-                .clip(rememberPressShape(interactionSource, rest = CardRadius, pressed = 16.dp))
+                .groupPadding(place)
+                .clip(groupShape(place, interactionSource))
                 .background(if (isFeatured) colors.primaryContainer else colors.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interactionSource,
@@ -191,14 +202,17 @@ fun ArticleItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .alpha(
-                    when (articleListReadIndicator) {
-                        FlowArticleReadIndicatorPreference.None -> 1f
-                        FlowArticleReadIndicatorPreference.AllRead -> if (isUnread) 1f else 0.55f
-                        FlowArticleReadIndicatorPreference.ExcludingStarred ->
-                            if (isUnread || isStarred) 1f else 0.55f
-                    }
-                )
+                // A layer that stays: added and removed with the read mark, as Modifier.alpha
+                // does it at 1, it took the card's background with it until the next redraw.
+                .graphicsLayer {
+                    alpha =
+                        when (articleListReadIndicator) {
+                            FlowArticleReadIndicatorPreference.None -> 1f
+                            FlowArticleReadIndicatorPreference.AllRead -> if (isUnread) 1f else 0.55f
+                            FlowArticleReadIndicatorPreference.ExcludingStarred ->
+                                if (isUnread || isStarred) 1f else 0.55f
+                        }
+                }
     ) {
         val contentColor = if (isFeatured) colors.onPrimaryContainer else colors.onSurface
         val subColor = if (isFeatured) colors.onPrimaryContainer.copy(alpha = 0.75f) else colors.onSurfaceVariant
@@ -407,6 +421,7 @@ private fun CompactArticleItem(
     isStarred: Boolean,
     isReadLater: Boolean,
     isUnread: Boolean,
+    place: GroupPlace,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
@@ -428,8 +443,8 @@ private fun CompactArticleItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 6.dp)
-                .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
+                .groupPadding(place)
+                .clip(groupShape(place, interaction))
                 .background(colors.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interaction,
@@ -437,21 +452,23 @@ private fun CompactArticleItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .alpha(
-                    when {
-                        readIndicator == FlowArticleReadIndicatorPreference.None -> 1f
-                        readIndicator == FlowArticleReadIndicatorPreference.ExcludingStarred &&
-                            isStarred -> 1f
-                        isUnread -> 1f
-                        else -> 0.55f
-                    }
-                )
+                // A layer that stays, as in the upright card.
+                .graphicsLayer {
+                    alpha =
+                        when {
+                            readIndicator == FlowArticleReadIndicatorPreference.None -> 1f
+                            readIndicator == FlowArticleReadIndicatorPreference.ExcludingStarred &&
+                                isStarred -> 1f
+                            isUnread -> 1f
+                            else -> 0.55f
+                        }
+                }
                 .padding(10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (showImage) {
             RYAsyncImage(
-                modifier = Modifier.size(64.dp).clip(SmoothCornerShape(14.dp)),
+                modifier = Modifier.size(64.dp).clip(NestedShape),
                 data = imgData,
                 scale = Scale.FILL,
                 precision = Precision.INEXACT,
@@ -549,6 +566,7 @@ fun SwipeableArticleItem(
     articleWithFeed: ArticleWithFeed,
     isUnread: Boolean = articleWithFeed.article.isUnread,
     featured: Boolean = false,
+    place: GroupPlace = GroupPlace(),
     onClick: (ArticleWithFeed) -> Unit = {},
     isSwipeEnabled: () -> Boolean = { false },
     isMenuEnabled: Boolean = true,
@@ -598,6 +616,7 @@ fun SwipeableArticleItem(
                 articleWithFeed = articleWithFeed,
                 isUnread = isUnread,
                 featured = featured,
+                place = place,
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
@@ -827,12 +846,28 @@ fun ArticleItemMenuContent(
 
     val readText = stringResource(if (isRead) R.string.mark_as_unread else R.string.mark_as_read)
 
-    // Quick actions as tiles, list-wide ones as a segmented group underneath.
-    Column(modifier = Modifier.width(264.dp).padding(horizontal = 8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Quick actions as tiles with the rest under them, all one group.
+    val rows =
+        listOfNotNull(
+            Triple(
+                if (isReadLater) Icons.Rounded.WatchLater else Icons.Outlined.WatchLater,
+                if (isReadLater) R.string.remove_from_read_later else R.string.read_later,
+                onToggleReadLater,
+            ),
+            onMarkAboveAsRead?.let {
+                Triple(Icons.Rounded.ArrowUpward, R.string.mark_above_as_read, it)
+            },
+            onMarkBelowAsRead?.let {
+                Triple(Icons.Rounded.ArrowDownward, R.string.mark_below_as_read, it)
+            },
+        )
+    MenuGroup(Modifier.width(264.dp)) {
+        val last = rows.isEmpty()
+        Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) {
             QuickAction(
                 readImageVector,
                 stringResource(if (isRead) R.string.unread_action else R.string.read_action),
+                GroupPlace(bottom = last, end = false),
             ) {
                 onToggleRead(articleWithFeed)
                 onItemClick?.invoke()
@@ -840,60 +875,26 @@ fun ArticleItemMenuContent(
             QuickAction(
                 starImageVector,
                 stringResource(if (isStarred) R.string.unstar_action else R.string.star_action),
+                GroupPlace(bottom = last, start = false, end = onShare == null),
             ) {
                 onToggleStarred(articleWithFeed)
                 onItemClick?.invoke()
             }
             onShare?.let {
-                QuickAction(Icons.Rounded.Share, stringResource(R.string.share)) {
+                QuickAction(
+                    Icons.Rounded.Share,
+                    stringResource(R.string.share),
+                    GroupPlace(bottom = last, start = false),
+                ) {
                     it(articleWithFeed)
                     onItemClick?.invoke()
                 }
             }
         }
-
-        val rows =
-            listOfNotNull(
-                Triple(
-                    if (isReadLater) Icons.Rounded.WatchLater else Icons.Outlined.WatchLater,
-                    if (isReadLater) R.string.remove_from_read_later else R.string.read_later,
-                    onToggleReadLater,
-                ),
-                onMarkAboveAsRead?.let {
-                    Triple(Icons.Rounded.ArrowUpward, R.string.mark_above_as_read, it)
-                },
-                onMarkBelowAsRead?.let {
-                    Triple(Icons.Rounded.ArrowDownward, R.string.mark_below_as_read, it)
-                },
-            )
-        if (rows.isNotEmpty()) {
-            Column(
-                modifier = Modifier.padding(top = 8.dp).clip(SmoothCornerShape(20.dp)),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                rows.forEach { (icon, label, action) ->
-                    Surface(
-                        onClick = {
-                            action(articleWithFeed)
-                            onItemClick?.invoke()
-                        },
-                        shape = SmoothCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        Row(
-                            modifier =
-                                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
-                            Text(
-                                text = stringResource(label),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                        }
-                    }
-                }
+        rows.forEach { (icon, label, action) ->
+            MenuItem(icon, stringResource(label)) {
+                action(articleWithFeed)
+                onItemClick?.invoke()
             }
         }
     }

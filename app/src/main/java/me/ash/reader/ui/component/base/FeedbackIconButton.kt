@@ -55,7 +55,7 @@ fun FeedbackIconButton(
             onClick()
         }
         if (LocalInTopBar.current) {
-            BarButton(onClick = press, enabled = enabled) {
+            AppIconButton(onClick = press, enabled = enabled) {
                 Icon(
                     modifier = modifier,
                     imageVector = imageVector,

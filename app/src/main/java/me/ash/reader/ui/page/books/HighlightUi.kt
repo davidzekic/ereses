@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.books
 
+import androidx.compose.foundation.layout.offset
+import me.ash.reader.ui.theme.Spacing
+import me.ash.reader.ui.component.base.SheetTitle
+import me.ash.reader.ui.theme.CardShape
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,9 +145,9 @@ fun HighlightBar(
         modifier = modifier,
         content = {
             Surface(
-                shape = SmoothCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = PillShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -245,6 +250,10 @@ fun HighlightEditor(
                 .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        SheetTitle(
+            stringResource(R.string.highlight_note),
+            Modifier.offset(x = -Spacing.xl),
+        )
         Quote(highlight)
         Row {
             HighlightColors.indices.forEach {
@@ -259,7 +268,7 @@ fun HighlightEditor(
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
             placeholder = { Text(stringResource(R.string.highlight_note_hint)) },
-            shape = SmoothCornerShape(16.dp),
+            shape = CardShape,
             colors =
                 TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent,

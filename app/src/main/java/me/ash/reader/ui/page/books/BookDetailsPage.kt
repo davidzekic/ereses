@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.books
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import me.ash.reader.ui.theme.groupShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.theme.CardShape
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -136,14 +141,14 @@ fun BookDetailsPage(
         LazyColumn(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
-            items(rows) { (label, value) ->
+            itemsIndexed(rows) { index, (label, value) ->
                 Column(
                     modifier =
                         Modifier.fillMaxWidth()
-                            .clip(SmoothCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .clip(groupShape(GroupPlace.of(index, rows.size)))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .padding(16.dp)
                 ) {
                     Text(

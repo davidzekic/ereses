@@ -446,4 +446,7 @@
     <string name="highlight_pink">Розе</string>
     <string name="highlight_purple">Љубичаста</string>
     <string name="highlight_failed">Овај избор није могуће означити</string>
+    <string name="color_white">Бела</string>
+    <string name="color_grey">Сива</string>
+    <string name="color_black">Црна</string>
 </resources>

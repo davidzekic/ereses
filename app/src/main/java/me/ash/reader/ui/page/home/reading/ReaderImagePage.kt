@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.component.base.MenuItem
+import me.ash.reader.ui.component.base.MenuGroup
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import android.Manifest
 import android.content.pm.PackageManager
@@ -19,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -147,25 +149,24 @@ fun ReaderImageViewer(
                         shadowElevation = 0.dp,
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
-                        shape = SmoothCornerShape(20.dp),
+                        shape = CardShape,
                     ) {
-                        DropdownMenuItem(
-                            text = { Text(text = stringResource(id = R.string.save)) },
-                            onClick = {
-                                val isStoragePermissionGranted =
-                                    ContextCompat.checkSelfPermission(
-                                        context,
-                                        Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                                    ) == PackageManager.PERMISSION_GRANTED
+                        MenuGroup {
+                            MenuItem(icon = null, text = stringResource(id = R.string.save)) {
+                                    val isStoragePermissionGranted =
+                                        ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                                        ) == PackageManager.PERMISSION_GRANTED
 
-                                if (Build.VERSION.SDK_INT > 28 || isStoragePermissionGranted) {
-                                    onDownloadImage(imageData.imageUrl)
-                                } else {
-                                    launcher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                }
-                                expanded = false
-                            },
-                        )
+                                    if (Build.VERSION.SDK_INT > 28 || isStoragePermissionGranted) {
+                                        onDownloadImage(imageData.imageUrl)
+                                    } else {
+                                        launcher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                    }
+                                    expanded = false
+                            }
+                        }
                     }
                     IconButton(
                         onClick = { expanded = true },

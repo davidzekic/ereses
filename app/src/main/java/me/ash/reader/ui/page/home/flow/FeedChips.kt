@@ -1,5 +1,12 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import me.ash.reader.ui.theme.connectedShape
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.NestedRadius
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.domain.model.feed.Feed
 import me.ash.reader.ui.component.FeedIcon
-import me.ash.reader.ui.interaction.rememberPressShape
 
 /** The feeds of the shown group: tap narrows the list to one feed, long press opens its options. */
 @Composable
@@ -85,24 +91,26 @@ fun FeedChips(
         // can be left at the width of the previous one, with the rest of the chips cut off.
         modifier =
             if (clipAtCards)
-                modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(SmoothCornerShape(18.dp))
+                modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(PillShape)
             else modifier.fillMaxWidth(),
         state = state,
         contentPadding = PaddingValues(horizontal = if (clipAtCards) 0.dp else 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(GroupGap),
     ) {
         item(key = "all") {
             FeedChip(
                 selected = marked == null,
+                place = GroupPlace(end = feeds.isEmpty()),
                 onClick = { onSelect(null) },
                 height = height,
             ) {
                 Text(stringResource(R.string.all), style = MaterialTheme.typography.titleSmall)
             }
         }
-        items(feeds, key = { it.id }) { feed ->
+        itemsIndexed(feeds, key = { _, it -> it.id }) { index, feed ->
             FeedChip(
                 selected = feed.id == marked,
+                place = GroupPlace(start = false, end = index == feeds.lastIndex),
                 onClick = { onSelect(feed) },
                 onLongClick = { onLongClick(feed) },
                 height = height,
@@ -138,6 +146,7 @@ class FeedChipsMemory {
 @Composable
 internal fun FeedChip(
     selected: Boolean,
+    place: GroupPlace,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     height: Dp = 48.dp,
@@ -145,8 +154,7 @@ internal fun FeedChip(
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
-    val shape =
-        rememberPressShape(interactionSource, rest = if (selected) 14.dp else 18.dp, pressed = 12.dp)
+    val shape = connectedShape(place, height, interactionSource)
     val motion = MaterialTheme.motionScheme
     val container by
         animateColorAsState(

@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.settings
 
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.theme.GroupInnerRadius
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -18,7 +21,7 @@ import me.ash.reader.ui.theme.SmoothCornerShape
 val LocalInSettingsGroup = staticCompositionLocalOf { false }
 
 /** Radius of an item's corners inside a group; the group's own clip supplies the outer corners. */
-val SettingsGroupInnerRadius = 6.dp
+val SettingsGroupInnerRadius = GroupInnerRadius
 
 /**
  * M3 Expressive segmented list: items sit 2dp apart and the group is clipped with the large smooth
@@ -31,8 +34,8 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScop
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clip(SmoothCornerShape(CardRadius)),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+                .clip(CardShape),
+        verticalArrangement = Arrangement.spacedBy(GroupGap),
     ) {
         CompositionLocalProvider(LocalInSettingsGroup provides true) { content() }
     }

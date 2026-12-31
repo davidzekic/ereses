@@ -1,6 +1,7 @@
 package me.ash.reader.ui.page.settings.tips
 
-import me.ash.reader.ui.theme.ShapeTop32
+import me.ash.reader.ui.component.base.SheetColor
+import me.ash.reader.ui.theme.SheetShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
@@ -38,7 +39,8 @@ fun SponsorDialog(modifier: Modifier = Modifier, onDismissRequest: () -> Unit) {
     ModalBottomSheet(
         modifier = modifier,
         onDismissRequest = onDismissRequest,
-        shape = ShapeTop32,
+        shape = SheetShape,
+            containerColor = SheetColor,
     ) {
         SponsorDialogContent()
     }

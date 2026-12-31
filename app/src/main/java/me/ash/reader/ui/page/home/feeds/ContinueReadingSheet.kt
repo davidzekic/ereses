@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.page.books.SheetOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import me.ash.reader.ui.component.base.AdaptiveSheet
@@ -63,31 +64,33 @@ fun ContinueReadingSheet(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (link != null) {
-                SheetOption(Icons.Rounded.OpenInBrowser, stringResource(R.string.open_in_browser)) {
-                    then { runCatching { uriHandler.openUri(link) } }
-                }
-                SheetOption(Icons.Rounded.Share, stringResource(R.string.share)) {
-                    then {
-                        val send =
-                            Intent(Intent.ACTION_SEND)
-                                .setType("text/plain")
-                                .putExtra(Intent.EXTRA_TEXT, link)
-                        context.startActivity(Intent.createChooser(send, null))
+            SheetOptions {
+                if (link != null) {
+                    SheetOption(Icons.Rounded.OpenInBrowser, stringResource(R.string.open_in_browser)) {
+                        then { runCatching { uriHandler.openUri(link) } }
+                    }
+                    SheetOption(Icons.Rounded.Share, stringResource(R.string.share)) {
+                        then {
+                            val send =
+                                Intent(Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(Intent.EXTRA_TEXT, link)
+                            context.startActivity(Intent.createChooser(send, null))
+                        }
+                    }
+                } else {
+                    SheetOption(Icons.AutoMirrored.Rounded.LibraryBooks, stringResource(R.string.books)) {
+                        then(onOpenLibrary)
                     }
                 }
-            } else {
-                SheetOption(Icons.AutoMirrored.Rounded.LibraryBooks, stringResource(R.string.books)) {
-                    then(onOpenLibrary)
+                if (onStop != null) {
+                    SheetOption(Icons.Rounded.Stop, stringResource(R.string.stop_reading_aloud)) {
+                        then(onStop)
+                    }
                 }
-            }
-            if (onStop != null) {
-                SheetOption(Icons.Rounded.Stop, stringResource(R.string.stop_reading_aloud)) {
-                    then(onStop)
+                SheetOption(Icons.Rounded.Close, stringResource(R.string.remove_from_bar)) {
+                    then(onRemove)
                 }
-            }
-            SheetOption(Icons.Rounded.Close, stringResource(R.string.remove_from_bar)) {
-                then(onRemove)
             }
         }
     }

@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.page.reader.actionPlace
+import me.ash.reader.ui.page.reader.TextPanel
+import me.ash.reader.ui.page.reader.ReaderControls
 import me.ash.reader.ui.motion.givesWay
 import me.ash.reader.ui.motion.backProgress
 import me.ash.reader.ui.page.reader.AutoScrollBar
@@ -238,6 +241,7 @@ fun ReadingPage(
                 }
             val menu: @Composable () -> Unit = {
                 ArticleMenu(
+                    hasSearch = renderer == ReadingRendererPreference.WebView,
                     isUnread = readingUiState.isUnread,
                     isStarred = readingUiState.isStarred,
                     isReadLater = readingUiState.isReadLater,
@@ -267,34 +271,6 @@ fun ReadingPage(
                             )
                         }
 
-                        if (readerState.articleId != null && !landscape && !searching) {
-                            AnimatedVisibility(
-                                visible = isShowToolBar,
-                                modifier = Modifier.zIndex(1f),
-                                enter = slideInVertically { -it } + fadeIn(),
-                                exit = slideOutVertically { -it } + fadeOut(),
-                            ) {
-                                ReaderTopBar(
-                                    title = readerState.feedName,
-                                    place = readerState.title,
-                                    scrolled = showTopDivider,
-                                    onBack = { onNavAction(navigationAction) },
-                                    backIcon = backIcon,
-                                    backDescription = backDescription,
-                                    onClick = { bringToTop = true },
-                                    action = {
-                                        if (renderer == ReadingRendererPreference.WebView) {
-                                            ReaderActionButton(
-                                                icon = Icons.Rounded.Search,
-                                                description = stringResource(R.string.search_in_article),
-                                                onClick = { searching = true },
-                                            )
-                                        }
-                                        menu()
-                                    },
-                                )
-                            }
-                        }
                         if (searching) {
                             val back = backProgress(true) { endSearch() }
                             Box(Modifier.zIndex(1f).givesWay(back)) {
@@ -313,23 +289,6 @@ fun ReadingPage(
                                         wayBackTo = searchOrigin
                                     },
                                     onClose = { endSearch() },
-                                )
-                            }
-                        }
-
-                        if (wayBackTo >= 0 && !searching) {
-                            Box(
-                                Modifier.align(Alignment.BottomCenter)
-                                    .zIndex(1f)
-                                    .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
-                                    .padding(bottom = 96.dp)
-                            ) {
-                                WayBack(
-                                    onBack = {
-                                        endSearch()
-                                        wayBackRequest++
-                                    },
-                                    onDismiss = { wayBackTo = -1 },
                                 )
                             }
                         }
@@ -553,11 +512,6 @@ fun ReadingPage(
                                 ArticleButtons(
                                     isAutoScrolling = autoScrolling,
                                     onStyle = { textVisible = true },
-                                    // Upright, search is in the top bar; beside the list it stays here.
-                                    onSearch =
-                                        if (renderer == ReadingRendererPreference.WebView && landscape) {
-                                            { searching = true }
-                                        } else null,
                                     onAutoScroll = {
                                         autoScrolling = !autoScrolling
                                     },
@@ -621,41 +575,37 @@ fun ReadingPage(
                                 )
                             }
 
-                            if (landscape && !searching) {
-                                ReaderSideButtons(
-                                    visible = isShowToolBar,
-                                    title = readerState.feedName,
-                                    place = readerState.title,
-                                    onBack = { onNavAction(navigationAction) },
-                                    backIcon = backIcon,
-                                    backDescription = backDescription,
-                                    onClick = { bringToTop = true },
-                                    action = { menu() },
-                                )
-                                AnimatedVisibility(
-                                    visible = isShowToolBar,
-                                    modifier = Modifier.align(Alignment.CenterEnd).zIndex(1f),
-                                    enter = slideInHorizontally { it } + fadeIn(),
-                                    exit = slideOutHorizontally { it } + fadeOut(),
-                                ) {
-                                    ReaderRail { buttons() }
-                                }
-                            }
-                            AnimatedVisibility(
+                            ReaderControls(
                                 visible = isShowToolBar && !searching,
-                                modifier = Modifier.align(Alignment.BottomCenter).zIndex(1f),
-                                enter = slideInVertically { it } + fadeIn(),
-                                exit = slideOutVertically { it } + fadeOut(),
-                            ) {
-                                Column(
-                                    modifier =
-                                        Modifier.windowInsetsPadding(
-                                                WindowInsets.navigationBarsIgnoringVisibility
-                                            )
-                                            .padding(bottom = 8.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
+                                title = readerState.feedName,
+                                place = readerState.title,
+                                scrolled = showTopDivider,
+                                onBack = { onNavAction(navigationAction) },
+                                backIcon = backIcon,
+                                backDescription = backDescription,
+                                onTitleClick = { bringToTop = true },
+                                actions = {
+                                    if (renderer == ReadingRendererPreference.WebView) {
+                                        ReaderActionButton(
+                                            icon = Icons.Rounded.Search,
+                                            description = stringResource(R.string.search_in_article),
+                                            place = actionPlace(first = true, last = false),
+                                            onClick = { searching = true },
+                                        )
+                                    }
+                                    menu()
+                                },
+                                buttons = buttons,
+                                floating = {
+                                    if (wayBackTo >= 0) {
+                                        WayBack(
+                                            onBack = {
+                                                endSearch()
+                                                wayBackRequest++
+                                            },
+                                            onDismiss = { wayBackTo = -1 },
+                                        )
+                                    }
                                     if (autoScrolling) {
                                         AutoScrollBar(
                                             speed = autoScrollSpeed,
@@ -667,42 +617,19 @@ fun ReadingPage(
                                         )
                                     }
                                     player()
-                                    if (!landscape) ReaderBar { buttons() }
-                                }
-                            }
+                                },
+                            )
                         }
 
-                        if (landscape) {
-                            Box(Modifier.fillMaxSize().zIndex(2f)) {
-                                SidePanel(
-                                    visible = textVisible,
-                                    onDismiss = { textVisible = false },
-                                    scrim = Color.Transparent,
-                                ) {
-                                    Column(
-                                        Modifier.verticalScroll(rememberScrollState())
-                                            .padding(top = 16.dp)
-                                    ) {
-                                        TextSettings(
-                                            onMore = {
-                                                textVisible = false
-                                                styleVisible = true
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        TextPanel(
+                            visible = textVisible,
+                            onMore = {
+                                textVisible = false
+                                styleVisible = true
+                            },
+                            onDismiss = { textVisible = false },
+                        )
                     }
-            if (textVisible && !landscape) {
-                TextSheet(
-                    onMore = {
-                        textVisible = false
-                        styleVisible = true
-                    },
-                    onDismiss = { textVisible = false },
-                )
-            }
             if (showFullScreenImageViewer) {
 
                 ReaderImageViewer(

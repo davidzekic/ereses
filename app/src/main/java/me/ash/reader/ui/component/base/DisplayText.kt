@@ -9,12 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.em
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
 import me.ash.reader.ui.interaction.alphaIndicationClickable
 
 @Composable
@@ -38,28 +32,7 @@ fun DisplayText(
                 )
                 .fadeAtTop(restOffset = 16.dp)
     ) {
-        BasicText(
-            text = text,
-            style =
-                TextStyle(
-                    fontFamily = me.ash.reader.ui.theme.HeroFontFamily,
-                    color = MaterialTheme.colorScheme.primary,
-                    lineHeight = 1.em,
-                    lineHeightStyle =
-                        LineHeightStyle(
-                            alignment = LineHeightStyle.Alignment.Center,
-                            trim = LineHeightStyle.Trim.Both,
-                        ),
-                ),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            autoSize =
-                TextAutoSize.StepBased(
-                    minFontSize = if (inPane) 28.sp else 44.sp,
-                    maxFontSize = if (inPane) 40.sp else 96.sp,
-                    stepSize = 2.sp,
-                ),
-        )
+        PageTitle(text = text, small = inPane)
         RYExtensibleVisibility(visible = desc.isNotEmpty()) {
             Text(
                 text = desc,

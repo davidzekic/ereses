@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.foundation.background
@@ -60,7 +61,7 @@ fun ReadingTitlePage(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp)
-                            .clip(SmoothCornerShape(CardRadius))
+                            .clip(CardShape)
                             .background(
                                 MaterialTheme.colorScheme.inverseOnSurface
                                         onLight MaterialTheme.colorScheme.surface.copy(0.7f)
