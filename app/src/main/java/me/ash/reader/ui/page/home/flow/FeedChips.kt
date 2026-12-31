@@ -154,7 +154,7 @@ internal fun FeedChip(
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = connectedShape(place, height, selected, interactionSource)
+    val shape = connectedShape(place, height, interactionSource)
     val motion = MaterialTheme.motionScheme
     val container by
         animateColorAsState(

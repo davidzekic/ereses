@@ -385,12 +385,19 @@ private fun ContentsChip(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
     Text(
         text = text,
         modifier =
-            Modifier.clip(connectedShape(place, 40.dp, selected))
+            Modifier.clip(connectedShape(place, 40.dp, interaction))
                 .background(if (selected) colors.primary else colors.surfaceContainerHighest)
-                .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                .selectable(
+                    selected = selected,
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    role = Role.Tab,
+                    onClick = onClick,
+                )
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         style = MaterialTheme.typography.labelLarge,
         color = if (selected) colors.onPrimary else colors.onSurface,

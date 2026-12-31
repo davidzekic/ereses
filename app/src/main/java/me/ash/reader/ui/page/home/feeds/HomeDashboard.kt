@@ -570,7 +570,7 @@ fun HomeFilterChips(
                 modifier =
                     Modifier.weight(weight)
                         .height(40.dp)
-                        .clip(connectedShape(place, 40.dp, selected, interaction))
+                        .clip(connectedShape(place, 40.dp, interaction))
                         .background(container)
                         .selectable(
                             selected = selected,

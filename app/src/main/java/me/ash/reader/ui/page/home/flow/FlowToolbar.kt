@@ -152,9 +152,9 @@ fun FlowToolbar(
                 contentPadding = PaddingValues(horizontal = if (vertical) 0.dp else 16.dp),
                 shapes =
                     ToggleButtonDefaults.shapes(
-                        shape = connectedShape(place, 56.dp, selected = false),
-                        pressedShape = connectedShape(place, 56.dp, selected = false),
-                        checkedShape = PillShape,
+                        shape = connectedShape(place, 56.dp),
+                        pressedShape = PillShape,
+                        checkedShape = connectedShape(place, 56.dp),
                     ),
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(

@@ -1,5 +1,11 @@
 package me.ash.reader.ui.page.reader
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.animation.animateColorAsState
 import me.ash.reader.ui.page.books.TextSheet
 import me.ash.reader.ui.page.books.TextSettings
 import me.ash.reader.ui.component.reader.isLandscape
@@ -65,9 +71,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
@@ -195,24 +199,34 @@ fun ReaderBarButton(
     enabled: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    FilledIconToggleButton(
-        modifier = Modifier.size(ButtonSize),
-        interactionSource = interaction,
-        checked = checked,
-        onCheckedChange = { onClick() },
-        enabled = enabled,
-        shape = rememberControlShape(interaction),
-        colors =
-            IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .38f),
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+    val colors = MaterialTheme.colorScheme
+    val content by
+        animateColorAsState(
+            if (checked) colors.onPrimary else colors.onPrimaryContainer,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "barButton",
+        )
+    Box(
+        modifier =
+            Modifier.barSegment(interaction, checked)
+                .size(ButtonSize)
+                .clip(CircleShape)
+                .toggleable(
+                    value = checked,
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    onValueChange = { onClick() },
+                ),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(24.dp))
+        Icon(
+            icon,
+            contentDescription = description,
+            modifier = Modifier.size(24.dp),
+            tint = if (enabled) content else content.copy(alpha = .38f),
+        )
     }
 }
 

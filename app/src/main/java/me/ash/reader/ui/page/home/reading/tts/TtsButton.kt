@@ -1,8 +1,9 @@
 package me.ash.reader.ui.page.home.reading.tts
 
+import androidx.compose.foundation.shape.CircleShape
+import me.ash.reader.ui.page.reader.barSegment
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import me.ash.reader.ui.component.base.rememberControlShape
 import me.ash.reader.ui.component.base.ButtonSize
 import me.ash.reader.ui.theme.CardShape
 import androidx.compose.ui.text.style.TextAlign
@@ -104,8 +105,9 @@ fun TtsButton(
     Box(
         modifier =
             modifier
+                .barSegment(interaction)
                 .size(ButtonSize)
-                .clip(rememberControlShape(interaction))
+                .clip(CircleShape)
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = ripple(),

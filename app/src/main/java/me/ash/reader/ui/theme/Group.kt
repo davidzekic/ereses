@@ -81,26 +81,17 @@ fun Modifier.groupPadding(place: GroupPlace): Modifier =
 
 /**
  * The shape of a button in a connected row or column of [height]: round at the ends of the group,
- * tight where it meets the next one, and round all over once [selected].
+ * tight where it meets the next one, and round all over only while it is held. Being chosen changes
+ * its color, never its shape.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun connectedShape(
-    place: GroupPlace,
-    height: Dp,
-    selected: Boolean,
-    interaction: InteractionSource? = null,
-): Shape {
+fun connectedShape(place: GroupPlace, height: Dp, interaction: InteractionSource? = null): Shape {
     val pressed = interaction?.collectIsPressedAsState()?.value == true
     val outer = height / 2
     val inner: Dp by
         animateDpAsState(
-            targetValue =
-                when {
-                    selected -> outer
-                    pressed -> GroupInnerRadius / 2
-                    else -> GroupInnerRadius
-                },
+            targetValue = if (pressed) outer else GroupInnerRadius,
             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
             label = "connectedShape",
         )
