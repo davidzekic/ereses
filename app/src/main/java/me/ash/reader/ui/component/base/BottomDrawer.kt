@@ -1,5 +1,7 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.ui.graphics.graphicsLayer
+import me.ash.reader.ui.motion.backProgress
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,20 +59,26 @@ fun BottomDrawer(
         }
         return
     }
-    androidx.compose.material.ModalBottomSheetLayout(
-        modifier = modifier,
-        sheetShape = SmoothCornerShape(
+    val scope = rememberCoroutineScope()
+    val back = backProgress(drawerState.isVisible) { scope.launch { drawerState.hide() } }
+    val shape =
+        SmoothCornerShape(
             topStart = 28.0.dp,
             topEnd = 28.0.dp,
             bottomEnd = 0.0.dp,
             bottomStart = 0.0.dp
-        ),
+        )
+    androidx.compose.material.ModalBottomSheetLayout(
+        modifier = modifier,
+        sheetShape = shape,
         sheetState = drawerState,
-        sheetBackgroundColor = MaterialTheme.colorScheme.surface,
+        // The sheet paints itself, so that all of it gives way to the back gesture.
+        sheetBackgroundColor = Color.Transparent,
         sheetElevation = 0.dp,
         sheetContent = {
             Surface(
-                modifier = modifier,
+                modifier = modifier.graphicsLayer { translationY = back() * size.height * 0.3f },
+                shape = shape,
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 Row(

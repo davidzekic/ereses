@@ -1,6 +1,16 @@
 package me.ash.reader.ui.page.settings
 
-import me.ash.reader.ui.component.base.BarButton
+import me.ash.reader.ui.interaction.rememberPressShape
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.ScrollState
+import androidx.compose.animation.animateColorAsState
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,7 +34,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -49,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.ash.reader.R
+import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.LocalInPane
 import me.ash.reader.ui.component.base.LocalPaneRoot
 import me.ash.reader.ui.component.reader.isPhoneLandscape
@@ -81,6 +91,10 @@ fun settingsCategory(route: Any?): Route? =
 @Composable
 fun SettingsFrame(
     route: Route,
+    list: SettingsListState,
+    /** How the page beside the list comes and goes, apart from the list. */
+    contentModifier: Modifier,
+    modifier: Modifier = Modifier,
     onSelect: (Route) -> Unit,
     onBack: () -> Unit,
     content: @Composable () -> Unit,
@@ -91,7 +105,8 @@ fun SettingsFrame(
         modifier =
             if (!twoPane) Modifier.fillMaxSize()
             else
-                Modifier.fillMaxSize()
+                modifier
+                    .fillMaxSize()
                     .background(colors.surface)
                     .windowInsetsPadding(
                         WindowInsets.navigationBars
@@ -99,8 +114,9 @@ fun SettingsFrame(
                             .only(WindowInsetsSides.Horizontal)
                     )
     ) {
-        if (twoPane) Categories(settingsCategory(route), onSelect, onBack)
-        Box(Modifier.weight(1f).fillMaxHeight()) {
+        if (twoPane)
+            Categories(settingsCategory(route), list, onSelect, onBack)
+        Box(Modifier.weight(1f).fillMaxHeight().then(contentModifier)) {
             CompositionLocalProvider(
                 LocalInPane provides twoPane,
                 // The list beside it is the way out of a category's first page.
@@ -112,8 +128,22 @@ fun SettingsFrame(
     }
 }
 
+/** What the list of categories remembers from one page to the next. */
+class SettingsListState {
+    var marked by mutableStateOf<Route?>(null)
+    val scroll = ScrollState(0)
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Categories(selected: Route?, onSelect: (Route) -> Unit, onBack: () -> Unit) {
+private fun Categories(
+    selected: Route?,
+    state: SettingsListState,
+    onSelect: (Route) -> Unit,
+    onBack: () -> Unit,
+) {
+    // Starts from what was marked before and moves on, so the mark is seen to change.
+    LaunchedEffect(selected) { state.marked = selected }
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
     val entries =
@@ -130,23 +160,23 @@ private fun Categories(selected: Route?, onSelect: (Route) -> Unit, onBack: () -
             Modifier.width(272.dp)
                 .fillMaxHeight()
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 4.dp, end = 8.dp, bottom = 8.dp),
+                .verticalScroll(state.scroll)
+                .padding(start = 12.dp, end = 8.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
-            modifier = Modifier.padding(bottom = 6.dp),
+            modifier = Modifier.padding(bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BarButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                )
-            }
+            FeedbackIconButton(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+                tint = colors.onSurface,
+                onClick = onBack,
+            )
             Text(
                 text = stringResource(R.string.settings),
-                modifier = Modifier.padding(start = 12.dp),
+                modifier = Modifier.padding(start = 8.dp),
                 style =
                     MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = HeroFontFamily,
@@ -156,23 +186,37 @@ private fun Categories(selected: Route?, onSelect: (Route) -> Unit, onBack: () -
                 maxLines = 1,
             )
         }
-        // One block: round at its two ends, barely parted within.
-        entries.forEachIndexed { index, (route, title, icon) ->
-            val top = if (index == 0) 20.dp else 6.dp
-            val bottom = if (index == entries.lastIndex) 20.dp else 6.dp
-            val chosen = route == selected
-            val content = if (chosen) colors.onPrimary else colors.onSurface
+        entries.forEach { (route, title, icon) ->
+            val chosen = route == (state.marked ?: selected)
+            val motion = MaterialTheme.motionScheme
+            val content by
+                animateColorAsState(
+                    if (chosen) colors.onPrimary else colors.onSurface,
+                    motion.defaultEffectsSpec(),
+                    label = "categoryContent",
+                )
+            val container by
+                animateColorAsState(
+                    if (chosen) colors.primary else colors.surfaceContainerHigh,
+                    motion.defaultEffectsSpec(),
+                    label = "categoryContainer",
+                )
+            val interaction = remember { MutableInteractionSource() }
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
-                        .clip(SmoothCornerShape(top, top, bottom, bottom))
-                        .background(if (chosen) colors.primary else colors.surfaceContainerHigh)
-                        .selectable(selected = chosen) {
+                        .clip(rememberPressShape(interaction, rest = 18.dp, pressed = 10.dp))
+                        .background(container)
+                        .selectable(
+                            selected = chosen,
+                            interactionSource = interaction,
+                            indication = ripple(),
+                        ) {
                             view.playSoundEffect(SoundEffectConstants.CLICK)
                             onSelect(route)
                         }
-                        .heightIn(min = 40.dp)
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                        .heightIn(min = 46.dp)
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = content)

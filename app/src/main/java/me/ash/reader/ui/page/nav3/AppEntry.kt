@@ -1,9 +1,15 @@
 package me.ash.reader.ui.page.nav3
 
+import me.ash.reader.ui.motion.backProgress
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.ui.graphics.graphicsLayer
+import me.ash.reader.ui.page.settings.SettingsListState
+import androidx.compose.runtime.remember
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
-import androidx.activity.compose.BackHandler
 import me.ash.reader.ui.page.settings.settingsCategory
 import me.ash.reader.ui.page.settings.SettingsFrame
 import me.ash.reader.ui.component.reader.isPhoneLandscape
@@ -65,18 +71,31 @@ import me.ash.reader.ui.page.settings.troubleshooting.TroubleshootingPage
 import me.ash.reader.ui.page.startup.StartupPage
 
 private const val INITIAL_OFFSET_FACTOR = 0.25f
+private const val SettingsPaneKey = "settingsPane"
 
 /**
  * Pages open from the right and close to the right. The direction comes from how deep the two pages
  * sit, because NavDisplay takes a page closed while it is still opening for another push.
  */
-private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageTransition(): ContentTransform {
+private fun <S : Scene<*>> AnimatedContentTransitionScope<S>.pageTransition(): ContentTransform {
     val closing = targetState.previousEntries.size < initialState.previousEntries.size
     val sign = if (closing) -1 else 1
     return materialSharedAxisXIn(
         initialOffsetX = { sign * (it * INITIAL_OFFSET_FACTOR).toInt() }
     ) togetherWith
         materialSharedAxisXOut(targetOffsetX = { -sign * (it * INITIAL_OFFSET_FACTOR).toInt() })
+}
+
+/**
+ * Between two settings pages the list stays where it is, and only the page beside it changes: the
+ * old one goes first, then the new one rises into place.
+ */
+private fun <S : Scene<*>> AnimatedContentTransitionScope<S>.paneSwap(): ContentTransform {
+    val within =
+        initialState.entries.lastOrNull()?.metadata?.containsKey(SettingsPaneKey) == true &&
+            targetState.entries.lastOrNull()?.metadata?.containsKey(SettingsPaneKey) == true
+    // Within them the page beside the list moves by itself, as its entry says.
+    return if (!within) pageTransition() else EnterTransition.None togetherWith ExitTransition.None
 }
 
 @OptIn(
@@ -112,23 +131,14 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
             backStack.add(category)
         }
     }
-    // The list of categories is on both ends of these, so they only fade.
-    val paneTransition =
+    val paneTransition: Map<String, Any> =
         if (!phoneOnItsSide) emptyMap()
         else
-            NavDisplay.transitionSpec { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) } +
-                NavDisplay.popTransitionSpec {
-                    fadeIn(tween(200)) togetherWith fadeOut(tween(200))
-                } +
-                NavDisplay.predictivePopTransitionSpec {
-                    fadeIn(tween(200)) togetherWith fadeOut(tween(200))
-                }
-    fun settingsEntry(route: Route, content: @Composable () -> Unit) =
-        NavEntry<NavKey>(route, metadata = paneTransition) {
-            val root = phoneOnItsSide && route == settingsCategory(route)
-            BackHandler(root) { leaveSettings() }
-            SettingsFrame(route, selectCategory, leaveSettings, content)
-        }
+            NavDisplay.transitionSpec { paneSwap() } +
+                NavDisplay.popTransitionSpec { paneSwap() } +
+                NavDisplay.predictivePopTransitionSpec { paneSwap() } +
+                (SettingsPaneKey to true)
+    val settingsList = remember { SettingsListState() }
     val scaffoldDirective =
         calculatePaneScaffoldDirective(currentWindowAdaptiveInfo()).let {
             if (isPhone) it.copy(maxHorizontalPartitions = 1) else it
@@ -151,6 +161,36 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
     }
 
     SharedTransitionLayout {
+        fun settingsEntry(route: Route, content: @Composable () -> Unit) =
+            NavEntry<NavKey>(route, metadata = paneTransition) {
+                val root = phoneOnItsSide && route == settingsCategory(route)
+                val back = backProgress(root) { leaveSettings() }
+                val pane =
+                    if (!phoneOnItsSide) Modifier
+                    else
+                        with(LocalNavAnimatedContentScope.current) {
+                            Modifier.animateEnterExit(
+                                enter =
+                                    fadeIn(tween(220, delayMillis = 90)) +
+                                        slideInVertically(tween(310, delayMillis = 60)) { it / 16 },
+                                exit = fadeOut(tween(90)),
+                            )
+                        }
+                SettingsFrame(
+                    route = route,
+                    list = settingsList,
+                    contentModifier = pane,
+                    // Leaving from the list is leaving the page, and it starts to go.
+                    modifier =
+                        Modifier.graphicsLayer {
+                            translationX = back() * size.width * 0.1f
+                            alpha = 1f - 0.4f * back()
+                        },
+                    onSelect = selectCategory,
+                    onBack = leaveSettings,
+                    content = content,
+                )
+            }
         NavDisplay(
             modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
             backStack = backStack,
@@ -252,7 +292,13 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                     //                    }
                     Route.Startup -> {
                         NavEntry(key) {
-                            StartupPage(onNavigateToFeeds = { backStack.add(Route.Feeds) })
+                            StartupPage(
+                                onNavigateToFeeds = {
+                                    // Home takes its place: back from home leaves the app.
+                                    backStack.add(Route.Feeds)
+                                    backStack.remove(Route.Startup)
+                                }
+                            )
                         }
                     }
                     is Route.Library ->

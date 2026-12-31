@@ -1,7 +1,8 @@
 package me.ash.reader.ui.page.reader
 
+import androidx.compose.ui.graphics.graphicsLayer
+import me.ash.reader.ui.motion.backProgress
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.activity.compose.BackHandler
 import me.ash.reader.ui.page.books.BookButton
 import me.ash.reader.ui.component.base.TopBarHeight
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -281,7 +282,7 @@ fun SidePanel(
     color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable () -> Unit,
 ) {
-    if (visible) BackHandler(onBack = onDismiss)
+    val back = backProgress(visible, onDismiss)
     AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
         Box(
             Modifier.fillMaxSize().background(scrim).pointerInput(onDismiss) {
@@ -297,7 +298,11 @@ fun SidePanel(
         ) {
             Surface(
                 // A tap on the panel itself must not reach the scrim.
-                modifier = Modifier.fillMaxHeight().pointerInput(Unit) { detectTapGestures {} },
+                modifier =
+                    Modifier.fillMaxHeight()
+                        // Gives way to the back gesture.
+                        .graphicsLayer { translationX = back() * size.width * 0.35f }
+                        .pointerInput(Unit) { detectTapGestures {} },
                 shape = SmoothCornerShape(32.dp, 0.dp, 0.dp, 32.dp),
                 color = color,
             ) {

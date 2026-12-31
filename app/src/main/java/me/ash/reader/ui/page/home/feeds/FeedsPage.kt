@@ -1,6 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
-import androidx.compose.foundation.layout.heightIn
+import me.ash.reader.ui.motion.backProgress
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -24,7 +24,6 @@ import me.ash.reader.ui.motion.enterOnChange
 import me.ash.reader.ui.component.base.hideOnScroll
 import me.ash.reader.ui.component.base.rememberHideOnScrollState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.animation.EnterExitState
 import me.ash.reader.domain.model.article.ArticleWithFeed
 import me.ash.reader.infrastructure.android.TextToSpeechManager
 import me.ash.reader.infrastructure.book.BookSpeech
@@ -35,7 +34,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -119,7 +117,6 @@ import me.ash.reader.ui.component.base.ScrollWindow
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.currentAccountId
-import me.ash.reader.ui.ext.findActivity
 import me.ash.reader.ui.ext.getCurrentVersion
 import me.ash.reader.ui.page.common.RouteName
 import me.ash.reader.ui.page.home.feeds.accounts.AccountsTab
@@ -166,9 +163,10 @@ private fun CornerButton(
 
 /** Fades what is not being arranged, and keeps taps from it, while scrolling still works. */
 @Composable
-private fun Modifier.steppedBack(back: Boolean): Modifier {
+private fun Modifier.steppedBack(back: Boolean, leaving: () -> Float): Modifier {
     val alpha by animateFloatAsState(if (back) 0.35f else 1f, label = "steppedBack")
-    return graphicsLayer { this.alpha = alpha }
+    // The back gesture brings it forward again as far as it has got.
+    return graphicsLayer { this.alpha = if (back) alpha + (1f - alpha) * leaving() else alpha }
         .pointerInput(back) {
             if (!back) return@pointerInput
             awaitPointerEventScope {
@@ -275,10 +273,6 @@ fun FeedsPage(
         rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
     val feedDrawerState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden, skipHalfExpanded = true)
 
-    // Not while another page is sliding over this one, or back would leave the app instead.
-    val isLeaving = animatedVisibilityScope.transition.targetState != EnterExitState.Visible
-    BackHandler(!isLeaving) { context.findActivity()?.moveTaskToBack(false) }
-
     val totalCount: Int? =
         if (importantSum.isEmpty()) null
         else groupWithFeedList.sumOf { (_, feeds) -> feeds.sumOf { it.important } }
@@ -312,7 +306,7 @@ fun FeedsPage(
         if (onItsSide) cards.map { cardSizes[it] == true }
         else wideCards(cards.map { cardSizes[it] ?: if (it == BooksCard) true else null })
     fun isWide(id: String) = wide.getOrNull(cards.indexOf(id)) == true
-    BackHandler(arranger.arranging) { arranger.stop() }
+    val arrangeBack = backProgress(arranger.arranging) { arranger.stop() }
     var booksOptionsVisible by rememberSaveable { mutableStateOf(false) }
     var barOptionsVisible by remember { mutableStateOf(false) }
 
@@ -334,8 +328,6 @@ fun FeedsPage(
             value = barArticleId?.let { feedsViewModel.findArticle(it) }
         }
 
-    val onSubscribe: () -> Unit = { subscribeViewModel.showDrawer() }
-    val canSubscribe = subscribeViewModel.rssService.get().addSubscription
     val header: @Composable () -> Unit = {
         HomeHeader(
             accountName =
@@ -344,13 +336,6 @@ fun FeedsPage(
                 UPDATE_CHECK_ENABLED &&
                     newVersion.whetherNeedUpdate(currentVersion, skipVersion),
             onSettings = navigateToSettings,
-            tight = onItsSide,
-            trailing = {
-                // At the side it sits up here, and reading on gets the whole width below.
-                if (onItsSide && canSubscribe) {
-                    SubscribeButton(Modifier.padding(start = 4.dp).size(48.dp), onSubscribe)
-                }
-            },
         ) {
             hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
             accountTabVisible = true
@@ -521,8 +506,12 @@ fun FeedsPage(
                 onRate = feedsViewModel::setSpeechRate,
             )
         }
-        if (!arranger.arranging && !onItsSide && canSubscribe) {
-            SubscribeButton(modifier = Modifier.size(BottomBarHeight), onClick = onSubscribe)
+        if (!arranger.arranging && subscribeViewModel.rssService.get().addSubscription) {
+            // Narrower in the side column, to leave the title beside it some room.
+            val width = if (onItsSide) 56.dp else BottomBarHeight
+            SubscribeButton(modifier = Modifier.size(width = width, height = BottomBarHeight)) {
+                subscribeViewModel.showDrawer()
+            }
         }
     }
 
@@ -548,18 +537,12 @@ fun FeedsPage(
                         .windowInsetsPadding(
                             WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
                         )
-                        .padding(start = 16.dp, top = 8.dp)
-                        // Ends where the second row of cards does.
-                        .heightIn(max = CardHeight * 2 + 12.dp)
-                        .fillMaxHeight()
+                        .padding(start = 16.dp, bottom = 12.dp)
             ) {
-                Column(
-                    modifier = Modifier.steppedBack(arranger.arranging),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                Column(Modifier.steppedBack(arranger.arranging, arrangeBack)) {
                     header()
                     chips(2)
-                    HomeViewAll(totalCount, onClick = openAll)
+                    HomeViewAll(totalCount, Modifier.padding(top = 6.dp), openAll)
                 }
                 Spacer(Modifier.weight(1f))
                 Row(
@@ -634,15 +617,15 @@ fun FeedsPage(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.steppedBack(arranger.arranging)) { header() }
+                            Box(Modifier.steppedBack(arranger.arranging, arrangeBack)) { header() }
                         }
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.steppedBack(arranger.arranging)) {
+                            Box(Modifier.steppedBack(arranger.arranging, arrangeBack)) {
                                 chips(Filter.values.size)
                             }
                         }
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.steppedBack(arranger.arranging)) { sectionHeader() }
+                            Box(Modifier.steppedBack(arranger.arranging, arrangeBack)) { sectionHeader() }
                         }
                         cardItems(false)
                         item(span = { GridItemSpan(maxLineSpan) }) {

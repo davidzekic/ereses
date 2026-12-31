@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.unit.Dp
 import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.animateColorAsState
@@ -51,15 +55,30 @@ fun FeedChips(
      * sliced where the list happens to stop.
      */
     clipAtCards: Boolean = false,
+    /** Where the row is scrolled to and which chip is marked, kept while the list below changes. */
+    memory: FeedChipsMemory = remember { FeedChipsMemory() },
 ) {
+    // Starts from what was marked before and moves on, so the mark is seen to change.
+    LaunchedEffect(selectedFeedId) { memory.marked = selectedFeedId }
+    val marked = if (memory.used) memory.marked else selectedFeedId
     // Shorter at the cards' edges, which is where the screen is short.
     val height = if (clipAtCards) 40.dp else 48.dp
     // "All" is the first item, so a feed at index i sits at i + 1.
     val state =
         rememberLazyListState(
             initialFirstVisibleItemIndex =
-                (feeds.indexOfFirst { it.id == selectedFeedId }).coerceAtLeast(0)
+                if (memory.used) memory.index
+                else (feeds.indexOfFirst { it.id == selectedFeedId }).coerceAtLeast(0),
+            initialFirstVisibleItemScrollOffset = memory.offset,
         )
+    LaunchedEffect(state) {
+        snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
+            .collect { (index, offset) ->
+                memory.index = index
+                memory.offset = offset
+                memory.used = true
+            }
+    }
     LazyRow(
         modifier =
             if (clipAtCards) modifier.padding(horizontal = 16.dp).clip(SmoothCornerShape(18.dp))
@@ -70,7 +89,7 @@ fun FeedChips(
     ) {
         item(key = "all") {
             FeedChip(
-                selected = selectedFeedId == null,
+                selected = marked == null,
                 onClick = { onSelect(null) },
                 height = height,
             ) {
@@ -79,7 +98,7 @@ fun FeedChips(
         }
         items(feeds, key = { it.id }) { feed ->
             FeedChip(
-                selected = feed.id == selectedFeedId,
+                selected = feed.id == marked,
                 onClick = { onSelect(feed) },
                 onLongClick = { onLongClick(feed) },
                 height = height,
@@ -102,6 +121,13 @@ fun FeedChips(
             }
         }
     }
+}
+
+class FeedChipsMemory {
+    var marked by mutableStateOf<String?>(null)
+    var used = false
+    var index = 0
+    var offset = 0
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)

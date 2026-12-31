@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.motion.givesWay
+import me.ash.reader.ui.motion.backProgress
 import me.ash.reader.ui.page.reader.AutoScrollBar
 import me.ash.reader.ui.page.reader.AutoScroll
 import me.ash.reader.ui.component.webview.PageFind
@@ -9,7 +11,6 @@ import me.ash.reader.infrastructure.preference.ReadingRendererPreference
 import me.ash.reader.infrastructure.preference.LocalReadingRenderer
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.activity.compose.BackHandler
 import me.ash.reader.ui.page.books.StyleSheet
 import me.ash.reader.ui.page.reader.StylePanel
 import me.ash.reader.ui.page.reader.onPageTap
@@ -284,8 +285,8 @@ fun ReadingPage(
                             }
                         }
                         if (searching) {
-                            BackHandler { endSearch() }
-                            Box(Modifier.zIndex(1f)) {
+                            val back = backProgress(true) { endSearch() }
+                            Box(Modifier.zIndex(1f).givesWay(back)) {
                                 ArticleSearchBar(
                                     query = query,
                                     current = match,
