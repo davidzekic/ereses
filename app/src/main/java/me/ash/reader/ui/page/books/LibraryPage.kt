@@ -2,7 +2,8 @@ package me.ash.reader.ui.page.books
 
 import me.ash.reader.ui.theme.PillShape
 import me.ash.reader.ui.theme.NestedShape
-import me.ash.reader.ui.component.base.ScreenTitleStyle
+import me.ash.reader.ui.component.base.ButtonSize
+import me.ash.reader.ui.component.base.PanelTitleStyle
 import me.ash.reader.ui.component.base.AppIconButton
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
@@ -165,7 +166,9 @@ fun LibraryPage(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier =
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp).height(ButtonSize),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppIconButton(
@@ -173,21 +176,13 @@ fun LibraryPage(
                     description = stringResource(R.string.back),
                     onClick = onBack,
                 )
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(R.string.books),
-                        style = ScreenTitleStyle,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    books?.let {
-                        Text(
-                            text = pluralStringResource(R.plurals.book_count, it.size, it.size),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.books),
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    style = PanelTitleStyle,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                )
             }
 
             if (importing) {
@@ -213,6 +208,7 @@ fun LibraryPage(
                 contentPadding =
                     PaddingValues(
                         start = 16.dp,
+                        top = 16.dp,
                         end = 16.dp,
                         bottom = padding.calculateBottomPadding() + 88.dp,
                     ),
@@ -356,7 +352,7 @@ private fun Shelf(
                 )
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).height(ButtonSize),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIconButton(
@@ -367,8 +363,8 @@ private fun Shelf(
             Spacer(Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.books),
-                style = ScreenTitleStyle,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = PanelTitleStyle,
+                color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.width(12.dp))
             books?.let {

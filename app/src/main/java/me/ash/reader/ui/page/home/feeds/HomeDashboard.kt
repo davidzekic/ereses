@@ -4,6 +4,8 @@ import me.ash.reader.ui.theme.connectedShape
 import me.ash.reader.ui.theme.GroupPlace
 import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.component.base.rememberControlShape
+import me.ash.reader.ui.component.base.AppIconButton
+import me.ash.reader.ui.component.base.ButtonSize
 import me.ash.reader.ui.component.base.PanelTitleStyle
 import me.ash.reader.ui.component.base.ScreenTitleStyle
 import me.ash.reader.ui.theme.PressedRadius
@@ -25,7 +27,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.IconButton
 import android.view.SoundEffectConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -116,60 +117,64 @@ fun HomeHeader(
 ) {
     val interaction = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(ButtonSize),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier =
-                Modifier.clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
-                    .combinedClickable(
-                        interactionSource = interaction,
-                        indication = ripple(),
-                        onClick = onClick,
-                    )
-                    .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
+        Box(modifier = Modifier.weight(1f)) {
+            Row(
                 modifier =
-                    Modifier.size(48.dp)
-                        .background(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialShapes.Cookie6Sided.toShape(),
-                        ),
-                contentAlignment = Alignment.Center,
+                    Modifier.clip(
+                            rememberPressShape(
+                                interaction,
+                                rest = CardRadius,
+                                pressed = PressedRadius,
+                            )
+                        )
+                        .combinedClickable(
+                            interactionSource = interaction,
+                            indication = ripple(),
+                            onClick = onClick,
+                        )
+                        .padding(end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = accountName.take(1).uppercase(),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier =
+                        Modifier.size(ButtonSize)
+                            .background(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialShapes.Cookie6Sided.toShape(),
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = accountName.take(1).uppercase(),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
                 Text(
                     text = accountName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f, fill = false).padding(start = 16.dp),
+                    style = PanelTitleStyle,
+                    color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Icon(
                     imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )
             }
         }
-        IconButton(onClick = onSettings) {
+        AppIconButton(onClick = onSettings) {
             BadgedBox(badge = { if (showSettingsBadge) Badge() }) {
                 Icon(
                     Icons.Outlined.Settings,
                     contentDescription = stringResource(R.string.settings),
-                    modifier = Modifier.size(22.dp),
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
                 )
             }
         }
