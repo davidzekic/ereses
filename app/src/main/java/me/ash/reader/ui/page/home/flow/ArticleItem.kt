@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.ui.graphics.graphicsLayer
 import me.ash.reader.ui.component.base.MenuItem
 import me.ash.reader.ui.component.base.MenuGroup
 import me.ash.reader.ui.theme.GroupGap
@@ -65,7 +66,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -202,14 +202,17 @@ fun ArticleItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .alpha(
-                    when (articleListReadIndicator) {
-                        FlowArticleReadIndicatorPreference.None -> 1f
-                        FlowArticleReadIndicatorPreference.AllRead -> if (isUnread) 1f else 0.55f
-                        FlowArticleReadIndicatorPreference.ExcludingStarred ->
-                            if (isUnread || isStarred) 1f else 0.55f
-                    }
-                )
+                // A layer that stays: added and removed with the read mark, as Modifier.alpha
+                // does it at 1, it took the card's background with it until the next redraw.
+                .graphicsLayer {
+                    alpha =
+                        when (articleListReadIndicator) {
+                            FlowArticleReadIndicatorPreference.None -> 1f
+                            FlowArticleReadIndicatorPreference.AllRead -> if (isUnread) 1f else 0.55f
+                            FlowArticleReadIndicatorPreference.ExcludingStarred ->
+                                if (isUnread || isStarred) 1f else 0.55f
+                        }
+                }
     ) {
         val contentColor = if (isFeatured) colors.onPrimaryContainer else colors.onSurface
         val subColor = if (isFeatured) colors.onPrimaryContainer.copy(alpha = 0.75f) else colors.onSurfaceVariant
@@ -449,15 +452,17 @@ private fun CompactArticleItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .alpha(
-                    when {
-                        readIndicator == FlowArticleReadIndicatorPreference.None -> 1f
-                        readIndicator == FlowArticleReadIndicatorPreference.ExcludingStarred &&
-                            isStarred -> 1f
-                        isUnread -> 1f
-                        else -> 0.55f
-                    }
-                )
+                // A layer that stays, as in the upright card.
+                .graphicsLayer {
+                    alpha =
+                        when {
+                            readIndicator == FlowArticleReadIndicatorPreference.None -> 1f
+                            readIndicator == FlowArticleReadIndicatorPreference.ExcludingStarred &&
+                                isStarred -> 1f
+                            isUnread -> 1f
+                            else -> 0.55f
+                        }
+                }
                 .padding(10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

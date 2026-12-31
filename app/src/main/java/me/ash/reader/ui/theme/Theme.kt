@@ -15,7 +15,12 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import me.ash.reader.infrastructure.preference.PaletteStylePreference
+import me.ash.reader.ui.theme.palette.TonalPalettes.Companion.toTonalPalettes
+import me.ash.reader.ui.theme.palette.isNeutralTheme
+import me.ash.reader.ui.theme.palette.neutral
 import androidx.compose.ui.platform.LocalView
 import me.ash.reader.infrastructure.preference.LocalBasicFonts
 import me.ash.reader.infrastructure.preference.LocalThemeIndex
@@ -54,8 +59,10 @@ fun AppTheme(
     val themeIndex = LocalThemeIndex.current
 
     val extraPalettes = extraTonalPalettes()
+    val neutral = isNeutralTheme(themeIndex)
     val tonalPalettes =
-        extraPalettes.getOrNull(themeIndex - EXTRA_THEME_OFFSET)
+        if (neutral) Color.Gray.toTonalPalettes(PaletteStylePreference.mono)
+        else extraPalettes.getOrNull(themeIndex - EXTRA_THEME_OFFSET)
             ?: wallpaperPalettes[
             if (themeIndex >= wallpaperPalettes.size) {
                 when {
@@ -74,7 +81,8 @@ fun AppTheme(
         ) {
             // AMOLED black wins over the colourful background.
             val colorful =
-                LocalColorfulBackground.current &&
+                !neutral &&
+                    LocalColorfulBackground.current &&
                     !(useDarkTheme && LocalAmoledDarkTheme.current.value)
             MaterialExpressiveTheme(
                 motionScheme =
@@ -85,6 +93,8 @@ fun AppTheme(
                         colorful -> vividColorScheme(useDarkTheme)
                         useDarkTheme -> dynamicDarkColorScheme()
                         else -> dynamicLightColorScheme()
+                    }.let {
+                        if (neutral) it.neutral(themeIndex, useDarkTheme) else it
                     },
                 typography =
                     LocalBasicFonts.current
