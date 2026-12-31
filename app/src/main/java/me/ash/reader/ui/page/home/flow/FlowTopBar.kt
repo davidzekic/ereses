@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -69,7 +73,12 @@ fun FlowTopBar(
     onCloseSearch: () -> Unit,
     /** Less air above and below, for a screen on its side. */
     compact: Boolean = false,
+    /** Kept free before the bar, for the column of buttons at the side. */
+    startSpace: Dp = 0.dp,
+    /** Slid up out of sight, under the status bar. */
+    hidden: Boolean = false,
 ) {
+    val away by animateFloatAsState(if (hidden) 1f else 0f, label = "topBarAway")
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
@@ -80,8 +89,10 @@ fun FlowTopBar(
             Modifier.statusBarsPadding()
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
                 .fillMaxWidth()
+                .clipToBounds()
+                .graphicsLayer { translationY = -away * size.height }
                 .padding(
-                    start = 16.dp,
+                    start = 16.dp + startSpace,
                     end = 16.dp,
                     top = if (compact) 4.dp else 8.dp,
                     bottom = if (compact) 4.dp else 8.dp,

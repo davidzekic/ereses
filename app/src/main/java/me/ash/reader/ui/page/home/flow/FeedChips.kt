@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.ui.unit.Dp
 import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -51,6 +52,8 @@ fun FeedChips(
      */
     clipAtCards: Boolean = false,
 ) {
+    // Shorter at the cards' edges, which is where the screen is short.
+    val height = if (clipAtCards) 40.dp else 48.dp
     // "All" is the first item, so a feed at index i sits at i + 1.
     val state =
         rememberLazyListState(
@@ -66,7 +69,11 @@ fun FeedChips(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "all") {
-            FeedChip(selected = selectedFeedId == null, onClick = { onSelect(null) }) {
+            FeedChip(
+                selected = selectedFeedId == null,
+                onClick = { onSelect(null) },
+                height = height,
+            ) {
                 Text(stringResource(R.string.all), style = MaterialTheme.typography.titleSmall)
             }
         }
@@ -75,6 +82,7 @@ fun FeedChips(
                 selected = feed.id == selectedFeedId,
                 onClick = { onSelect(feed) },
                 onLongClick = { onLongClick(feed) },
+                height = height,
             ) {
                 FeedIcon(feedName = feed.name, iconUrl = feed.icon)
                 Text(
@@ -102,6 +110,7 @@ internal fun FeedChip(
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    height: Dp = 48.dp,
     content: @Composable () -> Unit,
 ) {
     val view = LocalView.current
@@ -144,7 +153,7 @@ internal fun FeedChip(
                                 }
                             },
                     )
-                    .height(48.dp)
+                    .height(height)
                     .padding(horizontal = 18.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,11 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.component.base.BarButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.animateDpAsState
 import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.displayCutout
@@ -379,6 +385,13 @@ fun FlowPage(
         )
     }
     val sideBar = if (compact) SideBarWidth else 0.dp
+    // On its side the search bar gives its height to the list while reading down.
+    val topBarAway = compact && bottomBarState.hidden && !isAtTop && !onSearch && !markAsRead
+    val listTop by
+        animateDpAsState(
+            if (topBarAway) topInset - topBarContentHeight else topInset,
+            label = "listTop",
+        )
 
     Box(modifier = Modifier.fillMaxSize()) {
         RYScaffold(
@@ -388,6 +401,9 @@ fun FlowPage(
                     title = titleText,
                     showTitle = compact || isHeaderScrolledAway,
                     compact = compact,
+                    // The back button stands with the filters, so it stays when the bar leaves.
+                    startSpace = sideBar,
+                    hidden = topBarAway,
                     searching = onSearch,
                     value = filterUiState.searchContent ?: "",
                     placeholder =
@@ -413,7 +429,7 @@ fun FlowPage(
                                 )
                         },
                     focusRequester = focusRequester,
-                    onBack = if (isTwoPane) null else onNavigateUp,
+                    onBack = if (isTwoPane || compact) null else onNavigateUp,
                     onTitleClick = { scope.launch { listState.animateScrollToItem(0) } },
                     onOpenSearch = {
                         scope
@@ -614,7 +630,7 @@ fun FlowPage(
                         modifier =
                             Modifier.fillMaxSize()
                                 // The mark-as-read bar already sits below the top bar.
-                                .padding(top = if (markAsRead) 0.dp else topInset, start = sideBar),
+                                .padding(top = if (markAsRead) 0.dp else listTop, start = sideBar),
                         // Tighter on its side, or the corners would bite into the chips.
                         radius = if (compact) 20.dp else CardRadius,
                     ) {
@@ -663,7 +679,8 @@ fun FlowPage(
                                             } else null,
                                         headingModifier = Modifier.fadeAtTop(restOffset = 8.dp),
                                     )
-                                    if (compact) Spacer(Modifier.height(8.dp))
+                                    // Level with the filters at the side.
+                                    if (compact) Spacer(Modifier.height(4.dp))
                                     if (chipFeeds.isNotEmpty()) {
                                         FeedChips(
                                             feeds = chipFeeds,
@@ -675,7 +692,8 @@ fun FlowPage(
                                                     feedDrawerState.show()
                                                 }
                                             },
-                                            modifier = Modifier.padding(bottom = 16.dp),
+                                            modifier =
+                                                Modifier.padding(bottom = if (compact) 0.dp else 16.dp),
                                             clipAtCards = compact,
                                         )
                                     }
@@ -768,9 +786,19 @@ fun FlowPage(
                                 .union(WindowInsets.displayCutout)
                                 .only(WindowInsetsSides.Horizontal)
                         )
-                        .padding(start = 16.dp, top = topInset + 8.dp)
+                        .padding(start = 16.dp, top = topInset - topBarContentHeight + 4.dp)
             ) {
-                filterBar()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!isTwoPane) {
+                        BarButton(onClick = { if (onSearch) onSearch = false else onNavigateUp() }) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = stringResource(R.string.back),
+                            )
+                        }
+                    }
+                    filterBar()
+                }
             }
         }
         FeedOptionDrawer(

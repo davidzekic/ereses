@@ -103,11 +103,15 @@ fun HomeHeader(
     accountName: String,
     showSettingsBadge: Boolean,
     onSettings: () -> Unit,
+    /** In a narrow column: no air of its own, so its edges line up with what is below. */
+    tight: Boolean = false,
+    /** After the settings button. */
+    trailing: @Composable () -> Unit = {},
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = if (tight) 0.dp else 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -119,7 +123,7 @@ fun HomeHeader(
                         indication = ripple(),
                         onClick = onClick,
                     )
-                    .padding(8.dp),
+                    .padding(if (tight) 4.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -154,6 +158,7 @@ fun HomeHeader(
                 )
             }
         }
+        Spacer(Modifier.weight(1f))
         IconButton(onClick = onSettings) {
             BadgedBox(badge = { if (showSettingsBadge) Badge() }) {
                 Icon(
@@ -164,6 +169,7 @@ fun HomeHeader(
                 )
             }
         }
+        trailing()
     }
 }
 
@@ -345,7 +351,7 @@ fun rememberTileRadius(card: InteractionSource): Dp =
     rememberPressRadius(card, rest = TileRadius, pressed = TilePressedRadius)
 
 /** Every card is this tall; a large one takes the whole row, a small one half of it. */
-private val CardHeight = 132.dp
+internal val CardHeight = 132.dp
 private val SmallPadding = 16.dp
 private val SmallBadge = 36.dp
 private val SmallTitleSize = 30.sp

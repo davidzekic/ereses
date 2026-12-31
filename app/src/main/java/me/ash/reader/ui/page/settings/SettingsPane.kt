@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings
 
+import me.ash.reader.ui.component.base.BarButton
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,7 +49,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.ash.reader.R
-import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.LocalInPane
 import me.ash.reader.ui.component.base.LocalPaneRoot
 import me.ash.reader.ui.component.reader.isPhoneLandscape
@@ -131,22 +131,22 @@ private fun Categories(selected: Route?, onSelect: (Route) -> Unit, onBack: () -
                 .fillMaxHeight()
                 .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 12.dp, end = 8.dp, bottom = 16.dp),
+                .padding(start = 16.dp, top = 4.dp, end = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
-            modifier = Modifier.padding(bottom = 4.dp),
+            modifier = Modifier.padding(bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FeedbackIconButton(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = stringResource(R.string.back),
-                tint = colors.onSurface,
-                onClick = onBack,
-            )
+            BarButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                )
+            }
             Text(
                 text = stringResource(R.string.settings),
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = 12.dp),
                 style =
                     MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = HeroFontFamily,
@@ -156,20 +156,23 @@ private fun Categories(selected: Route?, onSelect: (Route) -> Unit, onBack: () -
                 maxLines = 1,
             )
         }
-        entries.forEach { (route, title, icon) ->
+        // One block: round at its two ends, barely parted within.
+        entries.forEachIndexed { index, (route, title, icon) ->
+            val top = if (index == 0) 20.dp else 6.dp
+            val bottom = if (index == entries.lastIndex) 20.dp else 6.dp
             val chosen = route == selected
             val content = if (chosen) colors.onPrimary else colors.onSurface
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
-                        .clip(SmoothCornerShape(18.dp))
+                        .clip(SmoothCornerShape(top, top, bottom, bottom))
                         .background(if (chosen) colors.primary else colors.surfaceContainerHigh)
                         .selectable(selected = chosen) {
                             view.playSoundEffect(SoundEffectConstants.CLICK)
                             onSelect(route)
                         }
-                        .heightIn(min = 46.dp)
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .heightIn(min = 40.dp)
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = content)

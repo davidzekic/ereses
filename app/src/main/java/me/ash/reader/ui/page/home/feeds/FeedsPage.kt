@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -333,6 +334,8 @@ fun FeedsPage(
             value = barArticleId?.let { feedsViewModel.findArticle(it) }
         }
 
+    val onSubscribe: () -> Unit = { subscribeViewModel.showDrawer() }
+    val canSubscribe = subscribeViewModel.rssService.get().addSubscription
     val header: @Composable () -> Unit = {
         HomeHeader(
             accountName =
@@ -341,6 +344,13 @@ fun FeedsPage(
                 UPDATE_CHECK_ENABLED &&
                     newVersion.whetherNeedUpdate(currentVersion, skipVersion),
             onSettings = navigateToSettings,
+            tight = onItsSide,
+            trailing = {
+                // At the side it sits up here, and reading on gets the whole width below.
+                if (onItsSide && canSubscribe) {
+                    SubscribeButton(Modifier.padding(start = 4.dp).size(48.dp), onSubscribe)
+                }
+            },
         ) {
             hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
             accountTabVisible = true
@@ -511,12 +521,8 @@ fun FeedsPage(
                 onRate = feedsViewModel::setSpeechRate,
             )
         }
-        if (!arranger.arranging && subscribeViewModel.rssService.get().addSubscription) {
-            // Narrower in the side column, to leave the title beside it some room.
-            val width = if (onItsSide) 56.dp else BottomBarHeight
-            SubscribeButton(modifier = Modifier.size(width = width, height = BottomBarHeight)) {
-                subscribeViewModel.showDrawer()
-            }
+        if (!arranger.arranging && !onItsSide && canSubscribe) {
+            SubscribeButton(modifier = Modifier.size(BottomBarHeight), onClick = onSubscribe)
         }
     }
 
@@ -542,12 +548,18 @@ fun FeedsPage(
                         .windowInsetsPadding(
                             WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
                         )
-                        .padding(start = 16.dp, bottom = 12.dp)
+                        .padding(start = 16.dp, top = 8.dp)
+                        // Ends where the second row of cards does.
+                        .heightIn(max = CardHeight * 2 + 12.dp)
+                        .fillMaxHeight()
             ) {
-                Column(Modifier.steppedBack(arranger.arranging)) {
+                Column(
+                    modifier = Modifier.steppedBack(arranger.arranging),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     header()
                     chips(2)
-                    HomeViewAll(totalCount, Modifier.padding(top = 6.dp), openAll)
+                    HomeViewAll(totalCount, onClick = openAll)
                 }
                 Spacer(Modifier.weight(1f))
                 Row(
