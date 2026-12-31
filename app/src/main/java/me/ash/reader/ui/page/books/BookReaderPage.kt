@@ -4,6 +4,11 @@ import me.ash.reader.ui.page.reader.actionPlace
 import me.ash.reader.ui.component.base.MenuItem
 import me.ash.reader.ui.component.base.MenuGroup
 import me.ash.reader.ui.page.home.reading.ReadingHeader
+import me.ash.reader.ui.page.home.reading.PullToLoadIndicator
+import me.ash.reader.ui.page.home.reading.pullToLoad
+import me.ash.reader.ui.page.home.reading.rememberPullToLoadState
+import me.ash.reader.infrastructure.preference.LocalPullToSwitchChapter
+import androidx.compose.material.ExperimentalMaterialApi
 import me.ash.reader.ui.page.reader.TextPanel
 import me.ash.reader.ui.page.reader.ReaderControls
 import me.ash.reader.ui.component.base.SheetColor
@@ -467,7 +472,7 @@ fun BookReaderPage(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterialApi::class)
 @Composable
 private fun ChapterContent(
     chapter: ChapterState,
@@ -529,6 +534,23 @@ private fun ChapterContent(
             .map { HighlightSpan(it.id, it.range, it.color, it.note.isNotBlank()) }
     val density = LocalDensity.current
     val tapped by rememberUpdatedState(onTap)
+    // Pulling past an end of the chapter goes on to the one beside it.
+    val pullEnabled = LocalPullToSwitchChapter.current.value
+    val last = viewModel.stateFlow.collectAsStateValue().book?.chapters?.lastIndex ?: 0
+    val hasPrevious = chapter.index > 0
+    val hasNext = chapter.index < last
+    val pull =
+        rememberPullToLoadState(
+            key = chapter.jump,
+            onLoadPrevious =
+                if (hasPrevious) {
+                    { viewModel.show(chapter.index - 1) }
+                } else null,
+            onLoadNext =
+                if (hasNext) {
+                    { viewModel.show(chapter.index + 1) }
+                } else null,
+        )
     Box(
         modifier =
             Modifier.fillMaxSize()
@@ -556,7 +578,8 @@ private fun ChapterContent(
                 // Room for the top bar, which a place jumped to would otherwise hide behind.
                 contentPadding = PaddingValues(top = top + barHeight),
                 modifier =
-                    Modifier.fillMaxSize()
+                    Modifier.pullToLoad(state = pull, enabled = pullEnabled)
+                        .fillMaxSize()
                         .windowInsetsPadding(
                             WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
                         )
@@ -637,6 +660,14 @@ private fun ChapterContent(
                 counting.item { Spacer(modifier = Modifier.height(bottom + 160.dp)) }
             }
         }
+        }
+
+        if (pullEnabled) {
+            PullToLoadIndicator(
+                state = pull,
+                canLoadPrevious = hasPrevious,
+                canLoadNext = hasNext,
+            )
         }
 
         val selection = menu.data

@@ -44,6 +44,7 @@ import me.ash.reader.infrastructure.preference.LocalMarkAsReadOnScroll
 import me.ash.reader.infrastructure.preference.LocalOpenLink
 import me.ash.reader.infrastructure.preference.LocalOpenLinkSpecificBrowser
 import me.ash.reader.infrastructure.preference.LocalPullToSwitchArticle
+import me.ash.reader.infrastructure.preference.LocalPullToSwitchChapter
 import me.ash.reader.infrastructure.preference.LocalSettings
 import me.ash.reader.infrastructure.preference.LocalSharedContent
 import me.ash.reader.infrastructure.preference.LocalSortUnreadArticles
@@ -80,6 +81,7 @@ fun InteractionPage(
     val hideEmptyGroups = LocalHideEmptyGroups.current
     val sortUnreadArticles = LocalSortUnreadArticles.current
     val pullToSwitchArticle = LocalPullToSwitchArticle.current
+    val pullToSwitchChapter = LocalPullToSwitchChapter.current
     val openLink = LocalOpenLink.current
     val openLinkSpecificBrowser = LocalOpenLinkSpecificBrowser.current
     val sharedContent = LocalSharedContent.current
@@ -224,6 +226,21 @@ fun InteractionPage(
                             onClick = { pullToSwitchArticle.toggle(context, scope) }) {
                             RYSwitch(activated = pullToSwitchArticle.value) {
                                 pullToSwitchArticle.toggle(context, scope)
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Subtitle(
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        text = stringResource(R.string.books),
+                    )
+                    SettingsGroup {
+                        SettingItem(
+                            title = stringResource(R.string.pull_to_switch_chapter),
+                            onClick = { pullToSwitchChapter.toggle(context, scope) }) {
+                            RYSwitch(activated = pullToSwitchChapter.value) {
+                                pullToSwitchChapter.toggle(context, scope)
                             }
                         }
                     }
