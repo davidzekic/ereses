@@ -1,5 +1,7 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -41,14 +43,22 @@ fun MenuItem(
     icon: ImageVector?,
     text: String,
     enabled: Boolean = true,
+    /** For a switch: whether it is on, which shows in its color. */
+    checked: Boolean? = null,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
         enabled = enabled,
         shape = SmoothCornerShape(GroupInnerRadius),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color =
+            if (checked == true) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor =
+            if (checked == true) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier =
+            if (checked == null) Modifier else Modifier.semantics { selected = checked },
     ) {
         Row(
             modifier =

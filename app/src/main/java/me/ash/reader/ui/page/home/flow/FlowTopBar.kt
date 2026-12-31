@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
+import me.ash.reader.ui.component.base.PanelTitleStyle
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import me.ash.reader.ui.component.base.ButtonSize
 import me.ash.reader.ui.theme.PillShape
 import androidx.compose.ui.unit.Dp
@@ -13,11 +17,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
 import me.ash.reader.ui.component.base.AppIconButton
 import android.view.HapticFeedbackConstants
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,17 +55,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
-import me.ash.reader.ui.theme.SmoothCornerShape
 
 /**
- * The article list's top bar: a back button and one search field filling the rest, both in the card
- * colour and aligned with the card edges. Once the large title has scrolled away the field shows the
- * list's name; tapping the name returns to the top.
+ * The article list's top bar: the way back, the list's name, and at the far end its search and menu
+ * as one group. While searching, the field takes the place of the name and the two buttons.
  */
 @Composable
 fun FlowTopBar(
     title: String,
-    showTitle: Boolean,
     searching: Boolean,
     value: String,
     placeholder: String,
@@ -79,6 +78,7 @@ fun FlowTopBar(
     startSpace: Dp = 0.dp,
     /** Slid up out of sight, under the status bar. */
     hidden: Boolean = false,
+    menu: @Composable () -> Unit,
 ) {
     val away by animateFloatAsState(if (hidden) 1f else 0f, label = "topBarAway")
     val view = LocalView.current
@@ -116,69 +116,75 @@ fun FlowTopBar(
                 )
             }
         }
-        Row(
-            modifier =
-                Modifier.weight(1f)
-                    .fillMaxHeight()
-                    .clip(shape)
-                    .background(colors.surfaceContainerHigh)
-                    .clickable(enabled = !searching) {
-                        if (showTitle) onTitleClick() else onOpenSearch()
-                    }
-                    .padding(start = 20.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                if (searching) {
-                    var input by remember { mutableStateOf(value) }
-                    val textStyle =
-                        MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
-                    BasicTextField(
-                        value = input,
-                        onValueChange = {
-                            input = it
-                            onValueChange(it)
-                        },
-                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                        textStyle = textStyle,
-                        cursorBrush = SolidColor(colors.onSurface),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                        decorationBox = { field ->
-                            if (input.isEmpty()) {
-                                Text(
-                                    text = placeholder,
-                                    style = textStyle,
-                                    color = colors.onSurfaceVariant.copy(alpha = 0.7f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            field()
-                        },
+        if (searching) {
+            Row(
+                modifier =
+                    Modifier.weight(1f)
+                        .fillMaxHeight()
+                        .clip(shape)
+                        .background(colors.surfaceContainerHigh)
+                        .padding(start = 20.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                var input by remember { mutableStateOf(value) }
+                val textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
+                BasicTextField(
+                    value = input,
+                    onValueChange = {
+                        input = it
+                        onValueChange(it)
+                    },
+                    modifier = Modifier.weight(1f).focusRequester(focusRequester),
+                    textStyle = textStyle,
+                    cursorBrush = SolidColor(colors.onSurface),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                    decorationBox = { field ->
+                        if (input.isEmpty()) {
+                            Text(
+                                text = placeholder,
+                                style = textStyle,
+                                color = colors.onSurfaceVariant.copy(alpha = 0.7f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        field()
+                    },
+                )
+                IconButton(onClick = onCloseSearch) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.clear),
+                        tint = colors.onSurface,
                     )
-                } else {
-                    Crossfade(targetState = showTitle, label = "topBarLabel") {
-                        Text(
-                            text = if (it) title else stringResource(R.string.search),
-                            style =
-                                if (it) MaterialTheme.typography.titleLarge
-                                else MaterialTheme.typography.bodyLarge,
-                            color = if (it) colors.onSurface else colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                 }
             }
-            IconButton(onClick = { if (searching) onCloseSearch() else onOpenSearch() }) {
-                Icon(
-                    imageVector = if (searching) Icons.Rounded.Close else Icons.Rounded.Search,
-                    contentDescription =
-                        stringResource(if (searching) R.string.clear else R.string.search),
-                    tint = colors.onSurface,
+        } else {
+            Text(
+                text = title,
+                modifier =
+                    Modifier.weight(1f)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onTitleClick,
+                        )
+                        .padding(horizontal = 8.dp),
+                style = PanelTitleStyle,
+                color = colors.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) {
+                AppIconButton(
+                    icon = Icons.Rounded.Search,
+                    description = stringResource(R.string.search),
+                    onClick = onOpenSearch,
+                    place = GroupPlace(start = true, end = false),
                 )
+                menu()
             }
         }
     }

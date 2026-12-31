@@ -26,6 +26,7 @@ fun GroupOptionDrawer(
     onToggleHidden: ((String) -> Unit)? = null,
     isLarge: (String) -> Boolean = { false },
     onSizeChange: ((String, Boolean) -> Unit)? = null,
+    onGroupDeleted: () -> Unit = {},
     content: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -106,7 +107,10 @@ fun GroupOptionDrawer(
         onConfirm = { scope.launch { drawerState.hide() } })
     DeleteGroupDialog(
         groupName = group?.name ?: "",
-        onConfirm = { scope.launch { drawerState.hide() } })
+        onConfirm = {
+            scope.launch { drawerState.hide() }
+            onGroupDeleted()
+        })
     AllAllowNotificationDialog(
         groupName = group?.name ?: "",
         onConfirm = { scope.launch { drawerState.hide() } })

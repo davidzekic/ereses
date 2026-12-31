@@ -3,8 +3,6 @@ package me.ash.reader.ui.page.home.flow
 import me.ash.reader.ui.theme.connectedShape
 import me.ash.reader.ui.theme.GroupPlace
 import me.ash.reader.ui.theme.GroupGap
-import me.ash.reader.ui.component.base.PageTitle
-import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.Column
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
@@ -19,15 +17,10 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -46,42 +39,12 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import me.ash.reader.R
 import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.ui.motion.popOnSelect
-import me.ash.reader.ui.theme.HeroFontFamily
-
-/** Oversized list title that scrolls away with the content; the top bar picks it up afterwards. */
-@Composable
-fun FlowHeroHeader(
-    title: String,
-    subtitle: String?,
-    headingModifier: Modifier = Modifier,
-) {
-    androidx.compose.foundation.layout.Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
-    ) {
-      androidx.compose.foundation.layout.Column(modifier = headingModifier.fillMaxWidth()) {
-        PageTitle(text = title)
-        if (subtitle != null) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-            )
-        }
-      }
-    }
-}
 
 /**
  * Floating toolbar of the article list: the filters as toggles (the checked one shows its name).

@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.page.home.feeds.drawer.group.GroupOptionViewModel
+import me.ash.reader.ui.page.home.feeds.drawer.group.GroupOptionDrawer
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideOutHorizontally
 import me.ash.reader.ui.motion.givesWay
@@ -26,7 +28,6 @@ import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.component.base.hideOnScroll
 import me.ash.reader.ui.component.base.rememberHideOnScrollState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.draw.clip
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -41,10 +42,8 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -60,12 +59,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -109,7 +103,6 @@ import me.ash.reader.infrastructure.preference.SortUnreadArticlesPreference
 import me.ash.reader.ui.component.base.RYExtensibleVisibility
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.component.base.ScrollWindow
-import me.ash.reader.ui.component.base.fadeAtTop
 import me.ash.reader.ui.component.scrollbar.drawVerticalScrollIndicator
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.openURL
@@ -211,6 +204,12 @@ fun FlowPage(
             skipHalfExpanded = true,
         )
     val feedOptionViewModel: FeedOptionViewModel = hiltViewModel()
+    val groupDrawerState =
+        rememberModalBottomSheetState(
+            initialValue = ModalBottomSheetValue.Hidden,
+            skipHalfExpanded = true,
+        )
+    val groupOptionViewModel: GroupOptionViewModel = hiltViewModel()
 
     val titleText =
         when {
@@ -362,7 +361,6 @@ fun FlowPage(
     val bottomBarState = rememberHideOnScrollState()
     // Scrolling to the top from code is not a gesture, so being there brings the bar back too.
     val isAtTop by remember(listState) { derivedStateOf { !listState.canScrollBackward } }
-    val isHeaderScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     // The height of [FlowTopBar], where the scrolling starts.
     val topBarContentHeight = if (compact) 64.dp else 72.dp
     val topInset =
@@ -413,7 +411,6 @@ fun FlowPage(
                 Box(if (onSearch) Modifier.givesWay(searchBack) else Modifier) {
                     FlowTopBar(
                         title = titleText,
-                        showTitle = compact || isHeaderScrolledAway,
                         compact = compact,
                         // The back button stands with the filters, so it stays when the bar leaves.
                         startSpace = sideBar,
@@ -465,6 +462,49 @@ fun FlowPage(
                         onCloseSearch = {
                             onSearch = false
                             viewModel.inputSearchContent(null)
+                        },
+                        menu = {
+                            val menuFeed = feedOptionViewModel.feedOptionUiState
+                                .collectAsStateValue()
+                                .feed
+                                ?.takeIf { it.id == filterUiState.feed?.id }
+                            val group = filterUiState.group
+                            val feed = filterUiState.feed
+                            FlowMenu(
+                                feed = menuFeed,
+                                onOpen = {
+                                    feed?.let { scope.launch { feedOptionViewModel.fetchFeed(it.id) } }
+                                },
+                                onRefresh = { viewModel.sync() },
+                                onMarkAllAsRead =
+                                    if (
+                                        filterUiState.filter.run { isStarred() || isReadLater() }
+                                    ) null
+                                    else toggleMarkAsRead,
+                                onToggleFullContent =
+                                    feedOptionViewModel::changeParseFullContentPreset,
+                                onToggleBrowser = feedOptionViewModel::changeOpenInBrowserPreset,
+                                onToggleNotification =
+                                    feedOptionViewModel::changeAllowNotificationPreset,
+                                onAllOptions =
+                                    when {
+                                        feed != null -> {
+                                            {
+                                                scope.launch {
+                                                    feedOptionViewModel.fetchFeed(feed.id)
+                                                    feedDrawerState.show()
+                                                }
+                                            }
+                                        }
+                                        group != null -> {
+                                            {
+                                                groupOptionViewModel.fetchGroup(group.id)
+                                                scope.launch { groupDrawerState.show() }
+                                            }
+                                        }
+                                        else -> null
+                                    },
+                            )
                         },
                     )
                 }
@@ -697,40 +737,8 @@ fun FlowPage(
                             ) {
                                 if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
                                     Column {
-                                        if (!compact) FlowHeroHeader(
-                                            // Its own list's name: the old one keeps its title
-                                            // while it leaves.
-                                            title =
-                                                filterState.group?.name
-                                                    ?: filterState.feed?.name
-                                                    ?: filterState.filter.toName(),
-                                            subtitle =
-                                                if (filterState.group != null || filterState.feed != null) {
-                                                    filterState.filter.toName()
-                                                } else null,
-                                            headingModifier =
-                                                with(chipsLayout) {
-                                                        // One name gives way to the next where
-                                                        // it stands.
-                                                        Modifier.sharedBounds(
-                                                            rememberSharedContentState("flowTitle"),
-                                                            this@AnimatedContent,
-                                                            enter =
-                                                                fadeIn(tween(230, 70)) +
-                                                                    slideInVertically(spatial) {
-                                                                        it / 4
-                                                                    },
-                                                            exit =
-                                                                fadeOut(tween(90)) +
-                                                                    slideOutVertically(tween(90)) {
-                                                                        -it / 4
-                                                                    },
-                                                        )
-                                                    }
-                                                    .fadeAtTop(restOffset = 8.dp),
-                                        )
                                         // Level with the filters at the side.
-                                        if (compact) Spacer(Modifier.height(4.dp))
+                                        Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
                                         if (chipFeeds.isNotEmpty()) {
                                             FeedChips(
                                                 feeds = chipFeeds,
@@ -864,6 +872,11 @@ fun FlowPage(
             drawerState = feedDrawerState,
             feedOptionViewModel = feedOptionViewModel,
             onFeedDeleted = { if (it == filterUiState.feed?.id) selectFeed(null) },
+        )
+        GroupOptionDrawer(
+            drawerState = groupDrawerState,
+            viewModel = groupOptionViewModel,
+            onGroupDeleted = { if (!isTwoPane) onNavigateUp() },
         )
         currentPullToLoadState?.let {
             PullToSyncIndicator(pullToLoadState = it, isSyncing = isSyncing)
