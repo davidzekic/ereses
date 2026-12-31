@@ -105,8 +105,8 @@ import me.ash.reader.ui.page.home.reading.PullToLoadState
 import me.ash.reader.ui.page.home.reading.pullToLoad
 import me.ash.reader.ui.page.home.reading.rememberPullToLoadState
 
-/** The room the filter bar takes at the side: its width and the space around it. */
-private val SideBarWidth = 72.dp
+/** The room the filters take at the left: their width and the gap after them. */
+private val SideBarWidth = 64.dp
 
 @OptIn(ExperimentalMaterialApi::class, 
     ExperimentalMaterial3Api::class,
@@ -388,7 +388,6 @@ fun FlowPage(
                     title = titleText,
                     showTitle = compact || isHeaderScrolledAway,
                     compact = compact,
-                    endSpace = sideBar,
                     searching = onSearch,
                     value = filterUiState.searchContent ?: "",
                     placeholder =
@@ -442,7 +441,10 @@ fun FlowPage(
             content = {
                 BackHandler(onSearch) { onSearch = false }
 
-                RYExtensibleVisibility(markAsRead, modifier = Modifier.padding(top = topInset)) {
+                RYExtensibleVisibility(
+                    markAsRead,
+                    modifier = Modifier.padding(top = topInset, start = sideBar),
+                ) {
                     BackHandler(markAsRead) { markAsRead = false }
 
                     MarkAsReadBar {
@@ -612,7 +614,7 @@ fun FlowPage(
                         modifier =
                             Modifier.fillMaxSize()
                                 // The mark-as-read bar already sits below the top bar.
-                                .padding(top = if (markAsRead) 0.dp else topInset, end = sideBar),
+                                .padding(top = if (markAsRead) 0.dp else topInset, start = sideBar),
                         // Tighter on its side, or the corners would bite into the chips.
                         radius = if (compact) 20.dp else CardRadius,
                     ) {
@@ -674,6 +676,7 @@ fun FlowPage(
                                                 }
                                             },
                                             modifier = Modifier.padding(bottom = 16.dp),
+                                            clipAtCards = compact,
                                         )
                                     }
                                 }
@@ -754,17 +757,18 @@ fun FlowPage(
                     }
             },
         )
-        // On its side the screen is short, so the filters stand at its edge, over none of the list.
+        // On its side the screen is short, so the filters stand under the back button, over none
+        // of the list.
         if (compact) {
             Box(
                 modifier =
-                    Modifier.align(Alignment.CenterEnd)
+                    Modifier.align(Alignment.TopStart)
                         .windowInsetsPadding(
                             WindowInsets.navigationBars
                                 .union(WindowInsets.displayCutout)
                                 .only(WindowInsetsSides.Horizontal)
                         )
-                        .padding(end = 12.dp)
+                        .padding(start = 16.dp, top = topInset + 8.dp)
             ) {
                 filterBar()
             }

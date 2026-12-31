@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.getValue
@@ -44,6 +45,11 @@ fun FeedChips(
     onSelect: (Feed?) -> Unit,
     onLongClick: (Feed) -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * Scrolled chips leave along the edges of the cards, with a rounded end, rather than being
+     * sliced where the list happens to stop.
+     */
+    clipAtCards: Boolean = false,
 ) {
     // "All" is the first item, so a feed at index i sits at i + 1.
     val state =
@@ -52,9 +58,11 @@ fun FeedChips(
                 (feeds.indexOfFirst { it.id == selectedFeedId }).coerceAtLeast(0)
         )
     LazyRow(
-        modifier = modifier,
+        modifier =
+            if (clipAtCards) modifier.padding(horizontal = 16.dp).clip(SmoothCornerShape(18.dp))
+            else modifier,
         state = state,
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = if (clipAtCards) 0.dp else 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "all") {

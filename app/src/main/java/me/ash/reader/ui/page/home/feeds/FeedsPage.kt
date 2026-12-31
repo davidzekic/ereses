@@ -1,7 +1,5 @@
 package me.ash.reader.ui.page.home.feeds
 
-import androidx.compose.ui.unit.Dp
-import androidx.compose.foundation.layout.BoxWithConstraints
 import me.ash.reader.domain.model.general.Filter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.displayCutout
@@ -159,6 +157,9 @@ private fun CornerButton(
         }
     }
 }
+
+/** The column beside the category cards on a phone on its side. */
+private val SideColumnWidth = 240.dp
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -342,7 +343,7 @@ fun FeedsPage(
         )
     }
     // On a phone on its side every card is small, three to a row.
-    val cardItems: LazyGridScope.(Boolean, Dp?) -> Unit = { compact, cardHeight ->
+    val cardItems: LazyGridScope.(Boolean) -> Unit = { compact ->
         itemsIndexed(
             cards,
             key = { _, id -> id },
@@ -376,7 +377,6 @@ fun FeedsPage(
                         coverFile = feedsViewModel::coverFile,
                         wide = !compact && wide[index],
                         arranging = arranger.arranging,
-                        height = cardHeight ?: CardHeight,
                         onClick = {
                             if (!arranger.arranging) navigateToLibrary()
                         },
@@ -396,7 +396,6 @@ fun FeedsPage(
                             },
                         wide = !compact && wide[index],
                         arranging = arranger.arranging,
-                        height = cardHeight ?: CardHeight,
                     ) {
                         if (!arranger.arranging) {
                             feedsViewModel.changeFilter(
@@ -426,6 +425,7 @@ fun FeedsPage(
             }
         }
     }
+    val onItsSide = isPhoneLandscape()
     val bottomRow: @Composable RowScope.() -> Unit = {
         val article = barArticle
         if (article != null || barBook != null) {
@@ -481,14 +481,16 @@ fun FeedsPage(
             )
         }
         if (subscribeViewModel.rssService.get().addSubscription) {
-            SubscribeButton(modifier = Modifier.size(BottomBarHeight)) {
+            // Narrower in the side column, to leave the title beside it some room.
+            val width = if (onItsSide) 56.dp else BottomBarHeight
+            SubscribeButton(modifier = Modifier.size(width = width, height = BottomBarHeight)) {
                 subscribeViewModel.showDrawer()
             }
         }
     }
 
 
-    if (isPhoneLandscape()) {
+    if (onItsSide) {
         Row(
             modifier =
                 Modifier.fillMaxSize()
@@ -502,7 +504,8 @@ fun FeedsPage(
         ) {
             Column(
                 modifier =
-                    Modifier.width(304.dp)
+                    // What is here matters less than the cards, so it takes little of the width.
+                    Modifier.width(SideColumnWidth)
                         .fillMaxHeight()
                         .windowInsetsPadding(
                             WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
@@ -536,27 +539,24 @@ fun FeedsPage(
                     )
                 },
             ) {
-                BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val top = 16.dp
-                    val bottom =
-                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-                            12.dp
-                    // The cards fill the height: one tall row of them, or two that just fit.
-                    val rows = if (cards.size <= 3) 1 else 2
-                    val cardHeight =
-                        ((maxHeight - top - bottom - 12.dp * (rows - 1)) / rows)
-                            .coerceAtLeast(CardHeight)
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(3),
-                        state = gridState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding =
-                            PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = bottom),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        cardItems(true, cardHeight)
-                    }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    state = gridState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding =
+                        PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 8.dp,
+                            bottom =
+                                WindowInsets.navigationBars
+                                    .asPaddingValues()
+                                    .calculateBottomPadding() + 12.dp,
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    cardItems(true)
                 }
             }
         }
@@ -592,7 +592,7 @@ fun FeedsPage(
                         item(span = { GridItemSpan(maxLineSpan) }) { header() }
                         item(span = { GridItemSpan(maxLineSpan) }) { chips(Filter.values.size) }
                         item(span = { GridItemSpan(maxLineSpan) }) { sectionHeader() }
-                        cardItems(false, null)
+                        cardItems(false)
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Column {
                                 Spacer(modifier = Modifier.height(112.dp))

@@ -263,13 +263,10 @@ fun GroupTile(
     arranging: Boolean,
     modifier: Modifier = Modifier,
     interaction: MutableInteractionSource = remember { MutableInteractionSource() },
-    height: Dp = CardHeight,
     onClick: () -> Unit,
 ) {
     val view = LocalView.current
     val style = tileStyle(index)
-    // A card as tall as a phone on its side has room for larger things.
-    val tall = height >= TallCard
     val badgeShape =
         listOf(
                 MaterialShapes.Sunny,
@@ -283,13 +280,13 @@ fun GroupTile(
     val badge: @Composable () -> Unit = {
         Box(
             modifier =
-                Modifier.size(if (wide || tall) 56.dp else SmallBadge).background(style.badge, badgeShape),
+                Modifier.size(if (wide) 56.dp else SmallBadge).background(style.badge, badgeShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = if (count > 999) "999+" else count.toString(),
                 style =
-                    if (wide || tall) MaterialTheme.typography.titleMedium
+                    if (wide) MaterialTheme.typography.titleMedium
                     else MaterialTheme.typography.labelMedium,
                 color = style.onBadge,
                 maxLines = 1,
@@ -301,7 +298,7 @@ fun GroupTile(
             text = name,
             style =
                 heroStyle.copy(
-                    fontSize = if (wide) 52.sp else if (tall) TallTitleSize else SmallTitleSize,
+                    fontSize = if (wide) 52.sp else SmallTitleSize,
                     color = style.content,
                 ),
             maxLines = 1,
@@ -319,7 +316,7 @@ fun GroupTile(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(height)
+                .height(CardHeight)
                 .clip(rememberPressShape(interaction, rest = TileRadius, pressed = TilePressedRadius))
                 .background(style.container)
                 .combinedClickable(
@@ -363,12 +360,10 @@ fun rememberTileRadius(card: InteractionSource): Dp =
     rememberPressRadius(card, rest = TileRadius, pressed = TilePressedRadius)
 
 /** Every card is this tall; a large one takes the whole row, a small one half of it. */
-internal val CardHeight = 132.dp
+private val CardHeight = 132.dp
 private val SmallPadding = 16.dp
 private val SmallBadge = 36.dp
 private val SmallTitleSize = 30.sp
-private val TallCard = 220.dp
-private val TallTitleSize = 40.sp
 
 /** Leads to the library, with a few of the books peeking out. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -380,21 +375,19 @@ fun BooksTile(
     arranging: Boolean,
     modifier: Modifier = Modifier,
     interaction: MutableInteractionSource = remember { MutableInteractionSource() },
-    height: Dp = CardHeight,
     onClick: () -> Unit,
 ) {
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
-    val tall = height >= TallCard
     val reading = books.count { it.openedAt > 0 && it.progress < 0.99f }
     // The fan of covers shrinks to fit above the title of a small card.
-    val scale = if (wide) 1f else if (tall) 0.9f else 0.46f
+    val scale = if (wide) 1f else 0.46f
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(height)
+                .height(CardHeight)
                 .clip(rememberPressShape(interaction, rest = TileRadius, pressed = TilePressedRadius))
                 .background(colors.primaryContainer)
                 .combinedClickable(
@@ -419,7 +412,7 @@ fun BooksTile(
                 text = stringResource(R.string.books),
                 style =
                     heroStyle.copy(
-                        fontSize = if (wide) 56.sp else if (tall) TallTitleSize else SmallTitleSize,
+                        fontSize = if (wide) 56.sp else SmallTitleSize,
                         color = colors.onPrimaryContainer,
                     ),
                 maxLines = 1,
@@ -432,7 +425,7 @@ fun BooksTile(
                     else count + " · " + stringResource(R.string.books_in_progress, reading),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.onPrimaryContainer.copy(alpha = 0.8f),
-                maxLines = if (wide) 1 else 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

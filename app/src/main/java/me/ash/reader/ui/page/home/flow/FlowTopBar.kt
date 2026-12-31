@@ -45,7 +45,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.ui.theme.SmoothCornerShape
@@ -70,8 +69,6 @@ fun FlowTopBar(
     onCloseSearch: () -> Unit,
     /** Less air above and below, for a screen on its side. */
     compact: Boolean = false,
-    /** Kept free after the bar, for what stands at the side of the screen. */
-    endSpace: Dp = 0.dp,
 ) {
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
@@ -85,7 +82,7 @@ fun FlowTopBar(
                 .fillMaxWidth()
                 .padding(
                     start = 16.dp,
-                    end = 16.dp + endSpace,
+                    end = 16.dp,
                     top = if (compact) 4.dp else 8.dp,
                     bottom = if (compact) 4.dp else 8.dp,
                 )

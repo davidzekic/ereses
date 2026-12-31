@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.layout.size
@@ -23,7 +27,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.VerticalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -160,13 +163,24 @@ fun FlowToolbar(
                     },
                 interactionSource = interactionSource,
                 contentPadding = PaddingValues(horizontal = if (vertical) 0.dp else 16.dp),
-                shapes = ToggleButtonDefaults.shapes(shape = CircleShape, checkedShape = CircleShape),
+                // At the side they wear the square smooth corners of the bar buttons.
+                shapes =
+                    ToggleButtonDefaults.shapes(
+                        shape = if (vertical) SideShape else CircleShape,
+                        checkedShape = if (vertical) SideShape else CircleShape,
+                    ),
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(
                         containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        checkedContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        checkedContentColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor =
+                            if (vertical) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onPrimaryContainer,
+                        checkedContainerColor =
+                            if (vertical) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onPrimaryContainer,
+                        checkedContentColor =
+                            if (vertical) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.primaryContainer,
                     ),
             ) {
                 Icon(
@@ -187,13 +201,16 @@ fun FlowToolbar(
             }
         }
     }
-    val colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()
     if (vertical) {
-        VerticalFloatingToolbar(
-            expanded = true,
-            modifier = modifier,
-            colors = colors,
-            contentPadding = PaddingValues(8.dp),
+        // As wide as the back button above it, and of the same make.
+        Column(
+            modifier =
+                modifier
+                    .width(56.dp)
+                    .clip(SmoothCornerShape(28.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             buttons()
         }
@@ -201,10 +218,12 @@ fun FlowToolbar(
         HorizontalFloatingToolbar(
             expanded = true,
             modifier = modifier,
-            colors = colors,
+            colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
             contentPadding = PaddingValues(8.dp),
         ) {
             buttons()
         }
     }
 }
+
+private val SideShape = SmoothCornerShape(20.dp)
