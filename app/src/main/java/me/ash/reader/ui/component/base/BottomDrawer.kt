@@ -1,5 +1,11 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.ui.graphics.graphicsLayer
+import me.ash.reader.ui.motion.backProgress
+import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -29,20 +35,50 @@ fun BottomDrawer(
     horizontalPadding: Dp = 28.dp,
     content: @Composable () -> Unit = {},
 ) {
-    androidx.compose.material.ModalBottomSheetLayout(
-        modifier = modifier,
-        sheetShape = SmoothCornerShape(
+    if (isPhoneLandscape()) {
+        val scope = rememberCoroutineScope()
+        // The layout stays, empty and unseen, for the state to open and close as it always does.
+        androidx.compose.material.ModalBottomSheetLayout(
+            modifier = modifier,
+            sheetState = drawerState,
+            sheetElevation = 0.dp,
+            sheetBackgroundColor = Color.Transparent,
+            scrimColor = Color.Transparent,
+            sheetContent = { Spacer(Modifier.height(1.dp)) },
+            content = content,
+        )
+        if (drawerState.targetValue != ModalBottomSheetValue.Hidden) {
+            PanelDialog(
+                onDismiss = { scope.launch { drawerState.hide() } },
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Column(Modifier.padding(horizontal = horizontalPadding).padding(top = 16.dp)) {
+                    sheetContent()
+                }
+            }
+        }
+        return
+    }
+    val scope = rememberCoroutineScope()
+    val back = backProgress(drawerState.isVisible) { scope.launch { drawerState.hide() } }
+    val shape =
+        SmoothCornerShape(
             topStart = 28.0.dp,
             topEnd = 28.0.dp,
             bottomEnd = 0.0.dp,
             bottomStart = 0.0.dp
-        ),
+        )
+    androidx.compose.material.ModalBottomSheetLayout(
+        modifier = modifier,
+        sheetShape = shape,
         sheetState = drawerState,
-        sheetBackgroundColor = MaterialTheme.colorScheme.surface,
+        // The sheet paints itself, so that all of it gives way to the back gesture.
+        sheetBackgroundColor = Color.Transparent,
         sheetElevation = 0.dp,
         sheetContent = {
             Surface(
-                modifier = modifier,
+                modifier = modifier.graphicsLayer { translationY = back() * size.height * 0.3f },
+                shape = shape,
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 Row(

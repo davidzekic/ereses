@@ -36,6 +36,8 @@ fun RYScaffold(
     content: @Composable () -> Unit = {},
 ) {
     val pageColor = MaterialTheme.colorScheme.surface
+    @Suppress("NAME_SHADOWING")
+    val navigationIcon = navigationIcon.takeUnless { LocalPaneRoot.current }
     Scaffold(
         modifier =
             modifier.background(pageColor),

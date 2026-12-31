@@ -83,6 +83,12 @@ fun textHorizontalPadding(): Int =
 fun isLandscape(): Boolean =
     LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+/** A phone on its side, where pages lay themselves out across rather than down. */
+@Composable
+@ReadOnlyComposable
+fun isPhoneLandscape(): Boolean =
+    isLandscape() && LocalConfiguration.current.smallestScreenWidthDp < 600
+
 @Stable @Composable @ReadOnlyComposable fun bodyForeground(): Color = onSurfaceVariantColor()
 
 @Stable

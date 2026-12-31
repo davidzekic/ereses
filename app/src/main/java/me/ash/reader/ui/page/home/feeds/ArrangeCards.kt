@@ -1,5 +1,13 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.SideEffect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +62,26 @@ class CardArranger(private val grid: LazyGridState, private val scope: Coroutine
     private var away by mutableStateOf(Offset.Zero)
     private var settle: Job? = null
 
+    /** A card drawn over the whole page, so the grid's edges do not slice it. */
+    private class Lifted(val id: String, val layer: GraphicsLayer, val origin: () -> Offset)
+
+    private var lifted by mutableStateOf<Lifted?>(null)
+
+    private fun isLifted(id: String) = dragged == id || settling == id
+
+    /** For the page's outermost box: draws the held card above everything on it. */
+    @Composable
+    fun overlay(): Modifier {
+        var page by remember { mutableStateOf(Offset.Zero) }
+        return Modifier.onGloballyPositioned { page = it.positionInRoot() }
+            .drawWithContent {
+                drawContent()
+                val card = lifted?.takeIf { isLifted(it.id) } ?: return@drawWithContent
+                val at = card.origin() - page
+                translate(at.x, at.y) { drawLayer(card.layer) }
+            }
+    }
+
     private fun release(id: String) {
         val place = item(id)?.offset?.toOffset()
         dragged = null
@@ -102,7 +130,7 @@ class CardArranger(private val grid: LazyGridState, private val scope: Coroutine
         onDrop: (List<String>) -> Unit,
     ): Modifier {
         val latest by rememberUpdatedState(current)
-        val lifted by rememberUpdatedState(onLift)
+        val onLifted by rememberUpdatedState(onLift)
         val dropped by rememberUpdatedState(onDrop)
         val held = dragged == id
         // Lifting, setting down and entering the mode all ease, with a small bounce.
@@ -112,7 +140,16 @@ class CardArranger(private val grid: LazyGridState, private val scope: Coroutine
                 spring(dampingRatio = 0.55f, stiffness = 400f),
                 label = "cardScale",
             )
+        val layer = rememberGraphicsLayer()
+        var origin by remember { mutableStateOf(Offset.Zero) }
+        if (isLifted(id)) SideEffect { lifted = Lifted(id, layer) { origin } }
         return Modifier.zIndex(if (held) 2f else if (settling == id) 1f else 0f)
+            .onGloballyPositioned { origin = it.positionInRoot() }
+            // While held or on its way back, it is the page that draws it.
+            .drawWithContent {
+                if (isLifted(id)) layer.record { this@drawWithContent.drawContent() }
+                else drawContent()
+            }
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -140,7 +177,7 @@ class CardArranger(private val grid: LazyGridState, private val scope: Coroutine
                         } else {
                             awaitLongPressOrCancellation(down.id)?.also {
                                 start(latest)
-                                lifted()
+                                onLifted()
                             }
                         } ?: return@awaitEachGesture
                     val from = item(id) ?: return@awaitEachGesture

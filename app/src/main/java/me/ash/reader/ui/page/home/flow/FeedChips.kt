@@ -1,5 +1,11 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.unit.Dp
+import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.getValue
@@ -44,29 +50,58 @@ fun FeedChips(
     onSelect: (Feed?) -> Unit,
     onLongClick: (Feed) -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * Scrolled chips leave along the edges of the cards, with a rounded end, rather than being
+     * sliced where the list happens to stop.
+     */
+    clipAtCards: Boolean = false,
+    /** Where the row is scrolled to and which chip is marked, kept while the list below changes. */
+    memory: FeedChipsMemory = remember { FeedChipsMemory() },
 ) {
+    // Starts from what was marked before and moves on, so the mark is seen to change.
+    LaunchedEffect(selectedFeedId) { memory.marked = selectedFeedId }
+    val marked = if (memory.used) memory.marked else selectedFeedId
+    // Shorter at the cards' edges, which is where the screen is short.
+    val height = if (clipAtCards) 40.dp else 48.dp
     // "All" is the first item, so a feed at index i sits at i + 1.
     val state =
         rememberLazyListState(
             initialFirstVisibleItemIndex =
-                (feeds.indexOfFirst { it.id == selectedFeedId }).coerceAtLeast(0)
+                if (memory.used) memory.index
+                else (feeds.indexOfFirst { it.id == selectedFeedId }).coerceAtLeast(0),
+            initialFirstVisibleItemScrollOffset = memory.offset,
         )
+    LaunchedEffect(state) {
+        snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
+            .collect { (index, offset) ->
+                memory.index = index
+                memory.offset = offset
+                memory.used = true
+            }
+    }
     LazyRow(
-        modifier = modifier,
+        modifier =
+            if (clipAtCards) modifier.padding(horizontal = 16.dp).clip(SmoothCornerShape(18.dp))
+            else modifier,
         state = state,
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = if (clipAtCards) 0.dp else 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "all") {
-            FeedChip(selected = selectedFeedId == null, onClick = { onSelect(null) }) {
+            FeedChip(
+                selected = marked == null,
+                onClick = { onSelect(null) },
+                height = height,
+            ) {
                 Text(stringResource(R.string.all), style = MaterialTheme.typography.titleSmall)
             }
         }
         items(feeds, key = { it.id }) { feed ->
             FeedChip(
-                selected = feed.id == selectedFeedId,
+                selected = feed.id == marked,
                 onClick = { onSelect(feed) },
                 onLongClick = { onLongClick(feed) },
+                height = height,
             ) {
                 FeedIcon(feedName = feed.name, iconUrl = feed.icon)
                 Text(
@@ -88,12 +123,20 @@ fun FeedChips(
     }
 }
 
+class FeedChipsMemory {
+    var marked by mutableStateOf<String?>(null)
+    var used = false
+    var index = 0
+    var offset = 0
+}
+
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun FeedChip(
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    height: Dp = 48.dp,
     content: @Composable () -> Unit,
 ) {
     val view = LocalView.current
@@ -136,7 +179,7 @@ internal fun FeedChip(
                                 }
                             },
                     )
-                    .height(48.dp)
+                    .height(height)
                     .padding(horizontal = 18.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -2,7 +2,6 @@ package me.ash.reader.ui.page.home.feeds
 
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.ui.unit.Dp
-import me.ash.reader.ui.page.home.flow.FeedChip
 import androidx.compose.foundation.interaction.InteractionSource
 import me.ash.reader.ui.interaction.rememberPressRadius
 import kotlin.math.roundToInt
@@ -44,6 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -176,7 +176,6 @@ fun HomeSectionHeader(
     text: String,
     count: Int?,
     modifier: Modifier = Modifier,
-    onDone: (() -> Unit)? = null,
     onViewAll: () -> Unit,
 ) {
     val view = LocalView.current
@@ -191,21 +190,7 @@ fun HomeSectionHeader(
             color = MaterialTheme.colorScheme.onSurface,
         )
         val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-        // While the cards are being arranged, this is the way out.
-        if (onDone != null) {
-            FeedChip(
-                selected = false,
-                onClick = {
-                    view.playSoundEffect(SoundEffectConstants.CLICK)
-                    onDone()
-                },
-            ) {
-                Text(
-                    text = stringResource(R.string.done),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-        } else Row(
+        Row(
             modifier =
                 Modifier.clip(CircleShape)
                     .clickable {
@@ -486,17 +471,67 @@ fun BooksTile(
     }
 }
 
+/** "View all" as a button of its own, where no category tiles follow it to be headed. */
+@Composable
+fun HomeViewAll(count: Int?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val view = LocalView.current
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
+                .background(colors.surfaceContainerHigh)
+                .clickable(interactionSource = interaction, indication = ripple()) {
+                    view.playSoundEffect(SoundEffectConstants.CLICK)
+                    onClick()
+                }
+                .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.view_all),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSurface,
+        )
+        count?.let {
+            Text(
+                text = it.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.onSurface.copy(alpha = 0.7f),
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = colors.onSurface,
+        )
+    }
+}
+
 /** The filters as a row of pills under the account row. Only the chosen one carries its icon. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifier = Modifier) {
+fun HomeFilterChips(
+    filter: Filter,
+    onFilter: (Filter) -> Unit,
+    modifier: Modifier = Modifier,
+    perRow: Int = Filter.values.size,
+) {
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Filter.values.toList().chunked(perRow).forEach { row ->
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Filter.values.forEach { item ->
+        row.forEach { item ->
             val selected = item == filter
             val name = item.toName()
             val interaction = remember { MutableInteractionSource() }
@@ -557,6 +592,8 @@ fun HomeFilterChips(filter: Filter, onFilter: (Filter) -> Unit, modifier: Modifi
             }
         }
     }
+        }
+    }
 }
 
 /** Adds a feed. */
@@ -575,6 +612,33 @@ fun SubscribeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
         },
     ) {
         Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.subscribe))
+    }
+}
+
+/** Ends the arranging of the cards, in the place of the bottom bar. */
+@Composable
+fun ArrangeDoneButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val view = LocalView.current
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier =
+            modifier
+                .clip(rememberPressShape(interaction, rest = BottomBarRadius, pressed = 16.dp))
+                .background(colors.primary)
+                .clickable(interactionSource = interaction, indication = ripple()) {
+                    view.playSoundEffect(SoundEffectConstants.CLICK)
+                    onClick()
+                },
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimary)
+        Text(
+            text = stringResource(R.string.done),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onPrimary,
+        )
     }
 }
 

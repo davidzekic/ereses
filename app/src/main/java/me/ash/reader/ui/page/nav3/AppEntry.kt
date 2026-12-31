@@ -1,5 +1,18 @@
 package me.ash.reader.ui.page.nav3
 
+import me.ash.reader.ui.motion.backProgress
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.ui.graphics.graphicsLayer
+import me.ash.reader.ui.page.settings.SettingsListState
+import androidx.compose.runtime.remember
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import me.ash.reader.ui.page.settings.settingsCategory
+import me.ash.reader.ui.page.settings.SettingsFrame
+import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.navigation3.scene.Scene
@@ -58,18 +71,31 @@ import me.ash.reader.ui.page.settings.troubleshooting.TroubleshootingPage
 import me.ash.reader.ui.page.startup.StartupPage
 
 private const val INITIAL_OFFSET_FACTOR = 0.25f
+private const val SettingsPaneKey = "settingsPane"
 
 /**
  * Pages open from the right and close to the right. The direction comes from how deep the two pages
  * sit, because NavDisplay takes a page closed while it is still opening for another push.
  */
-private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageTransition(): ContentTransform {
+private fun <S : Scene<*>> AnimatedContentTransitionScope<S>.pageTransition(): ContentTransform {
     val closing = targetState.previousEntries.size < initialState.previousEntries.size
     val sign = if (closing) -1 else 1
     return materialSharedAxisXIn(
         initialOffsetX = { sign * (it * INITIAL_OFFSET_FACTOR).toInt() }
     ) togetherWith
         materialSharedAxisXOut(targetOffsetX = { -sign * (it * INITIAL_OFFSET_FACTOR).toInt() })
+}
+
+/**
+ * Between two settings pages the list stays where it is, and only the page beside it changes: the
+ * old one goes first, then the new one rises into place.
+ */
+private fun <S : Scene<*>> AnimatedContentTransitionScope<S>.paneSwap(): ContentTransform {
+    val within =
+        initialState.entries.lastOrNull()?.metadata?.containsKey(SettingsPaneKey) == true &&
+            targetState.entries.lastOrNull()?.metadata?.containsKey(SettingsPaneKey) == true
+    // Within them the page beside the list moves by itself, as its entry says.
+    return if (!within) pageTransition() else EnterTransition.None togetherWith ExitTransition.None
 }
 
 @OptIn(
@@ -88,6 +114,31 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
     // A phone on its side is wide enough for two panes by the numbers, but too low to use them:
     // what is being read gets the whole screen, as a book does.
     val isPhone = LocalConfiguration.current.smallestScreenWidthDp < 600
+    val phoneOnItsSide = isPhoneLandscape()
+    // Leaving from beside the list leaves the settings as a whole.
+    val leaveSettings: () -> Unit = {
+        while (backStack.size > 1 && settingsCategory(backStack.last()) != null) {
+            backStack.removeLastOrNull()
+        }
+        if (settingsCategory(backStack.last()) != null) backStack[0] = Route.Feeds
+    }
+    val selectCategory: (Route) -> Unit = { category ->
+        if (backStack.lastOrNull() != category) {
+            while (backStack.size > 1 && settingsCategory(backStack.last()) != null) {
+                backStack.removeLastOrNull()
+            }
+            backStack.add(Route.Settings)
+            backStack.add(category)
+        }
+    }
+    val paneTransition: Map<String, Any> =
+        if (!phoneOnItsSide) emptyMap()
+        else
+            NavDisplay.transitionSpec { paneSwap() } +
+                NavDisplay.popTransitionSpec { paneSwap() } +
+                NavDisplay.predictivePopTransitionSpec { paneSwap() } +
+                (SettingsPaneKey to true)
+    val settingsList = remember { SettingsListState() }
     val scaffoldDirective =
         calculatePaneScaffoldDirective(currentWindowAdaptiveInfo()).let {
             if (isPhone) it.copy(maxHorizontalPartitions = 1) else it
@@ -110,6 +161,36 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
     }
 
     SharedTransitionLayout {
+        fun settingsEntry(route: Route, content: @Composable () -> Unit) =
+            NavEntry<NavKey>(route, metadata = paneTransition) {
+                val root = phoneOnItsSide && route == settingsCategory(route)
+                val back = backProgress(root) { leaveSettings() }
+                val pane =
+                    if (!phoneOnItsSide) Modifier
+                    else
+                        with(LocalNavAnimatedContentScope.current) {
+                            Modifier.animateEnterExit(
+                                enter =
+                                    fadeIn(tween(220, delayMillis = 90)) +
+                                        slideInVertically(tween(310, delayMillis = 60)) { it / 16 },
+                                exit = fadeOut(tween(90)),
+                            )
+                        }
+                SettingsFrame(
+                    route = route,
+                    list = settingsList,
+                    contentModifier = pane,
+                    // Leaving from the list is leaving the page, and it starts to go.
+                    modifier =
+                        Modifier.graphicsLayer {
+                            translationX = back() * size.width * 0.1f
+                            alpha = 1f - 0.4f * back()
+                        },
+                    onSelect = selectCategory,
+                    onBack = leaveSettings,
+                    content = content,
+                )
+            }
         NavDisplay(
             modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
             backStack = backStack,
@@ -211,7 +292,13 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                     //                    }
                     Route.Startup -> {
                         NavEntry(key) {
-                            StartupPage(onNavigateToFeeds = { backStack.add(Route.Feeds) })
+                            StartupPage(
+                                onNavigateToFeeds = {
+                                    // Home takes its place: back from home leaves the app.
+                                    backStack.add(Route.Feeds)
+                                    backStack.remove(Route.Startup)
+                                }
+                            )
                         }
                     }
                     is Route.Library ->
@@ -231,21 +318,32 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.Settings ->
-                        NavEntry(key) {
-                            SettingsPage(
-                                onBack = onBack,
-                                navigateToAccounts = { backStack.add(Route.Accounts) },
-                                navigateToColorAndStyle = { backStack.add(Route.ColorAndStyle) },
-                                navigateToInteraction = { backStack.add(Route.Interaction) },
-                                navigateToLanguages = { backStack.add(Route.Languages) },
-                                navigateToTroubleshooting = {
-                                    backStack.add(Route.Troubleshooting)
-                                },
-                                navigateToTipsAndSupport = { backStack.add(Route.TipsAndSupport) },
-                            )
+                        settingsEntry(key as Route) {
+                            // On its side the categories are always there, so one of them is too.
+                            if (phoneOnItsSide) {
+                                AccountsPage(
+                                    onBack = leaveSettings,
+                                    navigateToAddAccount = { backStack.add(Route.AddAccounts) },
+                                    navigateToAccountDetails = {
+                                        backStack.add(Route.AccountDetails(it))
+                                    },
+                                )
+                            } else {
+                                SettingsPage(
+                                    onBack = onBack,
+                                    navigateToAccounts = { backStack.add(Route.Accounts) },
+                                    navigateToColorAndStyle = { backStack.add(Route.ColorAndStyle) },
+                                    navigateToInteraction = { backStack.add(Route.Interaction) },
+                                    navigateToLanguages = { backStack.add(Route.Languages) },
+                                    navigateToTroubleshooting = {
+                                        backStack.add(Route.Troubleshooting)
+                                    },
+                                    navigateToTipsAndSupport = { backStack.add(Route.TipsAndSupport) },
+                                )
+                            }
                         }
                     Route.Accounts ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             AccountsPage(
                                 onBack = onBack,
                                 navigateToAddAccount = { backStack.add(Route.AddAccounts) },
@@ -255,7 +353,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     is Route.AccountDetails ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             AccountDetailsPage(
                                 viewModel =
                                     hiltViewModel<AccountViewModel>().also {
@@ -275,7 +373,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.AddAccounts ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             AddAccountsPage(
                                 onBack = onBack,
                                 navigateToAccountDetails = {
@@ -284,7 +382,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.ColorAndStyle ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             ColorAndStylePage(
                                 onBack = onBack,
                                 navigateToFlowPageStyle = { backStack.add(Route.FlowPageStyle) },
@@ -293,9 +391,9 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 },
                             )
                         }
-                    Route.FlowPageStyle -> NavEntry(key) { FlowPageStylePage(onBack = onBack) }
+                    Route.FlowPageStyle -> settingsEntry(key as Route) { FlowPageStylePage(onBack = onBack) }
                     Route.ReadingPageStyle ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             ReadingStylePage(
                                 onBack = onBack,
                                 navigateToReadingBoldCharacters = {
@@ -310,20 +408,20 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.ReadingBoldCharacters ->
-                        NavEntry(key) { BoldCharactersPage(onBack = onBack) }
-                    Route.ReadingPageTitle -> NavEntry(key) { ReadingTitlePage(onBack = onBack) }
-                    Route.ReadingPageImage -> NavEntry(key) { ReadingImagePage(onBack = onBack) }
-                    Route.Interaction -> NavEntry(key) { InteractionPage(onBack = onBack) }
-                    Route.Languages -> NavEntry(key) { LanguagesPage(onBack = onBack) }
-                    Route.Troubleshooting -> NavEntry(key) { TroubleshootingPage(onBack = onBack) }
+                        settingsEntry(key as Route) { BoldCharactersPage(onBack = onBack) }
+                    Route.ReadingPageTitle -> settingsEntry(key as Route) { ReadingTitlePage(onBack = onBack) }
+                    Route.ReadingPageImage -> settingsEntry(key as Route) { ReadingImagePage(onBack = onBack) }
+                    Route.Interaction -> settingsEntry(key as Route) { InteractionPage(onBack = onBack) }
+                    Route.Languages -> settingsEntry(key as Route) { LanguagesPage(onBack = onBack) }
+                    Route.Troubleshooting -> settingsEntry(key as Route) { TroubleshootingPage(onBack = onBack) }
                     Route.TipsAndSupport ->
-                        NavEntry(key) {
+                        settingsEntry(key as Route) {
                             TipsAndSupportPage(
                                 onBack = onBack,
                                 navigateToLicenseList = { backStack.add(Route.LicenseList) },
                             )
                         }
-                    Route.LicenseList -> NavEntry(key) { LicenseListPage(onBack = onBack) }
+                    Route.LicenseList -> settingsEntry(key as Route) { LicenseListPage(onBack = onBack) }
                     else -> NavEntry(key) { throw Exception("Unknown destination") }
                 }
             },

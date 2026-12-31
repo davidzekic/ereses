@@ -24,12 +24,18 @@ fun DisplayText(
     desc: String,
     onTextClick: (() -> Unit)? = null,
 ) {
+    val inPane = LocalInPane.current
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .alphaIndicationClickable(enabled = onTextClick != null) { onTextClick?.invoke() }
-                .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 16.dp)
+                .padding(
+                    start = 24.dp,
+                    top = if (inPane) 4.dp else 16.dp,
+                    end = 24.dp,
+                    bottom = if (inPane) 8.dp else 16.dp,
+                )
                 .fadeAtTop(restOffset = 16.dp)
     ) {
         BasicText(
@@ -47,7 +53,12 @@ fun DisplayText(
                 ),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = 44.sp, maxFontSize = 96.sp, stepSize = 2.sp),
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = if (inPane) 28.sp else 44.sp,
+                    maxFontSize = if (inPane) 40.sp else 96.sp,
+                    stepSize = 2.sp,
+                ),
         )
         RYExtensibleVisibility(visible = desc.isNotEmpty()) {
             Text(

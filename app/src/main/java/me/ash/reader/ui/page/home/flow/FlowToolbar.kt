@@ -1,7 +1,12 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.SmoothCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
+import androidx.compose.foundation.layout.size
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -107,16 +112,12 @@ fun FlowToolbar(
     modifier: Modifier = Modifier,
     onFilter: (Filter) -> Unit,
     onMarkAllAsRead: (() -> Unit)?,
+    vertical: Boolean = false,
 ) {
     val view = LocalView.current
     val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
     val markAllLabel = stringResource(R.string.mark_all_as_read)
-    HorizontalFloatingToolbar(
-        expanded = true,
-        modifier = modifier,
-        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-        contentPadding = PaddingValues(8.dp),
-    ) {
+    val buttons: @Composable () -> Unit = {
         Filter.values.forEachIndexed { index, item ->
             val checked = item == filter
             val markAll = onMarkAllAsRead.takeIf { checked }
@@ -137,7 +138,7 @@ fun FlowToolbar(
                     }
                 }
             }
-            if (index > 0) Spacer(Modifier.width(4.dp))
+            if (index > 0) Spacer(Modifier.size(4.dp))
             ToggleButton(
                 checked = checked,
                 onCheckedChange = {
@@ -150,7 +151,9 @@ fun FlowToolbar(
                     }
                 },
                 modifier =
-                    Modifier.height(48.dp).semantics {
+                    Modifier.height(48.dp)
+                        .then(if (vertical) Modifier.width(48.dp) else Modifier)
+                        .semantics {
                         if (markAll != null) {
                             onLongClick(markAllLabel) {
                                 markAll()
@@ -159,14 +162,25 @@ fun FlowToolbar(
                         }
                     },
                 interactionSource = interactionSource,
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                shapes = ToggleButtonDefaults.shapes(shape = CircleShape, checkedShape = CircleShape),
+                contentPadding = PaddingValues(horizontal = if (vertical) 0.dp else 16.dp),
+                // At the side they wear the square smooth corners of the bar buttons.
+                shapes =
+                    ToggleButtonDefaults.shapes(
+                        shape = if (vertical) SideShape else CircleShape,
+                        checkedShape = if (vertical) SideShape else CircleShape,
+                    ),
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(
                         containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        checkedContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        checkedContentColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor =
+                            if (vertical) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onPrimaryContainer,
+                        checkedContainerColor =
+                            if (vertical) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onPrimaryContainer,
+                        checkedContentColor =
+                            if (vertical) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.primaryContainer,
                     ),
             ) {
                 Icon(
@@ -175,7 +189,7 @@ fun FlowToolbar(
                     modifier = Modifier.popOnSelect(checked),
                 )
                 AnimatedVisibility(
-                    visible = checked,
+                    visible = checked && !vertical,
                     enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
                     exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start),
                 ) {
@@ -187,4 +201,29 @@ fun FlowToolbar(
             }
         }
     }
+    if (vertical) {
+        // As wide as the back button above it, and of the same make.
+        Column(
+            modifier =
+                modifier
+                    .width(56.dp)
+                    .clip(SmoothCornerShape(28.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            buttons()
+        }
+    } else {
+        HorizontalFloatingToolbar(
+            expanded = true,
+            modifier = modifier,
+            colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+            contentPadding = PaddingValues(8.dp),
+        ) {
+            buttons()
+        }
+    }
 }
+
+private val SideShape = SmoothCornerShape(20.dp)

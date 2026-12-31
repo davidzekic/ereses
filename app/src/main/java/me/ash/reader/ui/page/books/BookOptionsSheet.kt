@@ -1,6 +1,8 @@
 package me.ash.reader.ui.page.books
 
-import me.ash.reader.ui.theme.ShapeTop32
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import me.ash.reader.ui.component.base.AdaptiveSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +20,6 @@ import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,9 +44,11 @@ fun BookOptionsSheet(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, shape = ShapeTop32) {
+    AdaptiveSheet(onDismiss = onDismiss) {
         Column(
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
+            modifier =
+                Modifier.verticalScroll(rememberScrollState())
+                    .padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(

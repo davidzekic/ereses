@@ -1,5 +1,18 @@
 package me.ash.reader.ui.page.books
 
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.background
+import me.ash.reader.ui.component.reader.isPhoneLandscape
+import java.io.File
 import androidx.compose.material3.FloatingActionButtonDefaults
 import android.net.Uri
 import androidx.compose.ui.draw.clip
@@ -114,6 +127,24 @@ fun LibraryPage(
             if (uri != null && coverFor != null) cropping = uri
         }
 
+    val addBook = {
+        // Some providers know an EPUB only as a stream of bytes.
+        if (!importing) {
+            picker.launch(arrayOf("application/epub+zip", "application/octet-stream"))
+        }
+    }
+
+    if (isPhoneLandscape()) {
+        Shelf(
+            books = books,
+            importing = importing,
+            coverFile = viewModel::coverFile,
+            onBack = onBack,
+            onAdd = addBook,
+            onOpenBook = onOpenBook,
+            onOptions = { options = it },
+        )
+    } else
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         floatingActionButton = {
@@ -122,14 +153,7 @@ fun LibraryPage(
                 shape = SmoothCornerShape(22.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                onClick = {
-                    // Some providers know an EPUB only as a stream of bytes.
-                    if (!importing) {
-                        picker.launch(
-                            arrayOf("application/epub+zip", "application/octet-stream")
-                        )
-                    }
-                },
+                onClick = addBook,
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.add_book))
             }
@@ -192,33 +216,13 @@ fun LibraryPage(
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 items(books.orEmpty(), key = { it.id }) { book ->
-                    Column(modifier = Modifier.animateItem()) {
-                        BookCover(
-                            id = book.id,
-                            title = book.title.ifBlank { stringResource(R.string.untitled_book) },
-                            author = book.author,
-                            file = viewModel.coverFile(book),
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .aspectRatio(0.7f)
-                                    // Clipped here too, so the press does not show square corners.
-                                    .clip(SmoothCornerShape(20.dp))
-                                    .combinedClickable(
-                                        onClick = { onOpenBook(book.id) },
-                                        onLongClick = { options = book },
-                                    ),
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        BookProgress(book.progress, Modifier.padding(horizontal = 8.dp))
-                        Text(
-                            text =
-                                if (book.openedAt == 0L) stringResource(R.string.not_started)
-                                else "${(book.progress * 100).toInt()}%",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    BookOnShelf(
+                        book = book,
+                        coverFile = viewModel::coverFile,
+                        onOpen = { onOpenBook(book.id) },
+                        onOptions = { options = book },
+                        modifier = Modifier.animateItem(),
+                    )
                 }
             }
         }
@@ -287,4 +291,131 @@ fun LibraryPage(
             DialogButton(onClick = { toDelete = null }) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+@Composable
+private fun BookOnShelf(
+    book: Book,
+    coverFile: (Book) -> File?,
+    onOpen: () -> Unit,
+    onOptions: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        BookCover(
+            id = book.id,
+            title = book.title.ifBlank { stringResource(R.string.untitled_book) },
+            author = book.author,
+            file = coverFile(book),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .aspectRatio(CoverRatio)
+                    // Clipped here too, so the press does not show square corners.
+                    .clip(SmoothCornerShape(20.dp))
+                    .combinedClickable(onClick = onOpen, onLongClick = onOptions),
+        )
+        Spacer(Modifier.height(10.dp))
+        BookProgress(book.progress, Modifier.padding(horizontal = 8.dp))
+        Text(
+            text =
+                if (book.openedAt == 0L) stringResource(R.string.not_started)
+                else "${(book.progress * 100).toInt()}%",
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private const val CoverRatio = 0.7f
+
+/** The library on a phone on its side: one row of covers as tall as the screen allows. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun Shelf(
+    books: List<Book>?,
+    importing: Boolean,
+    coverFile: (Book) -> File?,
+    onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onOpenBook: (String) -> Unit,
+    onOptions: (Book) -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier.fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .statusBarsPadding()
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BookButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                description = stringResource(R.string.back),
+                onClick = onBack,
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = stringResource(R.string.books),
+                style = BookHeroStyle,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.width(12.dp))
+            books?.let {
+                Text(
+                    text = pluralStringResource(R.plurals.book_count, it.size, it.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            if (importing) {
+                LoadingIndicator()
+            } else {
+                BookButton(
+                    icon = Icons.Rounded.Add,
+                    description = stringResource(R.string.add_book),
+                    container = MaterialTheme.colorScheme.primary,
+                    content = MaterialTheme.colorScheme.onPrimary,
+                    onClick = onAdd,
+                )
+            }
+        }
+
+        if (books?.isEmpty() == true && !importing) {
+            Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.no_books),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        BoxWithConstraints(Modifier.fillMaxSize().padding(top = 8.dp)) {
+            // What the progress line and the percentage take under the cover.
+            val width = (maxHeight - 48.dp) * CoverRatio
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(books.orEmpty(), key = { it.id }) { book ->
+                    BookOnShelf(
+                        book = book,
+                        coverFile = coverFile,
+                        onOpen = { onOpenBook(book.id) },
+                        onOptions = { onOptions(book) },
+                        modifier = Modifier.width(width).animateItem(),
+                    )
+                }
+            }
+        }
+    }
 }

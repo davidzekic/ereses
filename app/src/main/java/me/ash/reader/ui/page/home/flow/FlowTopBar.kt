@@ -1,5 +1,14 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
 import me.ash.reader.ui.component.base.BarButton
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.Crossfade
@@ -62,7 +71,14 @@ fun FlowTopBar(
     onOpenSearch: () -> Unit,
     onValueChange: (String) -> Unit,
     onCloseSearch: () -> Unit,
+    /** Less air above and below, for a screen on its side. */
+    compact: Boolean = false,
+    /** Kept free before the bar, for the column of buttons at the side. */
+    startSpace: Dp = 0.dp,
+    /** Slid up out of sight, under the status bar. */
+    hidden: Boolean = false,
 ) {
+    val away by animateFloatAsState(if (hidden) 1f else 0f, label = "topBarAway")
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
@@ -71,8 +87,16 @@ fun FlowTopBar(
     Row(
         modifier =
             Modifier.statusBarsPadding()
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clipToBounds()
+                .graphicsLayer { translationY = -away * size.height }
+                .padding(
+                    start = 16.dp + startSpace,
+                    end = 16.dp,
+                    top = if (compact) 4.dp else 8.dp,
+                    bottom = if (compact) 4.dp else 8.dp,
+                )
                 .height(56.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,

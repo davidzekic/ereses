@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.motion.givesWay
+import me.ash.reader.ui.motion.backProgress
 import me.ash.reader.ui.page.reader.AutoScrollBar
 import me.ash.reader.ui.page.reader.AutoScroll
 import me.ash.reader.infrastructure.preference.ReadingAutoScrollSpeedPreference
@@ -54,7 +56,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedContent
 import kotlinx.coroutines.flow.filter
-import androidx.activity.compose.BackHandler
 import me.ash.reader.infrastructure.preference.LocalReadingAutoHideToolbar
 import me.ash.reader.ui.page.reader.ReaderActionButton
 import me.ash.reader.ui.page.reader.ReaderBar
@@ -464,17 +465,19 @@ fun BookReaderPage(
             }
 
             if (searchVisible && book != null) {
-                BackHandler { searchVisible = false }
-                BookSearch(
-                    state = search,
-                    chapterTitle = { index -> chapterTitle(book, index) },
-                    onQuery = viewModel::search,
-                    onSelect = {
-                        searchVisible = false
-                        viewModel.jump(it.chapter, it.block, found = search.query)
-                    },
-                    onClose = { searchVisible = false },
-                )
+                val back = backProgress(true) { searchVisible = false }
+                Box(Modifier.givesWay(back)) {
+                    BookSearch(
+                        state = search,
+                        chapterTitle = { index -> chapterTitle(book, index) },
+                        onQuery = viewModel::search,
+                        onSelect = {
+                            searchVisible = false
+                            viewModel.jump(it.chapter, it.block, found = search.query)
+                        },
+                        onClose = { searchVisible = false },
+                    )
+                }
             }
         }
 
