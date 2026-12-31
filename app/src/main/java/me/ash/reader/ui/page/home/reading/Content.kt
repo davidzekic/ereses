@@ -65,7 +65,7 @@ fun Content(
     onTap: () -> Unit = {},
     find: PageFind? = null,
     // With where the current occurrence is in the whole of the scrolled text.
-    onFound: (count: Int, top: Float) -> Unit = { _, _ -> },
+    onFound: (count: Int, top: Float, snippets: List<String>) -> Unit = { _, _, _ -> },
 ) {
     var pageTop by remember { mutableFloatStateOf(0f) }
     val context = LocalContext.current
@@ -135,7 +135,9 @@ fun Content(
                                         pageTop = it.positionInParent().y
                                     },
                                 find = find,
-                                onFound = { count, top -> onFound(count, pageTop + top) },
+                                onFound = { count, top, snippets ->
+                                    onFound(count, pageTop + top, snippets)
+                                },
                                 content = content,
                                 refererDomain = link.extractDomain(),
                                 onImageClick = onImageClick,

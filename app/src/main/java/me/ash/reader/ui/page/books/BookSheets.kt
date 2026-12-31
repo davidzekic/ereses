@@ -533,7 +533,7 @@ fun BookSearch(
 
 /** The snippet with every place the searched words appear marked, accents aside. */
 @Composable
-private fun highlighted(snippet: String, query: String): AnnotatedString {
+internal fun highlighted(snippet: String, query: String): AnnotatedString {
     val mark =
         SpanStyle(
             background = MaterialTheme.colorScheme.primary,

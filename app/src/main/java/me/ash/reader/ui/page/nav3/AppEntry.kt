@@ -47,6 +47,7 @@ import me.ash.reader.ui.motion.materialSharedAxisXOut
 import me.ash.reader.ui.page.adaptive.ArticleData
 import me.ash.reader.ui.page.adaptive.ArticleListReaderPage
 import me.ash.reader.ui.page.adaptive.ArticleListReaderViewModel
+import me.ash.reader.ui.page.books.BookDetailsPage
 import me.ash.reader.ui.page.books.BookReaderPage
 import me.ash.reader.ui.page.books.LibraryPage
 import me.ash.reader.ui.page.home.feeds.FeedsPage
@@ -315,7 +316,12 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 bookId = key.bookId,
                                 onBack = onBack,
                                 stylePage = stylePanel,
+                                onDetails = { backStack.add(Route.BookDetails(key.bookId)) },
                             )
+                        }
+                    is Route.BookDetails ->
+                        NavEntry(key) {
+                            BookDetailsPage(bookId = key.bookId, onBack = onBack)
                         }
                     Route.Settings ->
                         settingsEntry(key as Route) {

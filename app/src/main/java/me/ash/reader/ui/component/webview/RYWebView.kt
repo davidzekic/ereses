@@ -50,8 +50,9 @@ fun RYWebView(
     onImageClick: ((imgUrl: String, altText: String) -> Unit)? = null,
     onTap: () -> Unit = {},
     find: PageFind? = null,
-    // How many occurrences there are, and how far down the view the current one is, in pixels.
-    onFound: (count: Int, top: Float) -> Unit = { _, _ -> },
+    // How many occurrences there are, how far down the view the current one is, in pixels, and
+    // the text around each of the first of them.
+    onFound: (count: Int, top: Float, snippets: List<String>) -> Unit = { _, _, _ -> },
 ) {
     val found by rememberUpdatedState(onFound)
     val markColor = MaterialTheme.colorScheme.primary.toArgb()
@@ -125,7 +126,9 @@ fun RYWebView(
             runCatching {
                 val values = org.json.JSONArray(result)
                 val density = webView.resources.displayMetrics.density
-                found(values.getInt(0), values.getDouble(1).toFloat() * density)
+                val texts = values.optJSONArray(2)
+                val snippets = List(texts?.length() ?: 0) { texts!!.getString(it) }
+                found(values.getInt(0), values.getDouble(1).toFloat() * density, snippets)
             }
         }
     }

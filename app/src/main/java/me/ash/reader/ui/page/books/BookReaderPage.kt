@@ -13,6 +13,10 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.DropdownMenuItem
+import me.ash.reader.ui.page.reader.ReaderMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalDensity
@@ -59,6 +63,7 @@ import kotlinx.coroutines.flow.filter
 import me.ash.reader.infrastructure.preference.LocalReadingAutoHideToolbar
 import me.ash.reader.ui.page.reader.ReaderActionButton
 import me.ash.reader.ui.page.reader.ReaderBar
+import me.ash.reader.ui.page.reader.ReaderBarButton
 import me.ash.reader.ui.page.reader.ReaderRail
 import me.ash.reader.ui.page.reader.ReaderSideButtons
 import me.ash.reader.ui.page.reader.ReaderTopBar
@@ -151,6 +156,7 @@ fun BookReaderPage(
     bookId: String,
     onBack: () -> Unit,
     stylePage: @Composable () -> Unit,
+    onDetails: () -> Unit,
     viewModel: BookReaderViewModel = hiltViewModel(),
 ) {
     val state = viewModel.stateFlow.collectAsStateValue()
@@ -285,12 +291,12 @@ fun BookReaderPage(
                         scrolled = scrolled,
                         onBack = onBack,
                     ) {
-                        BookmarkButton(viewModel, chapter)
                         ReaderActionButton(
                             icon = Icons.Rounded.Search,
                             description = stringResource(R.string.search_in_book),
                             onClick = { searchVisible = true },
                         )
+                        ChapterMenu(viewModel, book, chapter, onDetails)
                     }
                 }
             }
@@ -302,12 +308,12 @@ fun BookReaderPage(
                     place = place,
                     onBack = onBack,
                 ) {
-                    BookmarkButton(viewModel, chapter)
                     ReaderActionButton(
                         icon = Icons.Rounded.Search,
                         description = stringResource(R.string.search_in_book),
                         onClick = { searchVisible = true },
                     )
+                    ChapterMenu(viewModel, book, chapter, onDetails)
                 }
             }
 
@@ -321,18 +327,15 @@ fun BookReaderPage(
                     ) {
                         ReaderRail {
                             BookButtons(
-                                hasPrevious = chapter.index > 0,
-                                hasNext = chapter.index < book.chapters.lastIndex,
                                 hasContents =
                                                     book.toc.isNotEmpty() ||
                                                         viewModel.bookmarks.isNotEmpty() ||
                                                         viewModel.highlights.isNotEmpty(),
                                 isAutoScrolling = autoScrolling,
                                 onAutoScroll = toggleAutoScroll,
-                                onPrevious = { viewModel.show(chapter.index - 1) },
                                 onContents = { contentsVisible = true },
                                 onStyle = { textVisible = true },
-                                onNext = { viewModel.show(chapter.index + 1) },
+                                bookmark = { BookmarkButton(viewModel, chapter) },
                                 readAloud = { ReadAloudButton(viewModel, speakingId, speakingThis) },
                             )
                         }
@@ -375,18 +378,15 @@ fun BookReaderPage(
                     ReadAloudPlayer(viewModel, speakingThis)
                     ReaderBar {
                         BookButtons(
-                            hasPrevious = chapter.index > 0,
-                            hasNext = chapter.index < book.chapters.lastIndex,
                             hasContents =
                                                     book.toc.isNotEmpty() ||
                                                         viewModel.bookmarks.isNotEmpty() ||
                                                         viewModel.highlights.isNotEmpty(),
                                 isAutoScrolling = autoScrolling,
                                 onAutoScroll = toggleAutoScroll,
-                            onPrevious = { viewModel.show(chapter.index - 1) },
                             onContents = { contentsVisible = true },
                             onStyle = { textVisible = true },
-                            onNext = { viewModel.show(chapter.index + 1) },
+                            bookmark = { BookmarkButton(viewModel, chapter) },
                             readAloud = { ReadAloudButton(viewModel, speakingId, speakingThis) },
                         )
                     }
@@ -791,22 +791,64 @@ private fun ReadAloudButton(
     )
 }
 
-/** Keeps or lets go of the place at the top of the screen. */
+/** Keeps or lets go of the place, filled while the page is kept. */
 @Composable
 private fun BookmarkButton(viewModel: BookReaderViewModel, chapter: ChapterState?) {
     val block = viewModel.currentBlockFlow.collectAsStateValue()
     val there = viewModel.bookmarks.any { it.chapter == chapter?.index && it.block == block }
-    ReaderActionButton(
+    ReaderBarButton(
         icon = if (there) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
         description =
             stringResource(if (there) R.string.bookmark_remove else R.string.bookmark_add),
         onClick = viewModel::toggleBookmark,
+        checked = there,
     )
+}
+
+/** The steps between chapters, behind a button at the top rather than in the toolbar. */
+@Composable
+private fun ChapterMenu(
+    viewModel: BookReaderViewModel,
+    book: EpubBook?,
+    chapter: ChapterState?,
+    onDetails: () -> Unit,
+) {
+    val index = chapter?.index
+    val previous = index?.takeIf { it > 0 }?.minus(1)
+    val next = index?.takeIf { book != null && it < book.chapters.lastIndex }?.plus(1)
+    ReaderMenu { close ->
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.previous_chapter)) },
+            leadingIcon = { Icon(Icons.Rounded.ChevronLeft, contentDescription = null) },
+            enabled = previous != null,
+            onClick = {
+                close()
+                previous?.let { viewModel.show(it) }
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.next_chapter)) },
+            leadingIcon = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
+            enabled = next != null,
+            onClick = {
+                close()
+                next?.let { viewModel.show(it) }
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.book_details)) },
+            leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+            onClick = {
+                close()
+                onDetails()
+            },
+        )
+    }
 }
 
 /** Offered after a jump: one tap returns to where the reader was. */
 @Composable
-private fun WayBack(onBack: () -> Unit, onDismiss: () -> Unit) {
+internal fun WayBack(onBack: () -> Unit, onDismiss: () -> Unit) {
     Surface(
         shape = SmoothCornerShape(24.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -837,49 +879,32 @@ private fun WayBack(onBack: () -> Unit, onDismiss: () -> Unit) {
 /** The buttons of a book, for the toolbar and for the rail alike. */
 @Composable
 private fun BookButtons(
-    hasPrevious: Boolean,
-    hasNext: Boolean,
     hasContents: Boolean,
     isAutoScrolling: Boolean,
     onAutoScroll: () -> Unit,
-    onPrevious: () -> Unit,
     onContents: () -> Unit,
     onStyle: () -> Unit,
-    onNext: () -> Unit,
+    bookmark: @Composable () -> Unit,
     readAloud: @Composable () -> Unit,
 ) {
-    IconButton(onClick = onPrevious, enabled = hasPrevious) {
-        Icon(
-            Icons.Rounded.ChevronLeft,
-            contentDescription = stringResource(R.string.previous_chapter),
-        )
-    }
-    IconButton(onClick = onContents, enabled = hasContents) {
-        Icon(
-            Icons.AutoMirrored.Rounded.FormatListBulleted,
-            contentDescription = stringResource(R.string.contents),
-        )
-    }
-    IconButton(onClick = onStyle) {
-        Icon(
-            Icons.Rounded.FormatSize,
-            contentDescription = stringResource(R.string.reading_page),
-        )
-    }
+    ReaderBarButton(
+        icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
+        description = stringResource(R.string.contents),
+        onClick = onContents,
+        enabled = hasContents,
+    )
+    ReaderBarButton(
+        icon = Icons.Rounded.FormatSize,
+        description = stringResource(R.string.reading_page),
+        onClick = onStyle,
+    )
+    bookmark()
     readAloud()
-    IconButton(onClick = onAutoScroll) {
-        Icon(
-            Icons.Rounded.KeyboardDoubleArrowDown,
-            contentDescription =
-                stringResource(
-                    if (isAutoScrolling) R.string.auto_scroll_stop else R.string.auto_scroll
-                ),
-        )
-    }
-    IconButton(onClick = onNext, enabled = hasNext) {
-        Icon(
-            Icons.Rounded.ChevronRight,
-            contentDescription = stringResource(R.string.next_chapter),
-        )
-    }
+    ReaderBarButton(
+        icon = Icons.Rounded.KeyboardDoubleArrowDown,
+        description =
+            stringResource(if (isAutoScrolling) R.string.auto_scroll_stop else R.string.auto_scroll),
+        onClick = onAutoScroll,
+        checked = isAutoScrolling,
+    )
 }

@@ -5,6 +5,7 @@ import me.ash.reader.ui.motion.backProgress
 import me.ash.reader.ui.page.reader.AutoScrollBar
 import me.ash.reader.ui.page.reader.AutoScroll
 import me.ash.reader.ui.component.webview.PageFind
+import me.ash.reader.ui.page.books.WayBack
 import me.ash.reader.infrastructure.preference.ReadingAutoScrollSpeedPreference
 import me.ash.reader.infrastructure.preference.LocalReadingAutoScrollSpeed
 import me.ash.reader.infrastructure.preference.ReadingRendererPreference
@@ -41,6 +42,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.automirrored.rounded.MenuOpen
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.Icons
@@ -191,18 +193,27 @@ fun ReadingPage(
     val autoScrollSpeed = LocalReadingAutoScrollSpeed.current
     var autoScrolling by remember(readerState.articleId) { mutableStateOf(false) }
     var searching by remember(readerState.articleId) { mutableStateOf(false) }
+    // Once a result is gone to, its words stay picked out in the page until the page is tapped.
+    var picked by remember(readerState.articleId) { mutableStateOf(false) }
     var query by remember(readerState.articleId) { mutableStateOf("") }
     var match by remember(readerState.articleId) { mutableIntStateOf(0) }
     var matches by remember(readerState.articleId) { mutableIntStateOf(0) }
+    var results by remember(readerState.articleId) { mutableStateOf(emptyList<String>()) }
+    // Where the page was before a search, and where a picked result took it from to go back to.
+    var searchOrigin by remember(readerState.articleId) { mutableIntStateOf(-1) }
+    var wayBackTo by remember(readerState.articleId) { mutableIntStateOf(-1) }
+    var wayBackRequest by remember(readerState.articleId) { mutableIntStateOf(0) }
     fun endSearch() {
         searching = false
+        picked = false
         query = ""
         match = 0
         matches = 0
+        results = emptyList()
     }
     // A tap on the page first puts a search away, and only then brings the controls.
     fun tapped() {
-        if (searching) endSearch() else chrome = !chrome
+        if (searching || picked) endSearch() else chrome = !chrome
     }
 
     // One box, so that what is beside the reading colors lies over the article, not after it.
@@ -235,13 +246,7 @@ fun ReadingPage(
                     onReadLater = { saved ->
                         readerState.articleId?.let { viewModel.updateReadLaterStatus(it, saved) }
                     },
-                )
-            }
-            val share: @Composable () -> Unit = {
-                ReaderActionButton(
-                    icon = Icons.Outlined.Share,
-                    description = stringResource(R.string.share),
-                    onClick = {
+                    onShare = {
                         sharedContent.share(context, readerState.title, readerState.link)
                     },
                 )
@@ -278,7 +283,13 @@ fun ReadingPage(
                                     backDescription = backDescription,
                                     onClick = { bringToTop = true },
                                     action = {
-                                        share()
+                                        if (renderer == ReadingRendererPreference.WebView) {
+                                            ReaderActionButton(
+                                                icon = Icons.Rounded.Search,
+                                                description = stringResource(R.string.search_in_article),
+                                                onClick = { searching = true },
+                                            )
+                                        }
                                         menu()
                                     },
                                 )
@@ -287,17 +298,38 @@ fun ReadingPage(
                         if (searching) {
                             val back = backProgress(true) { endSearch() }
                             Box(Modifier.zIndex(1f).givesWay(back)) {
-                                ArticleSearchBar(
+                                ArticleSearch(
                                     query = query,
-                                    current = match,
                                     count = matches,
+                                    snippets = results,
                                     onQuery = {
                                         query = it
                                         match = 0
                                     },
-                                    onPrevious = { match = (match - 1 + matches) % matches },
-                                    onNext = { match = (match + 1) % matches },
+                                    onSelect = {
+                                        match = it
+                                        searching = false
+                                        picked = true
+                                        wayBackTo = searchOrigin
+                                    },
                                     onClose = { endSearch() },
+                                )
+                            }
+                        }
+
+                        if (wayBackTo >= 0 && !searching) {
+                            Box(
+                                Modifier.align(Alignment.BottomCenter)
+                                    .zIndex(1f)
+                                    .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
+                                    .padding(bottom = 96.dp)
+                            ) {
+                                WayBack(
+                                    onBack = {
+                                        endSearch()
+                                        wayBackRequest++
+                                    },
+                                    onDismiss = { wayBackTo = -1 },
                                 )
                             }
                         }
@@ -393,8 +425,19 @@ fun ReadingPage(
 
                                         val scope = rememberCoroutineScope()
 
+                                        LaunchedEffect(wayBackRequest) {
+                                            if (wayBackRequest > 0 && wayBackTo >= 0) {
+                                                scrollState.animateScrollTo(wayBackTo)
+                                                wayBackTo = -1
+                                            }
+                                        }
+
                                         // The page going out of sight must not move.
                                         val current = articleId == readerState.articleId
+                                        // The place the page was at when the search began.
+                                        LaunchedEffect(searching) {
+                                            if (searching && current) searchOrigin = scrollState.value
+                                        }
                                         AutoScroll(
                                             state =
                                                 if (renderer == ReadingRendererPreference.WebView)
@@ -473,11 +516,12 @@ fun ReadingPage(
                                                     // The web page hears its own taps.
                                                     onTap = { tapped() },
                                                     find =
-                                                        if (searching && current)
+                                                        if ((searching || picked) && current)
                                                             PageFind(query, match)
                                                         else null,
-                                                    onFound = { count, y ->
+                                                    onFound = { count, y, found ->
                                                         matches = count
+                                                        results = found
                                                         if (count > 0) scope.launch {
                                                             // A third down, clear of the bar.
                                                             scrollState.animateScrollTo(
@@ -507,17 +551,11 @@ fun ReadingPage(
                                 viewModel.textToSpeechManager.articleIdFlow.collectAsStateValue()
                             val buttons: @Composable () -> Unit = {
                                 ArticleButtons(
-                                    isFullContent =
-                                        readerState.content is ReaderState.FullContent ||
-                                            readerState.content is ReaderState.Error,
                                     isAutoScrolling = autoScrolling,
-                                    onFullContent = {
-                                        if (it) viewModel.renderFullContent()
-                                        else viewModel.renderDescriptionContent()
-                                    },
                                     onStyle = { textVisible = true },
+                                    // Upright, search is in the top bar; beside the list it stays here.
                                     onSearch =
-                                        if (renderer == ReadingRendererPreference.WebView) {
+                                        if (renderer == ReadingRendererPreference.WebView && landscape) {
                                             { searching = true }
                                         } else null,
                                     onAutoScroll = {
@@ -592,10 +630,7 @@ fun ReadingPage(
                                     backIcon = backIcon,
                                     backDescription = backDescription,
                                     onClick = { bringToTop = true },
-                                    action = {
-                                        share()
-                                        menu()
-                                    },
+                                    action = { menu() },
                                 )
                                 AnimatedVisibility(
                                     visible = isShowToolBar,
