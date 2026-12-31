@@ -275,7 +275,7 @@ fun BoxScope.ReaderSideButtons(
                     .padding(16.dp)
                     .widthIn(max = 200.dp),
             shape = CardShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = MaterialTheme.colorScheme.primaryContainer,
         ) {
             ReaderTitle(
                 title = title,
@@ -439,7 +439,7 @@ fun BoxScope.ReaderControls(
 ) {
     val landscape = isLandscape()
     if (landscape) {
-        Box(Modifier.fillMaxSize().zIndex(1f)) {
+        Box(Modifier.fillMaxSize()) {
             ReaderSideButtons(
                 visible = visible,
                 title = title,
@@ -454,7 +454,7 @@ fun BoxScope.ReaderControls(
         if (buttons != null) {
             AnimatedVisibility(
                 visible = visible,
-                modifier = Modifier.align(Alignment.CenterEnd).zIndex(1f),
+                modifier = Modifier.align(Alignment.CenterEnd),
                 enter = slideInHorizontally { it } + fadeIn(),
                 exit = slideOutHorizontally { it } + fadeOut(),
             ) {
@@ -464,7 +464,7 @@ fun BoxScope.ReaderControls(
     } else {
         AnimatedVisibility(
             visible = visible,
-            modifier = Modifier.align(Alignment.TopCenter).zIndex(1f),
+            modifier = Modifier.align(Alignment.TopCenter),
             enter = slideInVertically { -it } + fadeIn(),
             exit = slideOutVertically { -it } + fadeOut(),
         ) {
@@ -482,7 +482,7 @@ fun BoxScope.ReaderControls(
     }
     AnimatedVisibility(
         visible = visible,
-        modifier = Modifier.align(Alignment.BottomCenter).zIndex(1f),
+        modifier = Modifier.align(Alignment.BottomCenter),
         enter = slideInVertically { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut(),
     ) {

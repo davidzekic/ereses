@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.component.base.rememberControlShape
 import me.ash.reader.ui.page.reader.SearchResult
 import me.ash.reader.ui.page.reader.ReaderSearch
 import me.ash.reader.ui.component.base.SheetTitle
@@ -26,7 +27,6 @@ import me.ash.reader.infrastructure.book.ChapterText
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.AnnotatedString
-import me.ash.reader.ui.interaction.rememberPressShape
 import kotlinx.coroutines.launch
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
@@ -229,7 +229,7 @@ fun ContentsList(
             color = color,
             modifier = Modifier.weight(1f, fill = false),
             // The same as the chapters that slide under it.
-            radius = CardRadius,
+            radius = 0.dp,
         ) {
             val chapters = rememberLazyListState(first)
             val marks = rememberLazyListState()
@@ -315,13 +315,7 @@ fun ContentsList(
                                     alpha = shown
                                     translationY = (1f - shown) * 24.dp.toPx()
                                 }
-                                .clip(
-                                    rememberPressShape(
-                                        interaction,
-                                        rest = CardRadius,
-                                        pressed = PressedRadius,
-                                    )
-                                )
+                                .clip(rememberControlShape(interaction, 52.dp))
                                 .background(
                                     if (selected) colors.primary else colors.surfaceContainerHighest
                                 )

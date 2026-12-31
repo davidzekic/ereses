@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.component.base.rememberControlShape
 import me.ash.reader.ui.component.base.PanelTitleStyle
 import me.ash.reader.ui.component.base.ScreenTitleStyle
 import me.ash.reader.ui.theme.PressedRadius
@@ -481,7 +482,7 @@ fun HomeViewAll(count: Int?, modifier: Modifier = Modifier, onClick: () -> Unit)
             modifier
                 .fillMaxWidth()
                 .height(40.dp)
-                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
+                .clip(rememberControlShape(interaction, 40.dp))
                 .background(colors.surfaceContainerHigh)
                 .clickable(interactionSource = interaction, indication = ripple()) {
                     view.playSoundEffect(SoundEffectConstants.CLICK)
@@ -558,7 +559,7 @@ fun HomeFilterChips(
                 modifier =
                     Modifier.weight(weight)
                         .height(40.dp)
-                        .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
+                        .clip(rememberControlShape(interaction, 40.dp))
                         .background(container)
                         .selectable(
                             selected = selected,

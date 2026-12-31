@@ -284,7 +284,7 @@ fun BookReaderPage(
                 } else null
 
             ReaderControls(
-                visible = shown,
+                visible = shown && !searchVisible,
                 title = book?.title.orEmpty(),
                 place = place,
                 scrolled = scrolled,

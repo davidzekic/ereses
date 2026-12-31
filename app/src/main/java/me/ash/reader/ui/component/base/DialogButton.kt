@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import me.ash.reader.ui.interaction.rememberPressShape
 
 enum class DialogButtonRole {
     Confirm,
@@ -35,7 +34,7 @@ fun DialogButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = rememberPressShape(interactionSource, rest = CardRadius, pressed = PressedRadius)
+    val shape = rememberControlShape(interactionSource, 56.dp)
     val fullWidth = modifier.fillMaxWidth().heightIn(min = 56.dp)
     when (LocalDialogButtonRole.current) {
         DialogButtonRole.Confirm ->

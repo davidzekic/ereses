@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.component.base.rememberControlShape
 import me.ash.reader.ui.theme.PressedRadius
 import me.ash.reader.ui.theme.NestedRadius
 import me.ash.reader.ui.theme.PillShape
@@ -44,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.domain.model.feed.Feed
 import me.ash.reader.ui.component.FeedIcon
-import me.ash.reader.ui.interaction.rememberPressShape
 
 /** The feeds of the shown group: tap narrows the list to one feed, long press opens its options. */
 @Composable
@@ -149,7 +149,7 @@ internal fun FeedChip(
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val shape =
-        rememberPressShape(interactionSource, rest = if (selected) PressedRadius else 24.dp, pressed = NestedRadius)
+        rememberControlShape(interactionSource, height)
     val motion = MaterialTheme.motionScheme
     val container by
         animateColorAsState(
