@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.home.reading
 
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import me.ash.reader.ui.theme.Spacing
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -32,7 +37,6 @@ import me.ash.reader.ui.ext.requiresBidi
 import me.ash.reader.ui.theme.applyTextDirection
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Metadata(
     feedName: String,
@@ -43,16 +47,42 @@ fun Metadata(
     subtitle: String? = null,
 ) {
     val context = LocalContext.current
+    val dateString =
+        remember(publishedDate) { publishedDate.formatAsString(context, atHourMinute = true) }
+
+    ReadingHeader(
+        source = feedName,
+        meta = listOfNotNull(author?.takeIf { it.isNotBlank() }, dateString).joinToString("  ·  "),
+        modifier = modifier,
+        subtitle = subtitle,
+    ) { style, upperCase, align ->
+        Text(
+            modifier = Modifier.fillMaxWidth(),
+            text = if (upperCase) title.uppercase() else title,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = style.applyTextDirection(requiresBidi = title.requiresBidi()),
+            textAlign = align,
+        )
+    }
+}
+
+/**
+ * What opens an article and a chapter alike: where it is from, its title in the reading font as the
+ * settings have it, what is known of it, and a short accent bar.
+ */
+@Composable
+fun ReadingHeader(
+    source: String,
+    meta: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    title: @Composable (style: TextStyle, upperCase: Boolean, align: TextAlign) -> Unit,
+) {
+    val context = LocalContext.current
     val titleBold = LocalReadingTitleBold.current
     val titleUpperCase = LocalReadingTitleUpperCase.current
     val titleAlign = LocalReadingTitleAlign.current.toTextAlign()
-    val dateString =
-        remember(publishedDate) { publishedDate.formatAsString(context, atHourMinute = true) }
     val fontFamily = LocalReadingFonts.current.asFontFamily(context, LocalReadingTextRoundness.current)
-
-    val titleUpperCaseString by remember { derivedStateOf { title.uppercase() } }
-
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .8f)
 
     val alignment =
         when (titleAlign) {
@@ -62,36 +92,33 @@ fun Metadata(
         }
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = Spacing.l),
         horizontalAlignment = alignment,
     ) {
-        // Feed as a tonal pill above the headline.
-        Text(
-            modifier =
-                Modifier.clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-            text = feedName,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = if (titleUpperCase.value) titleUpperCaseString else title,
-            color = MaterialTheme.colorScheme.onSurface,
-            style =
-                MaterialTheme.typography.displaySmall
-                    .merge(
-                        fontFamily = fontFamily,
-                        fontWeight = if (titleBold.value) FontWeight.Bold else FontWeight.SemiBold,
-                    )
-                    .applyTextDirection(requiresBidi = title.requiresBidi()),
-            textAlign = titleAlign,
+        DisableSelection {
+            Text(
+                modifier =
+                    Modifier.clip(PillShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(horizontal = Spacing.m, vertical = Spacing.s),
+                text = source,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(modifier = Modifier.height(Spacing.l))
+        title(
+            MaterialTheme.typography.displaySmall.merge(
+                fontFamily = fontFamily,
+                fontWeight = if (titleBold.value) FontWeight.Bold else FontWeight.SemiBold,
+            ),
+            titleUpperCase.value,
+            titleAlign,
         )
         if (subtitle != null) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Spacing.m))
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = subtitle,
@@ -103,21 +130,21 @@ fun Metadata(
                 textAlign = titleAlign,
             )
         }
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text =
-                listOfNotNull(author?.takeIf { it.isNotBlank() }, dateString).joinToString("  ·  "),
-            color = labelColor,
-            style = MaterialTheme.typography.labelLarge.merge(fontFamily = fontFamily),
-            textAlign = titleAlign,
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        // Short accent bar closing the header.
+        Spacer(modifier = Modifier.height(Spacing.l))
+        DisableSelection {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge.merge(fontFamily = fontFamily),
+                textAlign = titleAlign,
+            )
+        }
+        Spacer(modifier = Modifier.height(Spacing.l))
         Spacer(
             modifier =
                 Modifier.size(width = 56.dp, height = 6.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    .background(MaterialTheme.colorScheme.primary, PillShape)
         )
     }
 }

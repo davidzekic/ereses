@@ -95,7 +95,7 @@ import me.ash.reader.ui.component.swipe.SwipeAction
 import me.ash.reader.ui.component.swipe.SwipeableActionsBox
 import me.ash.reader.ui.ext.requiresBidi
 import me.ash.reader.ui.page.home.fullSubtitle
-import me.ash.reader.ui.theme.Shape20
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.theme.applyTextDirection
 
 private const val TAG = "ArticleItem"

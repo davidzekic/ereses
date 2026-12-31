@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.reader
 
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -74,9 +75,9 @@ fun AutoScroll(state: ScrollableState, running: Boolean, speed: Int, onEnd: () -
 @Composable
 fun AutoScrollBar(speed: Int, onSpeed: (Int) -> Unit, onStop: () -> Unit) {
     Surface(
-        shape = SmoothCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = PillShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Row(
             modifier = Modifier.height(48.dp).padding(horizontal = 4.dp),

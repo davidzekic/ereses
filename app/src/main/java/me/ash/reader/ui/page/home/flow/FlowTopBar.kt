@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
-import me.ash.reader.ui.component.base.BarButton
+import me.ash.reader.ui.component.base.AppIconButton
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -102,7 +102,7 @@ fun FlowTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         onBack?.let {
-            BarButton(
+            AppIconButton(
                 onClick = {
                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     if (searching) onCloseSearch() else it()

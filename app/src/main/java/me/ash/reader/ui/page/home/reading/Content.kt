@@ -75,9 +75,8 @@ fun Content(
     val textContentWidth = LocalTextContentWidth.current
     val maxWidthModifier = Modifier.widthIn(max = textContentWidth)
     val uriHandler = LocalUriHandler.current
-    // On a wide screen the headline starts where the text does, whatever margin was chosen.
-    val headlineMargin =
-        if (isLandscape()) (textHorizontalPadding() - 12).coerceAtLeast(0).dp else 12.dp
+    // The title starts and ends where the text does.
+    val headlineMargin = textHorizontalPadding().dp
     val shownSubtitle =
         remember(subtitle, content) {
             subtitle.takeUnless { it.isBlank() || isSubtitleRepeated(it, content) }
@@ -143,7 +142,7 @@ fun Content(
                                 onImageClick = onImageClick,
                                 onTap = onTap,
                             )
-                            Spacer(modifier = Modifier.height(128.dp))
+                            Spacer(modifier = Modifier.height(160.dp))
                             Spacer(
                                 modifier = Modifier.height(contentPadding.calculateBottomPadding())
                             )
@@ -186,7 +185,7 @@ fun Content(
                         )
 
                         item {
-                            Spacer(modifier = Modifier.height(128.dp))
+                            Spacer(modifier = Modifier.height(160.dp))
                             Spacer(
                                 modifier = Modifier.height(contentPadding.calculateBottomPadding())
                             )

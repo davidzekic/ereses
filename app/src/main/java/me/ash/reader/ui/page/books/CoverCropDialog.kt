@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.component.base.ScreenTitleStyle
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.Canvas
@@ -98,7 +99,7 @@ fun CoverCropDialog(
         ) {
             Text(
                 text = stringResource(R.string.crop_cover),
-                style = BookHeroStyle.copy(fontSize = BookHeroStyle.fontSize * 0.8f),
+                style = ScreenTitleStyle.copy(fontSize = ScreenTitleStyle.fontSize * 0.8f),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             BoxWithConstraints(

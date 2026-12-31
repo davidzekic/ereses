@@ -1,6 +1,7 @@
 package me.ash.reader.ui.page.books
 
-import me.ash.reader.ui.theme.ShapeTop32
+import me.ash.reader.ui.component.base.SheetColor
+import me.ash.reader.ui.theme.SheetShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,8 @@ import me.ash.reader.ui.component.reader.textHorizontalPadding
 fun TextSheet(onMore: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        shape = ShapeTop32,
+        shape = SheetShape,
+        containerColor = SheetColor,
         scrimColor = Color.Transparent,
     ) {
         TextSettings(onMore)

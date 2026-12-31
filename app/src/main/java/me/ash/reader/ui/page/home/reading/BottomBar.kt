@@ -50,26 +50,14 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 
-/** Every button in the bar and its player shares one corner radius. */
-val ToolbarButtonShape = SmoothCornerShape(16.dp)
-
 /** The buttons of an article, for the toolbar across the bottom and the rail of a wide screen. */
 @Composable
 fun ArticleButtons(
     isAutoScrolling: Boolean,
     ttsButton: @Composable () -> Unit,
     onStyle: () -> Unit,
-    // Null where the text cannot be searched.
-    onSearch: (() -> Unit)?,
     onAutoScroll: () -> Unit,
 ) {
-    if (onSearch != null) {
-        ReaderBarButton(
-            icon = Icons.Rounded.Search,
-            description = stringResource(R.string.search_in_article),
-            onClick = onSearch,
-        )
-    }
     ReaderBarButton(
         icon = Icons.Rounded.FormatSize,
         description = stringResource(R.string.reading_page),

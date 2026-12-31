@@ -13,7 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.ContentTransform
-import me.ash.reader.ui.component.base.BarButton
+import me.ash.reader.ui.component.base.AppIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.Icons
@@ -849,7 +849,7 @@ fun FlowPage(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!isTwoPane) {
-                        BarButton(onClick = { if (onSearch) onSearch = false else onNavigateUp() }) {
+                        AppIconButton(onClick = { if (onSearch) onSearch = false else onNavigateUp() }) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = stringResource(R.string.back),

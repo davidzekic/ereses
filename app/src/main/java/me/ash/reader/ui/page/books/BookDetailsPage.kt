@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.theme.CardShape
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -142,8 +143,8 @@ fun BookDetailsPage(
                 Column(
                     modifier =
                         Modifier.fillMaxWidth()
-                            .clip(SmoothCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .clip(CardShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
                             .padding(16.dp)
                 ) {
                     Text(

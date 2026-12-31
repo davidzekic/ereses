@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.home.reading.tts
 
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import me.ash.reader.ui.component.base.rememberControlShape
+import me.ash.reader.ui.component.base.ButtonSize
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -95,12 +100,15 @@ fun TtsButton(
     val animatedProgress by
         animateFloatAsState(progress, ProgressIndicatorDefaults.ProgressAnimationSpec, label = "tts")
 
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier =
             modifier
-                .size(48.dp)
-                .clip(SmoothCornerShape(16.dp))
+                .size(ButtonSize)
+                .clip(rememberControlShape(interaction))
                 .combinedClickable(
+                    interactionSource = interaction,
+                    indication = ripple(),
                     onClick = {
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
                         onClick(state)
@@ -185,9 +193,9 @@ fun TtsPlayer(
     ) {
     Surface(
         modifier = modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp).fillMaxWidth(),
-        shape = SmoothCornerShape(16.dp + 12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         TtsControls(
             state = shown,
@@ -359,7 +367,7 @@ private fun TimeLeft(seconds: Long) {
         text = text,
         modifier = Modifier.width(with(LocalDensity.current) { width.toDp() }),
         style = style,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = LocalContentColor.current,
         textAlign = TextAlign.End,
         maxLines = 1,
         softWrap = false,
