@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -65,6 +66,8 @@ fun RYSelectionChip(
         },
         modifier = modifier.defaultMinSize(minHeight = 40.dp),
         enabled = enabled,
+        // Choosing changes the color only; the shape answers to the press.
+        shapes = ToggleButtonDefaults.shapes(shape = shape, checkedShape = shape),
         interactionSource = interactionSource,
         border = border,
     ) {
