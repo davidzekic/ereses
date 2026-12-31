@@ -103,7 +103,7 @@ function ryFind(query, current, background, color) {
         parent.normalize();
     });
     var needle = ryFold(query.trim());
-    if (needle.length < 2) return [0, 0];
+    if (needle.length < 2) return [0, 0, []];
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var nodes = [], text = "", node;
     while ((node = walker.nextNode())) {
@@ -137,7 +137,12 @@ function ryFind(query, current, background, color) {
             if (h === shown) top = mark.getBoundingClientRect().top + window.scrollY;
         }
     }
-    return [hits.length, top];
+    // The text around each of the first hits, as the book's search shows them.
+    var snippets = hits.slice(0, 200).map(function(at) {
+        var from = Math.max(at - 40, 0), to = Math.min(at + needle.length + 60, text.length);
+        return (from > 0 ? "…" : "") + text.substring(from, to).replace(/\s+/g, " ").trim() + (to < text.length ? "…" : "");
+    });
+    return [hits.length, top, snippets];
 }
 
 var images = document.querySelectorAll("img");

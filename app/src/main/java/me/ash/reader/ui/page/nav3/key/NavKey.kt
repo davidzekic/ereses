@@ -28,6 +28,8 @@ sealed interface Route : NavKey {
 
     @Serializable data class BookReader(val bookId: String) : Route
 
+    @Serializable data class BookDetails(val bookId: String) : Route
+
     // Settings
     @Serializable data object Settings : Route
 

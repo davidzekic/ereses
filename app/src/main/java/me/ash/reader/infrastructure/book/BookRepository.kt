@@ -62,6 +62,14 @@ constructor(
 
     suspend fun setOpened(id: String) = dao.setOpened(id, System.currentTimeMillis())
 
+    /** How many files the book takes up in the library, and how many bytes they are. */
+    suspend fun storage(id: String): Pair<Int, Long> =
+        withContext(ioDispatcher) {
+            folder(id).walkTopDown().filter { it.isFile }.fold(0 to 0L) { total, file ->
+                (total.first + 1) to (total.second + file.length())
+            }
+        }
+
     /** Copies the book in and returns its id. */
     suspend fun import(uri: Uri): String =
         importing.withLock {

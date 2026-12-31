@@ -7,6 +7,8 @@ import me.ash.reader.ui.page.books.BookButton
 import me.ash.reader.ui.component.base.TopBarHeight
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.height
@@ -45,7 +47,14 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
 import me.ash.reader.ui.theme.SmoothCornerShape
@@ -160,6 +170,39 @@ fun ReaderActionButton(icon: ImageVector, description: String, onClick: () -> Un
         content = MaterialTheme.colorScheme.onSecondaryContainer,
         onClick = onClick,
     )
+}
+
+/**
+ * A button of the reading toolbar or rail. One that switches something on or off is filled while it
+ * is on, as the auto-scroll and the bookmark are.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ReaderBarButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    checked: Boolean = false,
+    enabled: Boolean = true,
+) {
+    FilledIconToggleButton(
+        modifier = Modifier.size(48.dp),
+        checked = checked,
+        onCheckedChange = { onClick() },
+        enabled = enabled,
+        shape = SmoothCornerShape(16.dp),
+        colors =
+            IconButtonDefaults.filledIconToggleButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                disabledContainerColor = Color.Transparent,
+                disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .38f),
+                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+    ) {
+        Icon(icon, contentDescription = description, modifier = Modifier.size(24.dp))
+    }
 }
 
 /** The same two buttons down the left of a wide screen, and what is being read in its corner. */
@@ -333,5 +376,31 @@ fun StylePanel(visible: Boolean, onDismiss: () -> Unit, content: @Composable () 
             color = MaterialTheme.colorScheme.surface,
             content = content,
         )
+    }
+}
+
+/**
+ * The more button of a top bar and what it opens, the same in a book and in an article: the menu
+ * hangs a little below the button, clear of the bar.
+ */
+@Composable
+fun ReaderMenu(content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        ReaderActionButton(
+            icon = Icons.Rounded.MoreVert,
+            description = stringResource(R.string.more_actions),
+            onClick = { expanded = true },
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            offset = DpOffset(x = 0.dp, y = 8.dp),
+            shape = SmoothCornerShape(24.dp),
+            shadowElevation = 0.dp,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            content { expanded = false }
+        }
     }
 }
