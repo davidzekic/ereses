@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds.drawer.group
 
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
@@ -51,7 +52,7 @@ private fun SingleChoiceItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(SmoothCornerShape(20.dp))
+                .clip(CardShape)
                 .background(
                     if (selected) MaterialTheme.colorScheme.primaryContainer
                     else MaterialTheme.colorScheme.surfaceContainer

@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.settings
 
+import me.ash.reader.ui.component.base.PanelTitleStyle
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.ext.UPDATE_CHECK_ENABLED
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -194,7 +197,7 @@ private fun SettingsCategoryTile(
         modifier =
             Modifier.fillMaxWidth()
                 .aspectRatio(0.92f)
-                .clip(rememberPressShape(interaction, rest = 32.dp, pressed = 18.dp))
+                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
                 .background(container)
                 .clickable(interactionSource = interaction, indication = ripple()) {
                     view.playSoundEffect(SoundEffectConstants.CLICK)
@@ -211,7 +214,7 @@ private fun SettingsCategoryTile(
         Spacer(Modifier.weight(1f))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(fontFamily = HeroFontFamily, fontSize = 28.sp, lineHeight = 30.sp),
+            style = PanelTitleStyle,
             color = content,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.theme.PillShape
+import me.ash.reader.ui.theme.NestedShape
 import me.ash.reader.ui.component.base.ScreenTitleStyle
 import android.graphics.Bitmap
 import android.net.Uri
@@ -171,7 +173,7 @@ fun CoverCropDialog(
                         val corner = Offset(center.x - frame.width / 2f, center.y - frame.height / 2f)
                         val window = Path()
                         window.addOutline(
-                            SmoothCornerShape(20.dp).createOutline(frame, layoutDirection, this)
+                            NestedShape.createOutline(frame, layoutDirection, this)
                         )
                         window.translate(corner)
                         val all = Path().apply { addRect(androidx.compose.ui.geometry.Rect(Offset.Zero, size)) }
@@ -185,7 +187,7 @@ fun CoverCropDialog(
                 OutlinedButton(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                    shape = SmoothCornerShape(24.dp),
+                    shape = PillShape,
                 ) {
                     Text(stringResource(R.string.cancel))
                 }
@@ -193,7 +195,7 @@ fun CoverCropDialog(
                     onClick = { crop?.let { onCrop(it()) } },
                     enabled = picture != null,
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                    shape = SmoothCornerShape(24.dp),
+                    shape = PillShape,
                 ) {
                     Text(stringResource(R.string.use_picture))
                 }

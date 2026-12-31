@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.tips
 
+import me.ash.reader.ui.component.base.SheetColor
 import me.ash.reader.ui.theme.SheetShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -39,6 +40,7 @@ fun SponsorDialog(modifier: Modifier = Modifier, onDismissRequest: () -> Unit) {
         modifier = modifier,
         onDismissRequest = onDismissRequest,
         shape = SheetShape,
+            containerColor = SheetColor,
     ) {
         SponsorDialogContent()
     }

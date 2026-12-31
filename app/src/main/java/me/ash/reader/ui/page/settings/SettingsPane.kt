@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.settings
 
+import me.ash.reader.ui.component.base.PanelTitleStyle
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.CardRadius
 import me.ash.reader.ui.interaction.rememberPressShape
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -177,11 +180,7 @@ private fun Categories(
             Text(
                 text = stringResource(R.string.settings),
                 modifier = Modifier.padding(start = 8.dp),
-                style =
-                    MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = HeroFontFamily,
-                        fontSize = 30.sp,
-                    ),
+                style = PanelTitleStyle,
                 color = colors.primary,
                 maxLines = 1,
             )
@@ -205,7 +204,7 @@ private fun Categories(
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
-                        .clip(rememberPressShape(interaction, rest = 18.dp, pressed = 10.dp))
+                        .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
                         .background(container)
                         .selectable(
                             selected = chosen,

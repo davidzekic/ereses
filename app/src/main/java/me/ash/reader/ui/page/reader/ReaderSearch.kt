@@ -130,7 +130,7 @@ fun SearchResult(text: AnnotatedString, onClick: () -> Unit, label: String? = nu
         modifier =
             Modifier.fillMaxWidth()
                 .clip(CardShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = onClick)
                 .padding(Spacing.l)
     ) {

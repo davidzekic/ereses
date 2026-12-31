@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import me.ash.reader.ui.theme.CardRadius
 import androidx.compose.foundation.background
@@ -73,7 +74,7 @@ fun BoldCharactersPage(
                             .padding(horizontal = 24.dp, vertical = 24.dp)
                             .background(
                                 MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = SmoothCornerShape(CardRadius)
+                                shape = CardShape
                             )
                             .padding(vertical = 48.dp),
                         horizontalArrangement = Arrangement.Center,

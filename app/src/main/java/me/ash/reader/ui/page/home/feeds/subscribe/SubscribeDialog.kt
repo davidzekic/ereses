@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.feeds.subscribe
 
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsets
@@ -169,7 +170,7 @@ fun SubscribeDialog(
             ) {
                 Surface(
                     modifier = Modifier.padding(20.dp).widthIn(max = 480.dp).fillMaxWidth(),
-                    shape = SmoothCornerShape(36.dp),
+                    shape = CardShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     form()

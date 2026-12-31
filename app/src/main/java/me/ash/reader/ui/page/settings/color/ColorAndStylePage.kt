@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color
 
+import me.ash.reader.ui.theme.NestedShape
+import me.ash.reader.ui.theme.CardShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -264,7 +266,7 @@ private fun AppPreview() {
         modifier =
             Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .clip(SmoothCornerShape(CardRadius))
+                .clip(CardShape)
                 .background(colors.surfaceContainerLow)
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -318,7 +320,7 @@ private fun AppPreview() {
                 }
             }
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.size(40.dp).clip(SmoothCornerShape(14.dp)).background(colors.primary))
+            Box(Modifier.size(40.dp).clip(NestedShape).background(colors.primary))
         }
     }
 }

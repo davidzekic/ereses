@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.component.base.ButtonSize
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clipToBounds
@@ -82,7 +84,7 @@ fun FlowTopBar(
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    val shape = SmoothCornerShape(28.dp)
+    val shape = PillShape
 
     Row(
         modifier =
@@ -97,7 +99,7 @@ fun FlowTopBar(
                     top = if (compact) 4.dp else 8.dp,
                     bottom = if (compact) 4.dp else 8.dp,
                 )
-                .height(56.dp),
+                .height(ButtonSize),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

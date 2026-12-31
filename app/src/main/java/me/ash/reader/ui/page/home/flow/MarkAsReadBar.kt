@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.PillShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
@@ -80,13 +81,13 @@ fun MarkAsReadBarItem(
     Surface(
         modifier = modifier
             .height(56.dp)
-            .clip(SmoothCornerShape(16.dp))
+            .clip(PillShape)
             .clickable {
                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 view.playSoundEffect(SoundEffectConstants.CLICK)
                 onClick()
             },
-        shape = SmoothCornerShape(16.dp),
+        shape = PillShape,
         color = if (isPrimary) {
             MaterialTheme.colorScheme.primary
         } else {

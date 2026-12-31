@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.feeds.subscribe
 
+import me.ash.reader.ui.theme.PillShape
+import me.ash.reader.ui.theme.CardShape
 import android.content.ClipboardManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -157,7 +159,7 @@ fun SubscribeInput(
             keyboardOptions =
                 KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Search),
             onKeyboardAction = { onSearch() },
-            shape = SmoothCornerShape(24.dp),
+            shape = PillShape,
             colors =
                 TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -272,7 +274,7 @@ fun SubscribeConfigure(
                 modifier =
                     Modifier.align(Alignment.CenterVertically)
                         .size(40.dp)
-                        .clip(SmoothCornerShape(28.dp))
+                        .clip(CardShape)
                         .clickable(onClick = onNewGroup),
                 contentAlignment = Alignment.Center,
             ) {

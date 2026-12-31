@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.SheetShape
 import androidx.compose.ui.graphics.graphicsLayer
 import me.ash.reader.ui.motion.backProgress
 import androidx.compose.ui.graphics.Color
@@ -50,7 +51,7 @@ fun BottomDrawer(
         if (drawerState.targetValue != ModalBottomSheetValue.Hidden) {
             PanelDialog(
                 onDismiss = { scope.launch { drawerState.hide() } },
-                color = MaterialTheme.colorScheme.surface,
+                color = SheetColor,
             ) {
                 Column(Modifier.padding(horizontal = horizontalPadding).padding(top = 16.dp)) {
                     sheetContent()
@@ -61,13 +62,7 @@ fun BottomDrawer(
     }
     val scope = rememberCoroutineScope()
     val back = backProgress(drawerState.isVisible) { scope.launch { drawerState.hide() } }
-    val shape =
-        SmoothCornerShape(
-            topStart = 28.0.dp,
-            topEnd = 28.0.dp,
-            bottomEnd = 0.0.dp,
-            bottomStart = 0.0.dp
-        )
+    val shape = SheetShape
     androidx.compose.material.ModalBottomSheetLayout(
         modifier = modifier,
         sheetShape = shape,
@@ -79,7 +74,7 @@ fun BottomDrawer(
             Surface(
                 modifier = modifier.graphicsLayer { translationY = back() * size.height * 0.3f },
                 shape = shape,
-                color = MaterialTheme.colorScheme.surface,
+                color = SheetColor,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = horizontalPadding)

@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.feeds.drawer.feed
 
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.ui.unit.Dp
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import me.ash.reader.ui.theme.SmoothCornerShape
@@ -209,7 +212,7 @@ fun FeedOptionSheet(
                     modifier =
                         Modifier.align(Alignment.CenterVertically)
                             .size(40.dp)
-                            .clip(SmoothCornerShape(28.dp))
+                            .clip(CardShape)
                             .clickable(onClick = actions.newGroup),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -264,7 +267,7 @@ internal fun androidx.compose.foundation.layout.RowScope.QuickAction(
     Surface(
         onClick = onClick,
         modifier = Modifier.weight(1f).height(88.dp),
-        shape = rememberPressShape(interactionSource, rest = 24.dp, pressed = 12.dp),
+        shape = rememberPressShape(interactionSource, rest = CardRadius, pressed = PressedRadius),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         interactionSource = interactionSource,

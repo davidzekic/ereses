@@ -144,7 +144,7 @@ fun BookDetailsPage(
                     modifier =
                         Modifier.fillMaxWidth()
                             .clip(CardShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .padding(16.dp)
                 ) {
                     Text(

@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import android.Manifest
 import android.content.pm.PackageManager
@@ -147,7 +148,7 @@ fun ReaderImageViewer(
                         shadowElevation = 0.dp,
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
-                        shape = SmoothCornerShape(20.dp),
+                        shape = CardShape,
                     ) {
                         DropdownMenuItem(
                             text = { Text(text = stringResource(id = R.string.save)) },

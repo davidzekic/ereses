@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import me.ash.reader.ui.component.base.AdaptiveSheet
@@ -73,7 +74,7 @@ internal fun SheetOption(icon: ImageVector, text: String, onClick: () -> Unit) {
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .clip(SmoothCornerShape(24.dp))
+                .clip(CardShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .clickable(onClick = onClick)
                 .padding(20.dp),

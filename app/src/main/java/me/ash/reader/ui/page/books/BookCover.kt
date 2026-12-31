@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.theme.NestedRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +41,7 @@ fun BookCover(
     author: String,
     file: File?,
     modifier: Modifier = Modifier,
-    radius: Dp = 20.dp,
+    radius: Dp = NestedRadius,
     showText: Boolean = true,
 ) {
     val (container, content) = coverColors(id)

@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.NestedShape
 import me.ash.reader.ui.component.reader.isPhoneLandscape
 import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.material.icons.rounded.WatchLater
@@ -183,7 +185,7 @@ fun ArticleItem(
         modifier =
             modifier
                 .padding(horizontal = 16.dp, vertical = 6.dp)
-                .clip(rememberPressShape(interactionSource, rest = CardRadius, pressed = 16.dp))
+                .clip(rememberPressShape(interactionSource, rest = CardRadius, pressed = PressedRadius))
                 .background(if (isFeatured) colors.primaryContainer else colors.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interactionSource,
@@ -429,7 +431,7 @@ private fun CompactArticleItem(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 6.dp)
-                .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
+                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
                 .background(colors.surfaceContainerHigh)
                 .combinedClickable(
                     interactionSource = interaction,
@@ -451,7 +453,7 @@ private fun CompactArticleItem(
     ) {
         if (showImage) {
             RYAsyncImage(
-                modifier = Modifier.size(64.dp).clip(SmoothCornerShape(14.dp)),
+                modifier = Modifier.size(64.dp).clip(NestedShape),
                 data = imgData,
                 scale = Scale.FILL,
                 precision = Precision.INEXACT,
@@ -868,7 +870,7 @@ fun ArticleItemMenuContent(
             )
         if (rows.isNotEmpty()) {
             Column(
-                modifier = Modifier.padding(top = 8.dp).clip(SmoothCornerShape(20.dp)),
+                modifier = Modifier.padding(top = 8.dp).clip(NestedShape),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 rows.forEach { (icon, label, action) ->
@@ -877,7 +879,7 @@ fun ArticleItemMenuContent(
                             action(articleWithFeed)
                             onItemClick?.invoke()
                         },
-                        shape = SmoothCornerShape(6.dp),
+                        shape = NestedShape,
                         color = MaterialTheme.colorScheme.surfaceContainer,
                     ) {
                         Row(

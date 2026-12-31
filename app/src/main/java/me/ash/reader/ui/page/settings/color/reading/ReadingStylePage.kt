@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.CardShape
 import me.ash.reader.ui.component.reader.isLandscape
 import me.ash.reader.infrastructure.preference.ReadingRendererPreference
 import me.ash.reader.infrastructure.preference.ReadingFontsPreference
@@ -499,13 +500,13 @@ private fun ArticlePreview() {
                     Modifier.fillMaxWidth()
                         // Pinned, so it must leave room for the settings on a low screen.
                     .height(if (isLandscape()) 112.dp else 200.dp)
-                        .clip(SmoothCornerShape(CardRadius))
+                        .clip(CardShape)
                         // The very background of the reader, told apart from the page by a rim.
                         .background(MaterialTheme.colorScheme.surface)
                         .border(
                             width = 1.dp,
                             color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = SmoothCornerShape(CardRadius),
+                            shape = CardShape,
                         )
                         .padding(vertical = if (isLandscape()) 8.dp else 20.dp, horizontal = 8.dp)
             ) {

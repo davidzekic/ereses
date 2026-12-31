@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings
 
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,7 +32,7 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScop
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clip(SmoothCornerShape(CardRadius)),
+                .clip(CardShape),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         CompositionLocalProvider(LocalInSettingsGroup provides true) { content() }

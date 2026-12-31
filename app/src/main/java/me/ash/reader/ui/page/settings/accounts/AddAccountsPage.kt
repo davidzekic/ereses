@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.accounts
 
+import me.ash.reader.ui.theme.PressedRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -147,7 +148,7 @@ private fun LocalAccountCard(onClick: () -> Unit) {
         modifier =
             Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = 16.dp))
+                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
                 .background(colors.primary)
                 .clickable(
                     interactionSource = interaction,

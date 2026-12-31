@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.NestedRadius
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,7 +88,7 @@ fun FeedChips(
         // can be left at the width of the previous one, with the rest of the chips cut off.
         modifier =
             if (clipAtCards)
-                modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(SmoothCornerShape(18.dp))
+                modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(PillShape)
             else modifier.fillMaxWidth(),
         state = state,
         contentPadding = PaddingValues(horizontal = if (clipAtCards) 0.dp else 16.dp),
@@ -146,7 +149,7 @@ internal fun FeedChip(
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val shape =
-        rememberPressShape(interactionSource, rest = if (selected) 14.dp else 18.dp, pressed = 12.dp)
+        rememberPressShape(interactionSource, rest = if (selected) PressedRadius else 24.dp, pressed = NestedRadius)
     val motion = MaterialTheme.motionScheme
     val container by
         animateColorAsState(

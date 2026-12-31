@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import me.ash.reader.ui.theme.SmoothCornerShape
@@ -310,7 +311,7 @@ fun RYOutlinedTextField2(
 }
 
 /** Filled, smooth-cornered fields without an underline, shared by every dialog. */
-val RYFieldShape = SmoothCornerShape(24.dp)
+val RYFieldShape = PillShape
 
 @Composable
 private fun textFieldColors(): TextFieldColors =

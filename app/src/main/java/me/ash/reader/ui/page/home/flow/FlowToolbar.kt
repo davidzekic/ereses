@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
+import me.ash.reader.ui.component.base.PageTitle
+import me.ash.reader.ui.theme.PillShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
@@ -69,23 +71,7 @@ fun FlowHeroHeader(
         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
     ) {
       androidx.compose.foundation.layout.Column(modifier = headingModifier.fillMaxWidth()) {
-        BasicText(
-            text = title,
-            style =
-                TextStyle(
-                    fontFamily = HeroFontFamily,
-                    color = MaterialTheme.colorScheme.primary,
-                    lineHeight = 1.em,
-                    lineHeightStyle =
-                        LineHeightStyle(
-                            alignment = LineHeightStyle.Alignment.Center,
-                            trim = LineHeightStyle.Trim.Both,
-                        ),
-                ),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = 48.sp, maxFontSize = 112.sp, stepSize = 2.sp),
-        )
+        PageTitle(text = title)
         if (subtitle != null) {
             Spacer(Modifier.height(10.dp))
             Text(
@@ -201,7 +187,7 @@ fun FlowToolbar(
             modifier =
                 modifier
                     .width(56.dp)
-                    .clip(SmoothCornerShape(28.dp))
+                    .clip(PillShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -212,7 +198,7 @@ fun FlowToolbar(
         // The same bar as the reading toolbar: lavender, smooth corners, no shadow.
         Surface(
             modifier = modifier,
-            shape = SmoothCornerShape(32.dp),
+            shape = PillShape,
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ) {
@@ -226,5 +212,5 @@ fun FlowToolbar(
     }
 }
 
-private val SideShape = SmoothCornerShape(20.dp)
-private val ButtonShape = SmoothCornerShape(16.dp)
+private val SideShape = PillShape
+private val ButtonShape = PillShape

@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.settings.color.reading
 
+import me.ash.reader.ui.theme.CardShape
 import androidx.compose.runtime.remember
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -70,7 +71,7 @@ private fun PaletteTile(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = SmoothCornerShape(20.dp)
+    val shape = CardShape
     val interaction = remember { MutableInteractionSource() }
     // The press shows on the tile only; clipping the column would cut into the name under it.
     Column(

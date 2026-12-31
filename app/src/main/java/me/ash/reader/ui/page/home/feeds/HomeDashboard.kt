@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.home.feeds
 
+import me.ash.reader.ui.component.base.PanelTitleStyle
+import me.ash.reader.ui.component.base.ScreenTitleStyle
+import me.ash.reader.ui.theme.PressedRadius
+import me.ash.reader.ui.theme.CardRadius
+import me.ash.reader.ui.theme.PillShape
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.interaction.InteractionSource
@@ -113,7 +118,7 @@ fun HomeHeader(
     ) {
         Row(
             modifier =
-                Modifier.clip(rememberPressShape(interaction, rest = 32.dp, pressed = 16.dp))
+                Modifier.clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
                     .combinedClickable(
                         interactionSource = interaction,
                         indication = ripple(),
@@ -282,10 +287,7 @@ fun GroupTile(
         Text(
             text = name,
             style =
-                heroStyle.copy(
-                    fontSize = if (wide) 52.sp else SmallTitleSize,
-                    color = style.content,
-                ),
+                (if (wide) ScreenTitleStyle else PanelTitleStyle).copy(color = style.content),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -333,8 +335,8 @@ fun GroupTile(
     }
 }
 
-private val TileRadius = 32.dp
-private val TilePressedRadius = 18.dp
+private val TileRadius = CardRadius
+private val TilePressedRadius = PressedRadius
 
 /**
  * The corner of a card as it is pressed and let go. It has to be watching before the press: the
@@ -348,7 +350,6 @@ fun rememberTileRadius(card: InteractionSource): Dp =
 private val CardHeight = 132.dp
 private val SmallPadding = 16.dp
 private val SmallBadge = 36.dp
-private val SmallTitleSize = 30.sp
 
 /** Leads to the library, with a few of the books peeking out. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -396,10 +397,8 @@ fun BooksTile(
             Text(
                 text = stringResource(R.string.books),
                 style =
-                    heroStyle.copy(
-                        fontSize = if (wide) 56.sp else SmallTitleSize,
-                        color = colors.onPrimaryContainer,
-                    ),
+                    (if (wide) ScreenTitleStyle else PanelTitleStyle)
+                        .copy(color = colors.onPrimaryContainer),
                 maxLines = 1,
             )
             Spacer(Modifier.height(4.dp))
@@ -482,7 +481,7 @@ fun HomeViewAll(count: Int?, modifier: Modifier = Modifier, onClick: () -> Unit)
             modifier
                 .fillMaxWidth()
                 .height(40.dp)
-                .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
+                .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
                 .background(colors.surfaceContainerHigh)
                 .clickable(interactionSource = interaction, indication = ripple()) {
                     view.playSoundEffect(SoundEffectConstants.CLICK)
@@ -559,7 +558,7 @@ fun HomeFilterChips(
                 modifier =
                     Modifier.weight(weight)
                         .height(40.dp)
-                        .clip(rememberPressShape(interaction, rest = 20.dp, pressed = 12.dp))
+                        .clip(rememberPressShape(interaction, rest = CardRadius, pressed = PressedRadius))
                         .background(container)
                         .selectable(
                             selected = selected,
@@ -603,7 +602,7 @@ fun SubscribeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     FloatingActionButton(
         elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         modifier = modifier,
-        shape = SmoothCornerShape(BottomBarRadius),
+        shape = PillShape,
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         onClick = {
@@ -624,7 +623,7 @@ fun ArrangeDoneButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier =
             modifier
-                .clip(rememberPressShape(interaction, rest = BottomBarRadius, pressed = 16.dp))
+                .clip(rememberPressShape(interaction, rest = BottomBarRadius, pressed = PressedRadius))
                 .background(colors.primary)
                 .clickable(interactionSource = interaction, indication = ripple()) {
                     view.playSoundEffect(SoundEffectConstants.CLICK)
