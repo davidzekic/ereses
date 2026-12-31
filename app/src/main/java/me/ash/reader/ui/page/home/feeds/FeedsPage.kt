@@ -1,5 +1,10 @@
 package me.ash.reader.ui.page.home.feeds
 
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
 import me.ash.reader.domain.model.general.Filter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.displayCutout
@@ -158,6 +163,24 @@ private fun CornerButton(
     }
 }
 
+/** Fades what is not being arranged, and keeps taps from it, while scrolling still works. */
+@Composable
+private fun Modifier.steppedBack(back: Boolean): Modifier {
+    val alpha by animateFloatAsState(if (back) 0.35f else 1f, label = "steppedBack")
+    return graphicsLayer { this.alpha = alpha }
+        .pointerInput(back) {
+            if (!back) return@pointerInput
+            awaitPointerEventScope {
+                while (true) {
+                    // A tap is made by the release, so only that is taken away.
+                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach {
+                        if (it.changedToUp()) it.consume()
+                    }
+                }
+            }
+        }
+}
+
 /** The column beside the category cards on a phone on its side. */
 private val SideColumnWidth = 240.dp
 
@@ -282,8 +305,11 @@ fun FeedsPage(
     val groupsById = shownGroups.associateBy { it.group.id }
     val cards =
         if (cardsReady) order.filter { it == BooksCard || it in groupsById } else emptyList()
+    val onItsSide = isPhoneLandscape()
+    // With three to a row no card is left alone, so there only a chosen size makes one large.
     val wide =
-        wideCards(cards.map { cardSizes[it] ?: if (it == BooksCard) true else null })
+        if (onItsSide) cards.map { cardSizes[it] == true }
+        else wideCards(cards.map { cardSizes[it] ?: if (it == BooksCard) true else null })
     fun isWide(id: String) = wide.getOrNull(cards.indexOf(id)) == true
     BackHandler(arranger.arranging) { arranger.stop() }
     var booksOptionsVisible by rememberSaveable { mutableStateOf(false) }
@@ -338,17 +364,18 @@ fun FeedsPage(
             modifier = Modifier.enterOnChange(filterState.filter.index),
             text = stringResource(R.string.groups),
             count = totalCount,
-            onDone = if (arranger.arranging) arranger::stop else null,
             onViewAll = openAll,
         )
     }
-    // On a phone on its side every card is small, three to a row.
+    // On a phone on its side the cards stand three to a row, and a large one takes two of them.
     val cardItems: LazyGridScope.(Boolean) -> Unit = { compact ->
         itemsIndexed(
             cards,
             key = { _, id -> id },
             span = { index, _ ->
-                GridItemSpan(if (!compact && wide[index]) maxLineSpan else 1)
+                GridItemSpan(
+                    if (!wide[index]) 1 else if (compact) 2 else maxLineSpan
+                )
             },
         ) { index, id ->
             // The held card follows the finger, the others make way for it.
@@ -375,7 +402,7 @@ fun FeedsPage(
                         books = books,
                         interaction = press,
                         coverFile = feedsViewModel::coverFile,
-                        wide = !compact && wide[index],
+                        wide = wide[index],
                         arranging = arranger.arranging,
                         onClick = {
                             if (!arranger.arranging) navigateToLibrary()
@@ -394,7 +421,7 @@ fun FeedsPage(
                             groupWithFeedList.indexOfFirst {
                                 it.group.id == group.id
                             },
-                        wide = !compact && wide[index],
+                        wide = wide[index],
                         arranging = arranger.arranging,
                     ) {
                         if (!arranger.arranging) {
@@ -425,10 +452,14 @@ fun FeedsPage(
             }
         }
     }
-    val onItsSide = isPhoneLandscape()
     val bottomRow: @Composable RowScope.() -> Unit = {
         val article = barArticle
-        if (article != null || barBook != null) {
+        if (arranger.arranging) {
+            ArrangeDoneButton(
+                modifier = Modifier.weight(1f).height(BottomBarHeight),
+                onClick = arranger::stop,
+            )
+        } else if (article != null || barBook != null) {
             ContinueReadingBar(
                 title = barBook?.title ?: article!!.article.title,
                 leading = {
@@ -480,7 +511,7 @@ fun FeedsPage(
                 onRate = feedsViewModel::setSpeechRate,
             )
         }
-        if (subscribeViewModel.rssService.get().addSubscription) {
+        if (!arranger.arranging && subscribeViewModel.rssService.get().addSubscription) {
             // Narrower in the side column, to leave the title beside it some room.
             val width = if (onItsSide) 56.dp else BottomBarHeight
             SubscribeButton(modifier = Modifier.size(width = width, height = BottomBarHeight)) {
@@ -490,6 +521,7 @@ fun FeedsPage(
     }
 
 
+    Box(Modifier.fillMaxSize().then(arranger.overlay())) {
     if (onItsSide) {
         Row(
             modifier =
@@ -512,11 +544,11 @@ fun FeedsPage(
                         )
                         .padding(start = 16.dp, bottom = 12.dp)
             ) {
-                header()
-                chips(2)
-                // Arranging needs the header for its way out.
-                if (arranger.arranging) sectionHeader()
-                else HomeViewAll(totalCount, Modifier.padding(top = 6.dp), openAll)
+                Column(Modifier.steppedBack(arranger.arranging)) {
+                    header()
+                    chips(2)
+                    HomeViewAll(totalCount, Modifier.padding(top = 6.dp), openAll)
+                }
                 Spacer(Modifier.weight(1f))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -589,9 +621,17 @@ fun FeedsPage(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        item(span = { GridItemSpan(maxLineSpan) }) { header() }
-                        item(span = { GridItemSpan(maxLineSpan) }) { chips(Filter.values.size) }
-                        item(span = { GridItemSpan(maxLineSpan) }) { sectionHeader() }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Box(Modifier.steppedBack(arranger.arranging)) { header() }
+                        }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Box(Modifier.steppedBack(arranger.arranging)) {
+                                chips(Filter.values.size)
+                            }
+                        }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Box(Modifier.steppedBack(arranger.arranging)) { sectionHeader() }
+                        }
                         cardItems(false)
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Column {
@@ -611,7 +651,11 @@ fun FeedsPage(
                         Modifier.align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             // Stays while something is being read aloud, for the controls.
-                            .hideOnScroll(bottomBarState.hidden && speakingId == null)
+                            .hideOnScroll(
+                                bottomBarState.hidden &&
+                                    speakingId == null &&
+                                    !arranger.arranging
+                            )
                             .windowInsetsPadding(WindowInsets.navigationBars)
                             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -623,6 +667,7 @@ fun FeedsPage(
             }
         },
     )
+    }
 
     SubscribeDialog(subscribeViewModel = subscribeViewModel)
 

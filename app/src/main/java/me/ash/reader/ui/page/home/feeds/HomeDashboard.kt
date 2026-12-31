@@ -2,7 +2,6 @@ package me.ash.reader.ui.page.home.feeds
 
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.ui.unit.Dp
-import me.ash.reader.ui.page.home.flow.FeedChip
 import androidx.compose.foundation.interaction.InteractionSource
 import me.ash.reader.ui.interaction.rememberPressRadius
 import kotlin.math.roundToInt
@@ -44,6 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -176,7 +176,6 @@ fun HomeSectionHeader(
     text: String,
     count: Int?,
     modifier: Modifier = Modifier,
-    onDone: (() -> Unit)? = null,
     onViewAll: () -> Unit,
 ) {
     val view = LocalView.current
@@ -191,21 +190,7 @@ fun HomeSectionHeader(
             color = MaterialTheme.colorScheme.onSurface,
         )
         val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-        // While the cards are being arranged, this is the way out.
-        if (onDone != null) {
-            FeedChip(
-                selected = false,
-                onClick = {
-                    view.playSoundEffect(SoundEffectConstants.CLICK)
-                    onDone()
-                },
-            ) {
-                Text(
-                    text = stringResource(R.string.done),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-        } else Row(
+        Row(
             modifier =
                 Modifier.clip(CircleShape)
                     .clickable {
@@ -627,6 +612,33 @@ fun SubscribeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
         },
     ) {
         Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.subscribe))
+    }
+}
+
+/** Ends the arranging of the cards, in the place of the bottom bar. */
+@Composable
+fun ArrangeDoneButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val view = LocalView.current
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier =
+            modifier
+                .clip(rememberPressShape(interaction, rest = BottomBarRadius, pressed = 16.dp))
+                .background(colors.primary)
+                .clickable(interactionSource = interaction, indication = ripple()) {
+                    view.playSoundEffect(SoundEffectConstants.CLICK)
+                    onClick()
+                },
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimary)
+        Text(
+            text = stringResource(R.string.done),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onPrimary,
+        )
     }
 }
 
