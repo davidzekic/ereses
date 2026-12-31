@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideOutHorizontally
 import me.ash.reader.ui.motion.givesWay
 import me.ash.reader.ui.motion.backProgress
 import androidx.compose.animation.SharedTransitionLayout
@@ -484,15 +486,20 @@ fun FlowPage(
                         )
                     }
                 }
-                // The old list leaves first, then the new one comes a short way into place, along
-                // the way the filters are laid out: down the side, or across the bottom.
+                // Both lists are on the move along the way the filters are laid out, down the side
+                // or across the bottom: the old one goes a short way out as the new one comes in,
+                // close enough behind that the screen is never left empty.
                 val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
                 val change: (Int, Boolean) -> ContentTransform = { sign, upright ->
                     val enter =
-                        fadeIn(tween(220, delayMillis = 90)) +
+                        fadeIn(tween(230, delayMillis = 70)) +
                             if (upright) slideInVertically(spatial) { sign * it / 14 }
-                            else slideInHorizontally(spatial) { sign * it / 12 }
-                    enter togetherWith fadeOut(tween(90))
+                            else slideInHorizontally(spatial) { sign * it / 8 }
+                    val exit =
+                        fadeOut(tween(90)) +
+                            if (upright) slideOutVertically(tween(90)) { -sign * it / 20 }
+                            else slideOutHorizontally(tween(90)) { -sign * it / 12 }
+                    enter togetherWith exit
                 }
                 // A layout of its own for the chips to stand still in: in the app's, they would
                 // also be lifted above the page while it is being left.
@@ -691,12 +698,36 @@ fun FlowPage(
                                 if (!onSearch && !markAsRead) item(key = "flowHeroHeader") {
                                     Column {
                                         if (!compact) FlowHeroHeader(
-                                            title = titleText,
+                                            // Its own list's name: the old one keeps its title
+                                            // while it leaves.
+                                            title =
+                                                filterState.group?.name
+                                                    ?: filterState.feed?.name
+                                                    ?: filterState.filter.toName(),
                                             subtitle =
                                                 if (filterState.group != null || filterState.feed != null) {
                                                     filterState.filter.toName()
                                                 } else null,
-                                            headingModifier = Modifier.fadeAtTop(restOffset = 8.dp),
+                                            headingModifier =
+                                                with(chipsLayout) {
+                                                        // One name gives way to the next where
+                                                        // it stands.
+                                                        Modifier.sharedBounds(
+                                                            rememberSharedContentState("flowTitle"),
+                                                            this@AnimatedContent,
+                                                            enter =
+                                                                fadeIn(tween(230, 70)) +
+                                                                    slideInVertically(spatial) {
+                                                                        it / 4
+                                                                    },
+                                                            exit =
+                                                                fadeOut(tween(90)) +
+                                                                    slideOutVertically(tween(90)) {
+                                                                        -it / 4
+                                                                    },
+                                                        )
+                                                    }
+                                                    .fadeAtTop(restOffset = 8.dp),
                                         )
                                         // Level with the filters at the side.
                                         if (compact) Spacer(Modifier.height(4.dp))
