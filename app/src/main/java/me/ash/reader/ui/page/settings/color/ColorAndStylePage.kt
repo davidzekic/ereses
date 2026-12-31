@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.settings.color
 
+import me.ash.reader.ui.theme.palette.isDarkShade
+import me.ash.reader.ui.theme.palette.SHADE_THEME_INDEX
 import me.ash.reader.ui.theme.NestedShape
 import me.ash.reader.ui.theme.CardShape
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -372,6 +374,7 @@ private fun ThemeColorPicker(onColorChosen: () -> Unit) {
     // Mirrors AppTheme's fallback for an index the wallpaper no longer provides.
     val selected =
         when {
+            themeIndex == SHADE_THEME_INDEX -> CUSTOM_INDEX
             isNeutralTheme(themeIndex) -> themeIndex
             themeIndex - EXTRA_THEME_OFFSET in extras.indices -> themeIndex
             themeIndex < palettes.size -> themeIndex
@@ -439,20 +442,19 @@ private fun ThemeColorPicker(onColorChosen: () -> Unit) {
             initial = custom.checkColorHex()?.safeHexToColor()?.copy(alpha = 1f) ?: Color(0xFF6750FF),
             onDismissRequest = { wheelVisible = false },
         ) {
-            // A colorless pick would otherwise be given an arbitrary hue by the palette.
             val hsv = FloatArray(3)
             android.graphics.Color.colorToHSV(it.toArgb(), hsv)
             val (_, saturation, brightness) = hsv
-            when {
-                brightness < .15f -> chooseBlack()
-                saturation < .08f && brightness > .9f -> chooseWhite()
-                saturation < .08f -> chooseGrey()
-                else -> {
-                    CustomPrimaryColorPreference.put(
-                        context, scope, "%06X".format(0xFFFFFF and it.toArgb()))
-                    ThemeIndexPreference.put(context, scope, CUSTOM_INDEX)
-                    onColorChosen()
-                }
+            CustomPrimaryColorPreference.put(context, scope, "%06X".format(0xFFFFFF and it.toArgb()))
+            // A palette would give a colorless pick an arbitrary hue, and lose a very dark one's
+            // darkness, so those are used as they are.
+            if (saturation < .08f || brightness < .15f) {
+                ThemeIndexPreference.put(context, scope, SHADE_THEME_INDEX)
+                if (isDarkShade(it)) DarkThemePreference.ON.put(context, scope)
+                else DarkThemePreference.OFF.put(context, scope)
+            } else {
+                ThemeIndexPreference.put(context, scope, CUSTOM_INDEX)
+                onColorChosen()
             }
             wheelVisible = false
         }

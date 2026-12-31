@@ -1,5 +1,8 @@
 package me.ash.reader.ui.theme
 
+import me.ash.reader.infrastructure.preference.LocalCustomPrimaryColor
+import me.ash.reader.ui.theme.palette.safeHexToColor
+import me.ash.reader.ui.theme.palette.checkColorHex
 import me.ash.reader.infrastructure.preference.LocalBouncyMotion
 import me.ash.reader.infrastructure.preference.LocalColorfulBackground
 import me.ash.reader.infrastructure.preference.LocalAmoledDarkTheme
@@ -57,6 +60,9 @@ fun AppTheme(
     }
 
     val themeIndex = LocalThemeIndex.current
+    val shade =
+        LocalCustomPrimaryColor.current.checkColorHex()?.safeHexToColor()?.copy(alpha = 1f)
+            ?: Color.Gray
 
     val extraPalettes = extraTonalPalettes()
     val neutral = isNeutralTheme(themeIndex)
@@ -94,7 +100,7 @@ fun AppTheme(
                         useDarkTheme -> dynamicDarkColorScheme()
                         else -> dynamicLightColorScheme()
                     }.let {
-                        if (neutral) it.neutral(themeIndex, useDarkTheme) else it
+                        if (neutral) it.neutral(themeIndex, useDarkTheme, shade) else it
                     },
                 typography =
                     LocalBasicFonts.current
