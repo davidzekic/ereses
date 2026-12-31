@@ -15,6 +15,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -80,9 +81,12 @@ fun FeedChips(
             }
     }
     LazyRow(
+        // Always the full width: each filter has its own feeds, and a row only as wide as its chips
+        // can be left at the width of the previous one, with the rest of the chips cut off.
         modifier =
-            if (clipAtCards) modifier.padding(horizontal = 16.dp).clip(SmoothCornerShape(18.dp))
-            else modifier,
+            if (clipAtCards)
+                modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(SmoothCornerShape(18.dp))
+            else modifier.fillMaxWidth(),
         state = state,
         contentPadding = PaddingValues(horizontal = if (clipAtCards) 0.dp else 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
