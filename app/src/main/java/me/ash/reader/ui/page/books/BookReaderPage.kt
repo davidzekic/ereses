@@ -609,16 +609,8 @@ private fun ChapterContent(
                     if (block.isTitle) {
                         counting.item {
                             val tracked = rememberTrackedText(block.text)
-                            val book = viewModel.stateFlow.collectAsStateValue().book
                             ReadingHeader(
-                                source = book?.title.orEmpty(),
-                                meta =
-                                    stringResource(
-                                        R.string.chapter_of,
-                                        chapter.index + 1,
-                                        book?.chapters?.size ?: 0,
-                                    ),
-                                modifier = Modifier.width(textWidth).padding(horizontal = margin.dp),
+                                modifier = Modifier.width(textWidth).padding(horizontal = margin.dp)
                             ) { style, upperCase, align ->
                                 // Highlights are kept by where they are in the words, so capitals
                                 // are only taken if they leave every letter in its place.

@@ -67,14 +67,14 @@ fun Metadata(
 }
 
 /**
- * What opens an article and a chapter alike: where it is from, its title in the reading font as the
- * settings have it, what is known of it, and a short accent bar.
+ * What opens an article and a chapter alike: its title in the reading font as the settings have it and a
+ * short accent bar, with where it is from and what is known of it where that is worth saying.
  */
 @Composable
 fun ReadingHeader(
-    source: String,
-    meta: String,
     modifier: Modifier = Modifier,
+    source: String? = null,
+    meta: String? = null,
     subtitle: String? = null,
     title: @Composable (style: TextStyle, upperCase: Boolean, align: TextAlign) -> Unit,
 ) {
@@ -95,20 +95,22 @@ fun ReadingHeader(
         modifier = modifier.fillMaxWidth().padding(vertical = Spacing.l),
         horizontalAlignment = alignment,
     ) {
-        DisableSelection {
-            Text(
-                modifier =
-                    Modifier.clip(PillShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                        .padding(horizontal = Spacing.m, vertical = Spacing.s),
-                text = source,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        if (source != null) {
+            DisableSelection {
+                Text(
+                    modifier =
+                        Modifier.clip(PillShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .padding(horizontal = Spacing.m, vertical = Spacing.s),
+                    text = source,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(modifier = Modifier.height(Spacing.l))
         }
-        Spacer(modifier = Modifier.height(Spacing.l))
         title(
             MaterialTheme.typography.displaySmall.merge(
                 fontFamily = fontFamily,
@@ -130,15 +132,17 @@ fun ReadingHeader(
                 textAlign = titleAlign,
             )
         }
-        Spacer(modifier = Modifier.height(Spacing.l))
-        DisableSelection {
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = meta,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelLarge.merge(fontFamily = fontFamily),
-                textAlign = titleAlign,
-            )
+        if (meta != null) {
+            Spacer(modifier = Modifier.height(Spacing.l))
+            DisableSelection {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge.merge(fontFamily = fontFamily),
+                    textAlign = titleAlign,
+                )
+            }
         }
         Spacer(modifier = Modifier.height(Spacing.l))
         Spacer(
