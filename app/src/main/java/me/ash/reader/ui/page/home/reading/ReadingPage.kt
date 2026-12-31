@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.page.reader.actionPlace
 import me.ash.reader.ui.page.reader.TextPanel
 import me.ash.reader.ui.page.reader.ReaderControls
 import me.ash.reader.ui.motion.givesWay
@@ -240,6 +241,7 @@ fun ReadingPage(
                 }
             val menu: @Composable () -> Unit = {
                 ArticleMenu(
+                    hasSearch = renderer == ReadingRendererPreference.WebView,
                     isUnread = readingUiState.isUnread,
                     isStarred = readingUiState.isStarred,
                     isReadLater = readingUiState.isReadLater,
@@ -587,6 +589,7 @@ fun ReadingPage(
                                         ReaderActionButton(
                                             icon = Icons.Rounded.Search,
                                             description = stringResource(R.string.search_in_article),
+                                            place = actionPlace(first = true, last = false),
                                             onClick = { searching = true },
                                         )
                                     }

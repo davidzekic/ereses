@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.books
 
+import me.ash.reader.ui.page.reader.actionPlace
 import me.ash.reader.ui.component.base.MenuItem
 import me.ash.reader.ui.component.base.MenuGroup
 import me.ash.reader.ui.page.home.reading.ReadingHeader
@@ -294,6 +295,7 @@ fun BookReaderPage(
                     ReaderActionButton(
                         icon = Icons.Rounded.Search,
                         description = stringResource(R.string.search_in_book),
+                        place = actionPlace(first = true, last = false),
                         onClick = { searchVisible = true },
                     )
                     ChapterMenu(viewModel, book, chapter, onDetails)
@@ -748,7 +750,7 @@ private fun ChapterMenu(
     val index = chapter?.index
     val previous = index?.takeIf { it > 0 }?.minus(1)
     val next = index?.takeIf { book != null && it < book.chapters.lastIndex }?.plus(1)
-    ReaderMenu { close ->
+    ReaderMenu(actionPlace(first = false, last = true)) { close ->
         MenuGroup {
             MenuItem(
                 Icons.Rounded.ChevronLeft,

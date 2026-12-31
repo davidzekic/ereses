@@ -1,5 +1,9 @@
 package me.ash.reader.ui.page.reader
 
+import me.ash.reader.ui.theme.SmoothPillShape
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.layout.ParentDataModifier
@@ -21,12 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.toRect
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -95,34 +94,30 @@ internal fun ConnectedBar(
                         val gap = GroupGap.toPx()
                         val along = if (vertical) size.height else size.width
                         val step = (along - gap * (count - 1)) / count
-                        val outer = CornerRadius(BarThickness.toPx() / 2)
+                        val outer = BarThickness / 2
+                        val slot =
+                            if (vertical) Size(size.width, step) else Size(step, size.height)
                         segments.forEachIndexed { index, segment ->
                             val at = index * (step + gap)
-                            val offset = if (vertical) Offset(0f, at) else Offset(at, 0f)
-                            val slot =
-                                if (vertical) Size(size.width, step) else Size(step, size.height)
-                            val rect = slot.toRect().translate(offset)
-                            val inner =
-                                CornerRadius(
-                                    (segment?.radius?.value ?: GroupInnerRadius)
-                                        .toPx()
-                                        .coerceAtLeast(0f)
-                                )
+                            val inner = (segment?.radius?.value ?: GroupInnerRadius).coerceIn(0.dp, outer)
                             val first = if (index == 0) outer else inner
                             val last = if (index == count - 1) outer else inner
-                            val path =
-                                Path().apply {
-                                    addRoundRect(
-                                        RoundRect(
-                                            rect = rect,
-                                            topLeft = first,
-                                            topRight = if (vertical) first else last,
-                                            bottomRight = last,
-                                            bottomLeft = if (vertical) last else first,
-                                        )
-                                    )
-                                }
-                            drawPath(path, segment?.color?.value ?: colors.primaryContainer)
+                            val shape =
+                                if (vertical) SmoothPillShape(first, first, last, last)
+                                else SmoothPillShape(first, last, last, first)
+                            // The row is mirrored where reading goes from the right.
+                            val across =
+                                if (layoutDirection == LayoutDirection.Ltr) at
+                                else size.width - at - step
+                            translate(
+                                left = if (vertical) 0f else across,
+                                top = if (vertical) at else 0f,
+                            ) {
+                                drawOutline(
+                                    shape.createOutline(slot, layoutDirection, this),
+                                    segment?.color?.value ?: colors.primaryContainer,
+                                )
+                            }
                         }
                     },
         ) { measurables, constraints ->

@@ -1,5 +1,7 @@
 package me.ash.reader.ui.page.reader
 
+import me.ash.reader.ui.theme.GroupPlace
+import me.ash.reader.ui.theme.GroupGap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
@@ -136,7 +138,7 @@ fun ReaderTopBar(
                 modifier = Modifier.weight(1f).clickableIfAny(onClick),
             )
             Spacer(Modifier.width(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { action() }
+            Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) { action() }
         }
         if (scrolled) {
             HorizontalDivider(
@@ -179,10 +181,24 @@ private fun Modifier.clickableIfAny(onClick: (() -> Unit)?): Modifier =
             onClick = onClick,
         )
 
+/**
+ * The place of a button among the actions of a page, which lie in a row on an upright screen and
+ * stand in a column on a wide one.
+ */
+@Composable
+fun actionPlace(first: Boolean, last: Boolean): GroupPlace =
+    if (isLandscape()) GroupPlace(top = first, bottom = last)
+    else GroupPlace(start = first, end = last)
+
 /** The action of a page's top bar or side, beside the way back. */
 @Composable
-fun ReaderActionButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    AppIconButton(icon = icon, description = description, onClick = onClick)
+fun ReaderActionButton(
+    icon: ImageVector,
+    description: String,
+    place: GroupPlace,
+    onClick: () -> Unit,
+) {
+    AppIconButton(icon = icon, description = description, onClick = onClick, place = place)
 }
 
 /**
@@ -271,7 +287,7 @@ fun BoxScope.ReaderSideButtons(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AppIconButton(icon = backIcon, description = backDescription, onClick = onBack)
-            action()
+            Column(verticalArrangement = Arrangement.spacedBy(GroupGap)) { action() }
         }
     }
     AnimatedVisibility(
@@ -390,12 +406,16 @@ fun StylePanel(visible: Boolean, onDismiss: () -> Unit, content: @Composable () 
  * hangs a little below the button, clear of the bar.
  */
 @Composable
-fun ReaderMenu(content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
+fun ReaderMenu(
+    place: GroupPlace,
+    content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         ReaderActionButton(
             icon = Icons.Rounded.MoreVert,
             description = stringResource(R.string.more_actions),
+            place = place,
             onClick = { expanded = true },
         )
         DropdownMenu(

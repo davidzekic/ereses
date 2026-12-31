@@ -1,5 +1,7 @@
 package me.ash.reader.ui.component.base
 
+import me.ash.reader.ui.theme.connectedShape
+import me.ash.reader.ui.theme.GroupPlace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -49,6 +51,8 @@ fun AppIconButton(
     enabled: Boolean = true,
     container: Color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    /** Where it stands among the buttons it is grouped with; null for one on its own. */
+    place: GroupPlace? = null,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -56,7 +60,10 @@ fun AppIconButton(
         modifier =
             modifier
                 .size(ButtonSize)
-                .clip(rememberControlShape(interaction))
+                .clip(
+                    if (place == null) rememberControlShape(interaction)
+                    else connectedShape(place, ButtonSize, interaction)
+                )
                 .background(container)
                 .clickable(
                     interactionSource = interaction,
@@ -79,12 +86,14 @@ fun AppIconButton(
     modifier: Modifier = Modifier,
     container: Color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    place: GroupPlace? = null,
 ) {
     AppIconButton(
         onClick = onClick,
         modifier = modifier,
         container = container,
         contentColor = contentColor,
+        place = place,
     ) {
         Icon(icon, contentDescription = description)
     }

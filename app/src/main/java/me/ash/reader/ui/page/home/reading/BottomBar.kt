@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.reading
 
+import me.ash.reader.ui.page.reader.actionPlace
 import me.ash.reader.ui.component.base.MenuItem
 import me.ash.reader.ui.component.base.MenuGroup
 import me.ash.reader.ui.page.reader.ReaderActionButton
@@ -87,6 +88,7 @@ private fun rememberFeedback(): (Int) -> Unit {
 /** What is done to an article rather than while reading it, behind a button at the top. */
 @Composable
 fun ArticleMenu(
+    hasSearch: Boolean,
     isUnread: Boolean,
     isStarred: Boolean,
     isReadLater: Boolean,
@@ -96,7 +98,7 @@ fun ArticleMenu(
     onShare: () -> Unit,
 ) {
     val feedback = rememberFeedback()
-    ReaderMenu { close ->
+    ReaderMenu(actionPlace(first = !hasSearch, last = true)) { close ->
         @Composable
         fun item(icon: ImageVector, label: Int, toast: Int, onClick: () -> Unit) {
             MenuItem(icon, stringResource(label)) {

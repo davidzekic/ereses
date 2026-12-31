@@ -4,7 +4,6 @@ import me.ash.reader.ui.theme.connectedShape
 import me.ash.reader.ui.theme.GroupPlace
 import me.ash.reader.ui.theme.GroupGap
 import me.ash.reader.ui.component.base.PageTitle
-import me.ash.reader.ui.theme.PillShape
 import me.ash.reader.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.Column
 import android.view.HapticFeedbackConstants
@@ -150,12 +149,11 @@ fun FlowToolbar(
                     },
                 interactionSource = interactionSource,
                 contentPadding = PaddingValues(horizontal = if (vertical) 0.dp else 16.dp),
+                // One shape for every state: it answers to the press by itself.
                 shapes =
-                    ToggleButtonDefaults.shapes(
-                        shape = connectedShape(place, 56.dp),
-                        pressedShape = PillShape,
-                        checkedShape = connectedShape(place, 56.dp),
-                    ),
+                    connectedShape(place, 56.dp, interactionSource).let {
+                        ToggleButtonDefaults.shapes(shape = it, pressedShape = it, checkedShape = it)
+                    },
                 colors =
                     ToggleButtonDefaults.toggleButtonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,

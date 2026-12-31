@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -97,10 +96,10 @@ fun connectedShape(place: GroupPlace, height: Dp, interaction: InteractionSource
         )
     fun corner(first: Boolean, second: Boolean) =
         if (first && second) outer else inner.coerceIn(0.dp, outer)
-    return RoundedCornerShape(
-        topStart = corner(place.top, place.start),
-        topEnd = corner(place.top, place.end),
-        bottomEnd = corner(place.bottom, place.end),
-        bottomStart = corner(place.bottom, place.start),
+    return SmoothPillShape(
+        corner(place.top, place.start),
+        corner(place.top, place.end),
+        corner(place.bottom, place.end),
+        corner(place.bottom, place.start),
     )
 }
