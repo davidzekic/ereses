@@ -1,5 +1,6 @@
 package me.ash.reader.ui.page.home.flow
 
+import androidx.compose.ui.platform.LocalDensity
 import me.ash.reader.ui.page.home.feeds.drawer.group.GroupOptionViewModel
 import me.ash.reader.ui.page.home.feeds.drawer.group.GroupOptionDrawer
 import androidx.compose.animation.slideOutVertically
@@ -691,6 +692,8 @@ fun FlowPage(
                                 )
                                 .also { currentPullToLoadState = it }
 
+                        val cornerScroll = with(LocalDensity.current) { CardRadius.toPx() }
+
                         ScrollWindow(
                             color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
                             modifier =
@@ -699,6 +702,12 @@ fun FlowPage(
                                     .padding(top = if (markAsRead) 0.dp else listTop, start = sideBar),
                             // Tighter on its side, or the corners would bite into the chips.
                             radius = if (compact) 20.dp else CardRadius,
+                            // Nothing has left the window while the list is at its top, and the
+                            // filters standing there must not be cut; the corners grow in with it.
+                            rounding = {
+                                if (listState.firstVisibleItemIndex > 0) 1f
+                                else listState.firstVisibleItemScrollOffset / cornerScroll
+                            },
                         ) {
                             LazyColumn(
                                 modifier =
